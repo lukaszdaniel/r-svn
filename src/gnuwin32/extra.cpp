@@ -419,9 +419,9 @@ SEXP do_dllversion(SEXP call, SEXP op, SEXP args, SEXP rho)
 		if(fRet) SET_STRING_ELT(ans, 1, mkChar(lszVer));
 	    }
 
-	} else ans = R_NilValue;
+	} else ans = CXXR_NilValue;
 	free(lpstrVffInfo);
-    } else ans = R_NilValue;
+    } else ans = CXXR_NilValue;
 
     return ans;
 }

@@ -258,7 +258,7 @@ SEXP do_system(SEXP call, SEXP op, SEXP args, SEXP rho)
     const char *fout = "", *ferr = "";
     int   vis = 0, flag = 2, i = 0, j, ll = 0;
     SEXP  cmd, fin, Stdout, Stderr, tchar;
-    GCStackRoot<> tlist(R_NilValue);
+    GCStackRoot<> tlist(CXXR_NilValue);
     int timeout = 0, timedout = 0;
     CXXR::RAllocStack::Scope rscope;
 
