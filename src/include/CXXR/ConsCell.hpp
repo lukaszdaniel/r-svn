@@ -217,8 +217,8 @@ namespace CXXR
         template <class T>
         static T *convert(ConsCell *cc)
         {
-            if (cc == R_NilValue)
-                return R_NilValue;
+            if (cc == CXXR_NilValue)
+                return CXXR_NilValue;
             if (T *ccc = dynamic_cast<T *>(cc))
                 return ccc;
             T *ans = new T(cc->car0(), cc->tail(), cc->tag());

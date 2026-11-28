@@ -99,7 +99,7 @@ namespace CXXR
          */
         RObject *force()
         {
-            return evaluate(R_NilValue);
+            return evaluate(CXXR_NilValue);
         }
 
         /** @brief RObject to be evaluated by the Promise.

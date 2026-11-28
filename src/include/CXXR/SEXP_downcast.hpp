@@ -61,16 +61,16 @@ namespace CXXR
     template <typename PtrOut, typename PtrIn>
     inline PtrOut SEXP_downcast(PtrIn s, bool allow_null = true)
     {
-        if (s == R_NilValue)
+        if (s == CXXR_NilValue)
         {
             if (allow_null)
-                return R_NilValue;
+                return static_cast<PtrOut>(CXXR_NilValue);
             else
                 SEXP_downcast_error("NULL", std::remove_pointer<PtrOut>::type::staticTypeName());
         }
 #ifdef CHECKED_SEXP_DOWNCAST
         PtrOut ans = dynamic_cast<PtrOut>(s);
-        if (ans == R_NilValue)
+        if (ans == CXXR_NilValue)
             SEXP_downcast_error(s->typeName(), ans->staticTypeName());
         return ans;
 #else

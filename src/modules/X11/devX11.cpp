@@ -2421,7 +2421,7 @@ static SEXP X11_Cap(pDevDesc dd)
     XImage *image = XGetImage(display, xd->window, 0, 0,
                               xd->windowWidth, xd->windowHeight, 
                               AllPlanes, ZPixmap);
-    CXXR::GCStackRoot<CXXR::IntVector> raster(R_NilValue);
+    CXXR::GCStackRoot<CXXR::IntVector> raster(CXXR_NilValue);
 
     if (image) {
         CXXR::GCStackRoot<CXXR::IntVector> dim;

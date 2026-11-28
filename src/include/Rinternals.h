@@ -284,7 +284,11 @@ LibExtern SEXP	R_Srcref;           /* Current srcref, for debuggers */
 /* Special Values */
 // LibExtern SEXP	R_NilValue;	    /* The nil object */
 #ifndef R_NilValue
+#ifdef __cplusplus
+#define R_NilValue static_cast<SEXP>(nullptr)
+#else
 #define R_NilValue NULL
+#endif
 #endif
 LibExtern SEXP	R_UnboundValue;	    /* Unbound marker */
 LibExtern SEXP	R_MissingArg;	    /* Missing argument marker */

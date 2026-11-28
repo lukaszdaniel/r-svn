@@ -5262,7 +5262,7 @@ static String *rawFixedString(Rbyte *bytes, int len, int nbytes, int *np, int us
 {
     if(*np + len > nbytes) {
 	len = nbytes - *np;
-	if (!len) return R_NilValue;
+	if (!len) return CXXR_NilValue;
     }
 
     String *res;

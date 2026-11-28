@@ -461,8 +461,8 @@ namespace CXXR
         template <class T>
         static T *clone(const T *pattern, Duplication depth)
         {
-            if (pattern == R_NilValue)
-                return R_NilValue;
+            if (pattern == CXXR_NilValue)
+                return CXXR_NilValue;
             return pattern->clone(depth);
         }
 

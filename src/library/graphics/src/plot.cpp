@@ -182,7 +182,7 @@ SEXP Rf_FixupLwd(SEXP lwd, double dflt)
 static SEXP FixupFont(SEXP font, int dflt)
 {
     int i, k;
-    IntVector *ans = R_NilValue;/* -Wall*/
+    IntVector *ans = CXXR_NilValue;/* -Wall*/
     int n = length(font);
     if (n == 0) {
 	ans = IntVector::createScalar(dflt);

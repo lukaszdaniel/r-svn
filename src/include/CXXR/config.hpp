@@ -203,9 +203,17 @@
  */
 // #define R_MEMORY_PROFILING
 
+/** CXXR's version of "R_NilValue"
+ */
+#define CXXR_NilValue nullptr
+
+/** CR's compatible definition of R_NilValue
+ *  which also works with R packages written in C++
+ */
 #ifndef R_NilValue
 #ifdef __cplusplus
-#define R_NilValue nullptr
+// Keep R_NilValue as SEXP for C++ template type deduction and overload resolution.
+#define R_NilValue static_cast<SEXP>(nullptr)
 #else
 #define R_NilValue NULL
 #endif

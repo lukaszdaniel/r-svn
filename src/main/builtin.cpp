@@ -697,7 +697,7 @@ attribute_hidden SEXP do_makelist(SEXP call, SEXP op, SEXP args, SEXP rho)
     }
 
     GCStackRoot<ListVector> list(ListVector::create(n));
-    GCStackRoot<StringVector> names(havenames ? StringVector::create(n) : R_NilValue);
+    GCStackRoot<StringVector> names(havenames ? StringVector::create(n) : CXXR_NilValue);
     for (int i = 0; i < n; i++) {
 	if (havenames) {
 	    if (TAG(args) != R_NilValue)

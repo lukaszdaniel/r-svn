@@ -149,7 +149,7 @@ namespace CXXR
             if (arg == R_NilValue)
             {
                 if (allow_null)
-                    return R_NilValue;
+                    return CXXR_NilValue;
                 else
                     Environment::nullEnvironmentError();
             }
@@ -162,7 +162,7 @@ namespace CXXR
                 return SEXP_downcast<Environment *>(R_getS4DataSlot(arg, ENVSXP));
             }
 
-            return R_NilValue;
+            return CXXR_NilValue;
         }
     } // anonumous namespace
 

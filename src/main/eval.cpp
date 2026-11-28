@@ -7405,7 +7405,7 @@ SEXP ByteCode::bcEval_loop(struct bcEval_locals *ploc)
 {
   struct bcEval_locals locals = { 0 };
   SEXP body = R_NilValue, rho = R_NilValue;
-  R_bcconsts_t constants = R_NilValue;
+  R_bcconsts_t constants = CXXR_NilValue;
   BCODE *pc = nullptr;
   BCODE *codebase = nullptr;
   R_binding_cache_t vcache = nullptr;

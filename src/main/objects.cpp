@@ -1018,7 +1018,7 @@ static SEXP inherits3(SEXP x, SEXP what, SEXP which)
 {
     CXXR::RAllocStack::Scope rscope;
     GCStackRoot<> klass;
-    GCStackRoot<IntVector> rval(R_NilValue) /* -Wall */;
+    GCStackRoot<IntVector> rval(CXXR_NilValue) /* -Wall */;
 
     if (IS_S4_OBJECT(x))
 	klass = R_data_class2(x); // -> := S4_extends( "class(x)" )
