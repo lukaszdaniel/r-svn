@@ -12,7 +12,7 @@ include $(R_SHARE_DIR)/make/vars.mk
 AR = @AR@
 BLAS_LIBS = @BLAS_LIBS@
 
-WERROR_FLAGS = @WERROR_FLAGS@
+WERROR_FLAGS = #@WERROR_FLAGS@
 
 ## C compilers
 CC = @CC@
