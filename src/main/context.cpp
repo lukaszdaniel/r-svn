@@ -946,7 +946,7 @@ SEXP R_ExecWithCleanup(SEXP (*fun)(void *), void *data,
 
 
 /* Unwind-protect mechanism to support C++ stack unwinding. */
-// #define CR_UNWIND_IMPL
+#define CR_UNWIND_IMPL // required by "textshaping" package for example
 #ifdef CR_UNWIND_IMPL
 typedef struct {
     int jumpmask;
