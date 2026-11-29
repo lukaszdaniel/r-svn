@@ -706,7 +706,6 @@ namespace R
     bool conformable(SEXP x, SEXP y);
 
     SEXP type2rstr(SEXPTYPE);
-    SEXP type2str(SEXPTYPE);
 } // namespace R
 
 extern "C"

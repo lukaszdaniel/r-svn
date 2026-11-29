@@ -457,7 +457,7 @@ const char *Rf_type2char(SEXPTYPE);
 // const char *R_typeToChar2(SEXP, SEXPTYPE);
 #endif
 //SEXP Rf_type2rstr(SEXPTYPE);
-// SEXP Rf_type2str(SEXPTYPE);
+SEXP Rf_type2str(SEXPTYPE);
 SEXP Rf_type2str_nowarn(SEXPTYPE);
 
 SEXP Rf_protect(SEXP);
@@ -960,7 +960,7 @@ void R_orderVector1(int *indx, int n, SEXP x, Rboolean nalast, Rboolean decreasi
 #define translateCharUTF8      	Rf_translateCharUTF8
 #define type2char		Rf_type2char
 // #define type2rstr		Rf_type2rstr
-// #define type2str		Rf_type2str
+#define type2str		Rf_type2str
 #define type2str_nowarn		Rf_type2str_nowarn
 #define unprotect(x)		Rf_unprotect(x)
 // #define unprotect_ptr		Rf_unprotect_ptr
