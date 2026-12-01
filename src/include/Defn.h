@@ -854,8 +854,8 @@ extern0 SEXP    R_dot_GenericDefEnv;  /* ".GenericDefEnv" */
 # define SET_UTF8(x) (((x)->sxpinfo.gp) |= UTF8_MASK)
 # define IS_NATIVE(x) ((!IS_LATIN1(x) && !IS_UTF8(x) && !IS_BYTES(x)))
 # define ENC_KNOWN(x) ((x)->sxpinfo.gp & (LATIN1_MASK | UTF8_MASK))
-# define SET_CACHED(x) (((x)->sxpinfo.gp) |= CACHED_MASK)
-# define IS_CACHED(x) (((x)->sxpinfo.gp) & CACHED_MASK)
+# define SET_CACHED(x) // (((x)->sxpinfo.gp) |= CACHED_MASK)
+# define IS_CACHED(x) true // (((x)->sxpinfo.gp) & CACHED_MASK)
 #else /* USE_RINTERNALS */
 /* Needed only for write-barrier testing */
 bool IS_NATIVE(SEXP x);

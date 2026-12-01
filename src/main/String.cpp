@@ -176,7 +176,8 @@ namespace CXXR
         }
         if (isAscii)
             SET_ASCII(this);
-        SET_CACHED(this); /* Mark it */
+        // SET_CACHED(this); /* Mark it */
+        (this->sxpinfo.gp) |= CACHED_MASK; /* Mark it as cached */
     }
 
     void String::visitTable()
