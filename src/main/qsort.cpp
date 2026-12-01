@@ -38,8 +38,9 @@
 #include <config.h>
 #endif
 
-#include <CXXR/ProtectStack.hpp>
 #include <Localization.h>
+#include <CXXR/ProtectStack.hpp>
+#include <CXXR/RealVector.hpp>
 #include <Defn.h> /* => Utils.h with the protos from here */
 #include <Internal.h>
 #include <Rmath.h>
@@ -47,6 +48,7 @@
 #include <R_ext/RS.h>
 
 using namespace R;
+using namespace CXXR;
 
 #ifdef LONG_VECTOR_SUPPORT
 static void R_qsort_R(double *v, double *I, size_t i, size_t j);
@@ -66,7 +68,7 @@ attribute_hidden SEXP do_qsort(SEXP call, SEXP op, SEXP args, SEXP rho)
 	error("%s", _("argument is not a numeric vector"));
     bool x_real= (TYPEOF(x) == REALSXP);
     bool x_int = (!x_real && (TYPEOF(x) == INTSXP || TYPEOF(x) == LGLSXP));
-    PROTECT(sx = (x_real || x_int) ? duplicate(x) : coerceVector(x, REALSXP));
+    PROTECT(sx = (x_real || x_int) ? duplicate(x) : RealVector::coerce(x));
     sx->clearAttributes();
     bool indx_ret = asLogical(CADR(args));
     R_xlen_t n = XLENGTH(x);

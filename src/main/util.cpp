@@ -2854,8 +2854,8 @@ attribute_hidden SEXP do_bincode(SEXP call, SEXP op, SEXP args, SEXP rho)
     if (IS_LONG_VEC(breaks))
 	error(_("long vector '%s' is not supported"), "breaks");
 #endif
-    PROTECT(x = coerceVector(x, REALSXP));
-    PROTECT(breaks = coerceVector(breaks, REALSXP));
+    PROTECT(x = RealVector::coerce(x));
+    PROTECT(breaks = RealVector::coerce(breaks));
     R_xlen_t n = XLENGTH(x);
     int nB = LENGTH(breaks);
     bool sr = asLogicalNoNA(right, "right"), sl = asLogicalNoNA(lowest, "include.lowest");
@@ -2972,7 +2972,7 @@ attribute_hidden SEXP do_pretty(SEXP call, SEXP op, SEXP args, SEXP rho)
     double shrink = asReal(CAR(args)); args = CDR(args);
     if (!R_FINITE(shrink) || shrink <= 0.)
 	error(_("invalid '%s' argument"), "shrink.sml");
-    SEXP hi = PROTECT(coerceVector(CAR(args), REALSXP)); args = CDR(args); // (h, h5, f.min)
+    SEXP hi = PROTECT(RealVector::coerce(CAR(args))); args = CDR(args); // (h, h5, f.min)
     double *z = REAL(hi);
     if (!R_FINITE(z[0]) || z[0] < 0.)
 	error(_("invalid '%s' argument"), "high.u.bias");
@@ -3030,7 +3030,7 @@ attribute_hidden SEXP do_formatC(SEXP call, SEXP op, SEXP args, SEXP rho)
     int digits = asInteger(CAR(args)); args = CDR(args);
     const char *fmt = CHAR(STRING_ELT(CAR(args), 0)); args = CDR(args);
     const char *flag = CHAR(STRING_ELT(CAR(args), 0)); args = CDR(args);
-    SEXP i_strlen = PROTECT(coerceVector(CAR(args), INTSXP));
+    SEXP i_strlen = PROTECT(IntVector::coerce(CAR(args)));
     char **cptr = (char **) R_alloc(n, sizeof(char*));
     for (R_xlen_t i = 0; i < n; i++) {
 	int ix = INTEGER(i_strlen)[i] + 2;

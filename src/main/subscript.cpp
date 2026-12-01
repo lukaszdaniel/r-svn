@@ -479,7 +479,7 @@ attribute_hidden SEXP R::mat2indsub(SEXP dims, SEXP s, SEXP call, SEXP x)
 		}
 	    }
 	} else {
-	    s = coerceVector(s, INTSXP);
+	    s = IntVector::coerce(s);
 	    const int *ps = INTEGER_RO(s);
 	    for (int i = 0; i < nrs; i++) {
 		R_xlen_t tdim = 1;
@@ -504,7 +504,7 @@ attribute_hidden SEXP R::mat2indsub(SEXP dims, SEXP s, SEXP call, SEXP x)
 	PROTECT(rvec = IntVector::create(nrs));
 	int *iv = INTEGER(rvec);
 	for (int i = 0; i < nrs; i++) iv[i] = 1; // 1-based.
-	s = coerceVector(s, INTSXP);
+	s = IntVector::coerce(s);
 	int *ps = INTEGER(s);
 	for (int i = 0; i < nrs; i++) {
 	    int tdim = 1;
@@ -1030,7 +1030,7 @@ attribute_hidden SEXP R::int_arraySubscript(int dim, SEXP s, SEXP dims, SEXP x, 
 	{
 	/* We don't yet allow subscripts > R_SHORT_LEN_MAX */
 	GCStackRoot<> tmp;
-	tmp = coerceVector(s, INTSXP);
+	tmp = IntVector::coerce(s);
 	tmp = integerSubscript(tmp, ns, nd, &stretch, call, x, dim);
 	return tmp;
 	}

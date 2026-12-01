@@ -115,7 +115,7 @@ attribute_hidden SEXP do_random1(SEXP call, SEXP op, SEXP args, SEXP rho)
     }
     else {
 	bool naflag = false;
-	PROTECT(a = coerceVector(CADR(args), REALSXP));
+	PROTECT(a = RealVector::coerce(CADR(args)));
 	GetRNGstate();
 	switch (PRIMVAL(op)) {
 	    RAND1(0, rchisq);
@@ -198,8 +198,8 @@ attribute_hidden SEXP do_random2(SEXP call, SEXP op, SEXP args, SEXP rho)
     }
     else {
 	bool naflag = false;
-	PROTECT(a = coerceVector(CADR(args), REALSXP));
-	PROTECT(b = coerceVector(CADDR(args), REALSXP));
+	PROTECT(a = RealVector::coerce(CADR(args)));
+	PROTECT(b = RealVector::coerce(CADDR(args)));
 	GetRNGstate();
 	switch (PRIMVAL(op)) {
 	    RAND2(0, rbeta);
@@ -296,9 +296,9 @@ attribute_hidden SEXP do_random3(SEXP call, SEXP op, SEXP args, SEXP rho)
     }
     else {
 	bool naflag = false;
-	PROTECT(a = coerceVector(a, REALSXP));
-	PROTECT(b = coerceVector(b, REALSXP));
-	PROTECT(c = coerceVector(c, REALSXP));
+	PROTECT(a = RealVector::coerce(a));
+	PROTECT(b = RealVector::coerce(b));
+	PROTECT(c = RealVector::coerce(c));
 	GetRNGstate();
 	switch (PRIMVAL(op)) {
 	    RAND3(0, rhyper);
