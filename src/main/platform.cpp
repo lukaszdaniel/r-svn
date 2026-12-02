@@ -1932,7 +1932,7 @@ static int R_unlink(const wchar_t *name, int recursive, int force)
     /* We cannot use R_WFileExists here since it is false for broken
        symbolic links
        if (!R_WFileExists(name)) return 0; */
-    int name_exists = (GetFileAttributesW(name) != INVALID_FILE_ATTRIBUTES);
+    bool name_exists = (GetFileAttributesW(name) != INVALID_FILE_ATTRIBUTES);
     if (name_exists && force)
 	_wchmod(name, _S_IWRITE);
     if (name_exists && isReparsePoint(name))
@@ -1982,9 +1982,9 @@ static int R_unlink(const wchar_t *name, int recursive, int force)
 	/* drop through */
     }
 
-    int unlink_succeeded = (_wunlink(name) == 0);
+    bool unlink_succeeded = (_wunlink(name) == 0);
     /* We want to return 0 if either unlink succeeded or 'name' did not exist */
-    return (unlink_succeeded || !name_exists) ? 0 : 1;
+    return !(unlink_succeeded || !name_exists);
 }
 
 void R_CleanTempDir(void)
@@ -2072,7 +2072,7 @@ static int R_unlink(const char *name, int recursive, int force)
     }
     res2 = unlink(name);
     /* We want to return 0 if either unlink succeeded or 'name' did not exist */
-    return (res2 == 0 || res != 0) ? 0 : 1;
+    return !(res2 == 0 || res != 0);
 }
 
 void R_CleanTempDir(void)

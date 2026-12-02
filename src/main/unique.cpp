@@ -297,14 +297,14 @@ inline static bool cplx_eq(const Rcomplex &x, const Rcomplex &y)
     if (!ISNAN(x.r) && !ISNAN(x.i) && !ISNAN(y.r) && !ISNAN(y.i))
 	return x.r == y.r && x.i == y.i;
     else if (R_IsNA(x.r) || R_IsNA(x.i)) // x is NA
-	return (R_IsNA(y.r) || R_IsNA(y.i)) ? 1 : 0;
+	return (R_IsNA(y.r) || R_IsNA(y.i));
     else if (R_IsNA(y.r) || R_IsNA(y.i)) // y is NA but x is not
-	return 0;
+	return false;
     // else : none is NA but there's at least one NaN;  hence  ISNAN(.) == R_IsNaN(.)
     return
 	(((ISNAN(x.r) && ISNAN(y.r)) || (!ISNAN(x.r) && !ISNAN(y.r) && x.r == y.r)) && // Re
 	 ((ISNAN(x.i) && ISNAN(y.i)) || (!ISNAN(x.i) && !ISNAN(y.i) && x.i == y.i))    // Im
-	    ) ? 1 : 0;
+	    );
 }
 
 static bool cequal(SEXP x, R_xlen_t i, SEXP y, R_xlen_t j)
@@ -567,7 +567,7 @@ static void HashTableSetup(SEXP x, HashData *d, R_xlen_t nmax)
 /* Collision resolution is by linear probing */
 /* The table is guaranteed large so this is sufficient */
 
-static int isDuplicated(SEXP x, R_xlen_t indx, HashData *d)
+static bool isDuplicated(SEXP x, R_xlen_t indx, HashData *d)
 {
 #ifdef LONG_VECTOR_SUPPORT
     if (d->isLong) {
@@ -593,7 +593,7 @@ static int isDuplicated(SEXP x, R_xlen_t indx, HashData *d)
 	if (d->nmax-- < 0) error("%s", _("hash table is full"));
 	h[i] = (int) indx;
     }
-    return 0;
+    return false;
 }
 
 static bool duplicatedInit(SEXP x, HashData *d)
@@ -612,7 +612,7 @@ static bool duplicatedInit(SEXP x, HashData *d)
 		d->useUTF8 = TRUE;
 	    }
 	    /* uncached strings are currently not properly supported */
-	    if(!IS_CACHED(STRING_ELT(x, i))) {
+	    if (!IS_CACHED(STRING_ELT(x, i))) {
 		d->useCache = FALSE;
 		stop = TRUE;
 		break;
@@ -1524,7 +1524,7 @@ SEXP match5(SEXP itable, SEXP ix, int nmatch, SEXP incomp, SEXP env)
 		if(ENC_KNOWN(s)) {
 		    useUTF8 = TRUE;
 		}
-		if(!IS_CACHED(s)) {
+		if (!IS_CACHED(s)) {
 		    useCache = FALSE;
 		    break;
 		}
@@ -1540,7 +1540,7 @@ SEXP match5(SEXP itable, SEXP ix, int nmatch, SEXP incomp, SEXP env)
 		    if(ENC_KNOWN(s)) {
 			useUTF8 = TRUE;
 		    }
-		    if(!IS_CACHED(s)) {
+		    if (!IS_CACHED(s)) {
 			useCache = FALSE;
 			break;
 		    }

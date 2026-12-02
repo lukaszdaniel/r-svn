@@ -258,7 +258,7 @@ int Ri18n_wcwidth(R_wchar_t c)
 			   lc);
     if (wd >= 0) return wd; // currently all are 1 or 2.
     int zw = wcsearch(c, zero_width, zero_width_count);
-    return zw ? 0 : 1; // assume unknown chars are width one.
+    return (zw == 0); // assume unknown chars are width one.
 }
 
 /* Used in character.c, errors.c, ../gnuwin32/console.c (for an MBCS locale)
