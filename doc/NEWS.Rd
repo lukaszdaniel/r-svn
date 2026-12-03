@@ -158,7 +158,7 @@
       interprets ordered grouping factors as unordered ones.  The
       corresponding \code{model.frame()} and \code{model.matrix()}
       methods now also return unordered groups and corresponding
-      treatment contrasts.  The same applies to blocks. 
+      treatment contrasts.  The same applies to blocks.
 
       \item \code{uniroot()} gets a new argument \code{eps =
 	.Machine$double.eps}, the \emph{relative} convergence tolerance which
@@ -213,6 +213,12 @@
       \item \command{R CMD check} now \samp{NOTE}s packages listed more
       than once in a dependency field other than to give a version
       range, e.g., \samp{Imports: utils, stats, utils} (\PR{19256}).
+
+      \item \command{R CMD check} can now be told to skip checking for
+      differences from example reference output by setting the
+      environment variable \env{_R_CHECK_RDIFF_EXAMPLES_} to a false
+      value; useful for extra checks (e.g., \option{--run-donttest}
+      or \sQuote{noSuggests}) where differences are expected.
     }
   }
 
@@ -254,7 +260,7 @@
       \code{model.offset()} for those three components;
       \code{model.extract(\var{mf}, "weights")} now also uses
       \code{model.weights()}.
-       (\PR{19366}, with analysis and patch by \I{Ashish Tiwari})
+      (\PR{19366}, with analysis and patch by \I{Ashish Tiwari})
     }
   }
 
@@ -697,6 +703,10 @@
 
       \item \command{R CMD Rd2pdf} (thus PDF manuals) did not show
       hyphens in \samp{\\doi} link text. (\PR{19377}, by Marco Maier)
+
+      \item \code{`[[<-`} (or \code{el(x) <- v}) without a subscript on a
+      call, formula or pairlist now signals an error, fixing \PR{19396} by
+      \I{Adam Berkeš}.
     }
   }
 }
