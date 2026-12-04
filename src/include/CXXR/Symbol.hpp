@@ -326,19 +326,6 @@ namespace R
      */
     void SET_SYMVALUE(SEXP x, SEXP v);
 
-    /** @brief Create a CXXR::Symbol object.
-     *
-     * @param name Pointer to a CXXR::String object (checked) to be
-     *          taken as the name of the constructed symbol.
-     *
-     * @param value Pointer to the CXXR::RObject to be considered as
-     *          the value of the constructed symbol.  A null pointer or
-     *          R_UnboundValue are permissible values of \a value.
-     *
-     * @return Pointer to the created CXXR::Symbol object.
-     */
-    SEXP mkSYMSXP(SEXP name, SEXP value);
-
     bool (IS_SPECIAL_SYMBOL)(SEXP sym);
 
     /** @brief Symbol's value in the base environment.

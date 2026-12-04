@@ -36,6 +36,7 @@
 #include <vector>
 #include <string>
 #include <Localization.h>
+#include <CXXR/GCStackRoot.hpp>
 #include <CXXR/RAllocStack.hpp>
 #include <CXXR/Evaluator.hpp>
 #include <CXXR/RContext.hpp>
@@ -1282,8 +1283,9 @@ attribute_hidden void R::InitNames(void)
 /*  If "name" is not found, it is installed in the symbol table.
     The symbol corresponding to the string "name" is returned. */
 
-Symbol *Symbol::obtain(/*const*/ String *charSXP)
+Symbol *Symbol::obtain(/*const*/ String *charSXP_)
 {
+    GCStackRoot<String> charSXP(charSXP_);
     int len = LENGTH(charSXP);
     if (len == 0)
         error("%s", _("attempt to use zero-length variable name"));
@@ -1291,7 +1293,7 @@ Symbol *Symbol::obtain(/*const*/ String *charSXP)
         error(_("variable names are limited to %d bytes"), MAXIDSIZE);
 
     /* Check to see if the symbol is already present;  if it is, return it. */
-    std::string name(CHAR(charSXP));
+    std::string name(CHAR(charSXP.get()));
     auto found = Symbol::s_symbol_table.find(name);
     if (found != Symbol::s_symbol_table.end())
     {
@@ -1299,27 +1301,38 @@ Symbol *Symbol::obtain(/*const*/ String *charSXP)
     }
 
     /* Create a new symbol node and link it into the table. */
-    int hashcode = R_Newhashpjw(CHAR(charSXP));
-    SET_HASHVALUE(charSXP, hashcode);
-    SET_HASHASH(charSXP, 1);
+    int hashcode = R_Newhashpjw(CHAR(charSXP.get()));
 
-    SEXP sym = R_NilValue;
+    String *sym_name = CXXR_NilValue;
     if (IS_ASCII(charSXP) || (IS_UTF8(charSXP) && utf8locale) ||
         (IS_LATIN1(charSXP) && latin1locale))
     {
-        sym = mkSYMSXP(charSXP, R_UnboundValue);
+        sym_name = charSXP;
     }
     else
     {
         /* This branch is to match behaviour of install (which is older):
            symbol C-string names are always interpreted as if
            in the native locale, even when they are not in the native locale */
-        PROTECT(charSXP);
-        sym = mkSYMSXP(String::obtain(name), R_UnboundValue);
-        SET_HASHVALUE(PRINTNAME(sym), hashcode);
-        SET_HASHASH(PRINTNAME(sym), 1);
-        UNPROTECT(1);
+        sym_name = String::obtain(name);
     }
+    Symbol *sym = Symbol::create(sym_name, R_UnboundValue);
+
+    const auto isDDName = [](const String &name)
+        {
+            if (name.size() <= 2 || name[0] != '.' || name[1] != '.')
+                return false;
+
+            for (decltype(name.size()) i = 2; i < name.size(); ++i)
+            {
+                if (name[i] < '0' || name[i] > '9')
+                    return false;
+            }
+            return true;
+        };
+    SET_DDVAL(sym, isDDName(*sym_name));
+    SET_HASHVALUE(sym_name, hashcode);
+    SET_HASHASH(sym_name, 1);
 
     auto [it, inserted] = Symbol::s_symbol_table.emplace(Symbol::Table::value_type(name, static_cast<Symbol *>(sym)));
 
