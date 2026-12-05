@@ -469,6 +469,7 @@ union R_bndval_t {
 
 /* Symbol Access Macros */
 #define PRINTNAME(x)	CXXR_EXPAND((x), static_cast<CXXR::Symbol *>(x)->m_pname)
+#define SYMVALUE0(x)	(static_cast<CXXR::Symbol *>(x)->m_value)
 #define SYMVALUE(x)	(static_cast<CXXR::Symbol *>(x)->m_value)
 #define INTERNAL(x)	(static_cast<CXXR::Symbol *>(x)->m_internal)
 #define DDVAL_MASK	1

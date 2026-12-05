@@ -3058,9 +3058,10 @@ namespace
             return false;
 
         if (internal_only)
-            return (sym->internal() != R_NilValue);
+            return (INTERNAL(const_cast<Symbol *>(sym)) != R_NilValue);
 
-        if ((all || !isDotSymbol(sym)) && (sym->value() != R_UnboundValue))
+        if ((all || !isDotSymbol(sym)) &&
+            (SYMVALUE(const_cast<Symbol *>(sym)) != R_UnboundValue))
             return true;
         return false;
     }
@@ -3095,7 +3096,7 @@ static void BuiltinValues(bool all, bool internal_only, SEXP values, int *indx)
     {
         const Symbol *sym = it->second;
         if (BuiltinTest(sym, all, internal_only)) {
-		    vl = sym->value();
+		    vl = SYMVALUE(const_cast<Symbol *>(sym));
 		    if (Promise::isA(vl)) {
 			vl = Evaluator::evaluate(vl, Environment::base());
 		    }

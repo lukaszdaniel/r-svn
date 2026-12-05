@@ -2889,8 +2889,19 @@ void (SET_PRIMOFFSET)(SEXP x, int v) { CR_ASSERT(x); CR_BUILTIN_ASSERT(x); SET_P
 	error(_("%s: argument of type %s is not a symbol or NULL"), \
 	      __func__, sexptype2char(TYPEOF(x)))
 SEXP (PRINTNAME)(SEXP x) { CHKSYMSXP(x); CR_SYMBOL_ASSERT(x); return CHK(PRINTNAME(CHK(x))); }
-SEXP (R::SYMVALUE)(SEXP x) { CR_ASSERT(x); CR_SYMBOL_ASSERT(x); CHKSYMSXP(x); return CHK(SYMVALUE(CHK(x))); }
-SEXP (R::INTERNAL)(SEXP x) { CR_ASSERT(x); CR_SYMBOL_ASSERT(x); CHKSYMSXP(x); return CHK(INTERNAL(CHK(x))); }
+SEXP (R::SYMVALUE)(SEXP x) { 
+    CR_ASSERT(x);
+    CR_SYMBOL_ASSERT(x);
+    CHKSYMSXP(x);
+    return CHK(SYMVALUE0(CHK(x)));
+}
+
+SEXP (R::INTERNAL)(SEXP x) {
+    CR_ASSERT(x);
+    CR_SYMBOL_ASSERT(x);
+    CHKSYMSXP(x);
+    return CHK(INTERNAL(CHK(x)));
+}
 int (R::DDVAL)(SEXP x) { CR_ASSERT(x); CHKSYMSXP(x); return DDVAL(CHK(x)); }
 
 attribute_hidden
@@ -2901,7 +2912,7 @@ void (R::SET_SYMVALUE)(SEXP x, SEXP v)
 {
     CR_ASSERT(x);
     CR_SYMBOL_ASSERT(x);
-    if (SYMVALUE(x) == v)
+    if (SYMVALUE0(x) == v)
 	return;
 
     CHECK_GC_EDGE(x, v);

@@ -539,17 +539,16 @@ attribute_hidden R_len_t R::dispatch_length(SEXP x, SEXP call, SEXP rho) {
 attribute_hidden R_xlen_t R::dispatch_xlength(SEXP x, SEXP call, SEXP rho) {
     static SEXP length_op = NULL;
     if (isObject(x)) {
-        SEXP len, args;
+        GCStackRoot<> args;
+        SEXP len;
         if (length_op == NULL)
             length_op = R_Primitive("length");
-        PROTECT(args = list1(x));
+        args = list1(x);
 	/* DispatchOrEval internal generic: length */
         if (DispatchOrEval(call, length_op, "length", args, rho, &len, 0, 1)) {
-            UNPROTECT(1);
             return (R_xlen_t)
                 (TYPEOF(len) == REALSXP ? REAL(len)[0] : asInteger(len));
         }
-        UNPROTECT(1);
     }
     return(xlength(x));
 }
