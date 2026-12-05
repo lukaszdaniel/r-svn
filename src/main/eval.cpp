@@ -1020,6 +1020,7 @@ attribute_hidden void R::R_BCProtReset(size_t ptop)
 	StackChecker::s_depth++;				\
 	if (StackChecker::s_depth > StackChecker::s_depth_threshold)	\
 	    handle_eval_depth_overflow();	\
+	StackChecker::checkAvailableStackSpace(R_CStackLimit / 4);	\
     } while (0)
 
 static void handle_eval_depth_overflow(void)
