@@ -111,3 +111,13 @@ Error in 'quint(break)': no loop for break/next, jumping to top level
 + stopifnot(identical(names(e), ls(e, all.names=TRUE, sorted=FALSE)),
 +           identical(names(e), names(as.list(e, all.names=TRUE))))
 > 
+> ## Non-local returns through a forced promise must restore inline BC frames.
+> id_bc <- compiler::cmpfun(function(x) x)
+> inner_bc <- compiler::cmpfun(function(x) {
++     on.exit(id_bc(7L))
++     x
++ })
+> outer_bc <- compiler::cmpfun(function() inner_bc(return(42L)))
+> stopifnot(identical(outer_bc(), 42L),
++           identical(outer_bc(), 42L))
+>

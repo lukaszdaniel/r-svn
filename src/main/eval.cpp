@@ -7516,6 +7516,7 @@ SEXP ByteCode::bcEval_loop(struct bcEval_locals *ploc)
           if (inline_calls.m_calls.back()->context.get() == jump.context()) {
               inline_calls.m_calls.back()->context->returnValue =
                   SEXP_TO_STACKVAL(jump.value());
+              R_BCFrame = inline_calls.m_calls.back()->call_frame;
               try {
                   complete_inline_call();
                   return;
