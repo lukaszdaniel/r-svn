@@ -2580,8 +2580,9 @@ static SEXP findRootPromise(SEXP p) {
 // missing() for the case of promise aka *un*evaluated symbol:
 attribute_hidden bool R::R_isMissing(SEXP symbol, SEXP rho)
 {
-    int ddv=0;
-    SEXP vl, s;
+    int ddv = 0;
+    SEXP s = R_NilValue;
+    GCStackRoot<> vl;
 
     if (symbol == R_MissingArg) /* Yes, this can happen */
 	return true;
@@ -2600,8 +2601,10 @@ attribute_hidden bool R::R_isMissing(SEXP symbol, SEXP rho)
 	return false;  /* is this really the right thing to do? LT */
 
     vl = findVarLocInFrame(rho, s, NULL);
-    if (vl != R_NilValue) {
-	if (DDVAL(symbol)) {
+    if (vl == R_NilValue)
+	return false;
+
+    if (DDVAL(symbol)) {
 	    if (length(CAR(vl)) < ddv || CAR(vl) == R_MissingArg)
 		return TRUE;
 	    /* defineVar(symbol, value, R_GlobalEnv); */
@@ -2615,10 +2618,12 @@ attribute_hidden bool R::R_isMissing(SEXP symbol, SEXP rho)
 	    return false;
 	if (BNDCELL_TAG(vl))
 	    return false;
-	SETCAR(vl, findRootPromise(CAR(vl)));
-	if (TYPEOF(CAR(vl)) == PROMSXP &&
-	    !PROMISE_IS_EVALUATED(CAR(vl)) &&
-	    TYPEOF(PREXPR(CAR(vl))) == SYMSXP) {
+
+	SEXP promise = CAR(vl);
+	SETCAR(vl, findRootPromise(promise));
+	if (Promise::isA(promise) &&
+	    !PROMISE_IS_EVALUATED(promise) &&
+	    Symbol::isA(PREXPR(promise))) {
 	    /* This code uses the PRSEEN value to detect cycles.  If a
 	       cycle occurs then a missing argument was encountered,
 	       so the return value is TRUE.  It would be a little
@@ -2628,23 +2633,19 @@ attribute_hidden bool R::R_isMissing(SEXP symbol, SEXP rho)
 	       checking for missingness.  Because of the test above
 	       for an active binding a longjmp should only happen if
 	       the stack check fails.  LT */
-	    if (PRSEEN(CAR(vl)) == UNDER_EVALUATION)
+	    if (PRSEEN(promise) == UNDER_EVALUATION)
 		return true;
 	    else {
-		int oldseen = PRSEEN(CAR(vl));
-		SET_PRSEEN(CAR(vl), UNDER_EVALUATION);
-		PROTECT(vl);
-		bool val = R_isMissing(PREXPR(CAR(vl)), PRENV(CAR(vl)));
-		UNPROTECT(1); /* vl */
+		int oldseen = PRSEEN(promise);
+		SET_PRSEEN(promise, UNDER_EVALUATION);
+		bool val = R_isMissing(PREXPR(promise), PRENV(promise));
 		/* The oldseen value will usually be 0, but might be 2
 		   from an interrupted evaluation. LT */
-		SET_PRSEEN(CAR(vl), oldseen);
+		SET_PRSEEN(promise, oldseen);
 		return val;
 	    }
 	}
-	else
-	    return false;
-    }
+
     return false;
 }
 
