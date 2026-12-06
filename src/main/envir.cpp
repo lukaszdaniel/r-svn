@@ -2569,8 +2569,8 @@ SEXP R_getVar(SEXP sym, SEXP rho, Rboolean inherits)
 */
 
 static SEXP findRootPromise(SEXP p) {
-    if (TYPEOF(p) == PROMSXP) {
-	while (TYPEOF(PREXPR(p)) == PROMSXP) {
+    if (Promise::isA(p)) {
+	while (Promise::isA(PREXPR(p))) {
 	    p = PREXPR(p);
 	}
     }
@@ -2581,112 +2581,110 @@ static SEXP findRootPromise(SEXP p) {
 attribute_hidden bool R::R_isMissing(SEXP symbol, SEXP rho)
 {
     int ddv = 0;
-    SEXP s = R_NilValue;
-    GCStackRoot<> vl;
+    SEXP s = symbol;
 
     if (symbol == R_MissingArg) /* Yes, this can happen */
-	return true;
+        return true;
 
-    /* check for infinite recursion */
+        /* check for infinite recursion */
     R_CheckStack();
 
     if (DDVAL(symbol)) {
-	s = R_DotsSymbol;
-	ddv = ddVal(symbol);
+        s = R_DotsSymbol;
+        ddv = ddVal(symbol);
     }
-    else
-	s = symbol;
 
     if (rho == R_BaseEnv || rho == R_BaseNamespace)
-	return false;  /* is this really the right thing to do? LT */
+        return false;  /* is this really the right thing to do? LT */
 
+    GCStackRoot<> vl;
     vl = findVarLocInFrame(rho, s, NULL);
     if (vl == R_NilValue)
-	return false;
+        return false;
 
     if (DDVAL(symbol)) {
-	    if (length(CAR(vl)) < ddv || CAR(vl) == R_MissingArg)
-		return TRUE;
-	    /* defineVar(symbol, value, R_GlobalEnv); */
-	    else
-		vl = nthcdr(CAR(vl), ddv-1);
-	}
-	if (MISSING(vl) == 1 ||
-	    (BNDCELL_TAG(vl) == NILSXP && CAR(vl) == R_MissingArg))
-	    return true;
-	if (IS_ACTIVE_BINDING(vl))
-	    return false;
-	if (BNDCELL_TAG(vl))
-	    return false;
+        if (length(CAR(vl)) < ddv || CAR(vl) == R_MissingArg)
+            return true;
+        vl = nthcdr(CAR(vl), ddv - 1);
+    }
 
-	SEXP promise = CAR(vl);
-	SETCAR(vl, findRootPromise(promise));
-	if (Promise::isA(promise) &&
-	    !PROMISE_IS_EVALUATED(promise) &&
-	    Symbol::isA(PREXPR(promise))) {
-	    /* This code uses the PRSEEN value to detect cycles.  If a
-	       cycle occurs then a missing argument was encountered,
-	       so the return value is TRUE.  It would be a little
-	       safer to use the promise stack to ensure unsetting of
-	       the bits in the event of a longjump, but doing so would
-	       require distinguishing between evaluating promises and
-	       checking for missingness.  Because of the test above
-	       for an active binding a longjmp should only happen if
-	       the stack check fails.  LT */
-	    if (PRSEEN(promise) == UNDER_EVALUATION)
-		return true;
-	    else {
-		int oldseen = PRSEEN(promise);
-		SET_PRSEEN(promise, UNDER_EVALUATION);
-		bool val = R_isMissing(PREXPR(promise), PRENV(promise));
-		/* The oldseen value will usually be 0, but might be 2
-		   from an interrupted evaluation. LT */
-		SET_PRSEEN(promise, oldseen);
-		return val;
-	    }
-	}
+    if (MISSING(vl) == 1 ||
+        (BNDCELL_TAG(vl) == NILSXP && CAR(vl) == R_MissingArg)) {
+        return true;
+    }
+    if (IS_ACTIVE_BINDING(vl))
+        return false;
+    if (BNDCELL_TAG(vl))
+        return false;
+
+    SEXP promise = CAR(vl);
+    SETCAR(vl, findRootPromise(promise));
+    if (Promise::isA(promise) &&
+        !PROMISE_IS_EVALUATED(promise) &&
+        Symbol::isA(PREXPR(promise))) {
+        /* This code uses the PRSEEN value to detect cycles.  If a
+           cycle occurs then a missing argument was encountered,
+           so the return value is TRUE.  It would be a little
+           safer to use the promise stack to ensure unsetting of
+           the bits in the event of a longjump, but doing so would
+           require distinguishing between evaluating promises and
+           checking for missingness.  Because of the test above
+           for an active binding a longjmp should only happen if
+           the stack check fails.  LT */
+        if (PRSEEN(promise) == UNDER_EVALUATION)
+            return true;
+        else {
+            int oldseen = PRSEEN(promise);
+            SET_PRSEEN(promise, UNDER_EVALUATION);
+            bool val = R_isMissing(PREXPR(promise), PRENV(promise));
+            /* The oldseen value will usually be 0, but might be 2
+               from an interrupted evaluation. LT */
+            SET_PRSEEN(promise, oldseen);
+            return val;
+        }
+    }
 
     return false;
 }
 
 // workhorse of do_missing()  == R's missing(); more generally useful -> ./bind.c
 attribute_hidden
-bool R::R_missing(SEXP var, SEXP rho)
+bool R::R_missing(SEXP symbol, SEXP rho)
 {
     int ddv = 0;
-    SEXP s = var;
-    if (DDVAL(var)) {
-	ddv = ddVal(var);
-	var = R_DotsSymbol;
+    SEXP s = symbol;
+    if (DDVAL(symbol)) {
+        s = R_DotsSymbol;
+        ddv = ddVal(symbol);
     }
 
-    SEXP t = findVarLocInFrame(rho, var, NULL);
-    if (t != R_NilValue) {
-	if (DDVAL(s)) {
-	    if (length(CAR(t)) < ddv  || CAR(t) == R_MissingArg) {
-		return true;
-	    }
-	    else
-		t = nthcdr(CAR(t), ddv-1);
-	}
-	if (BNDCELL_TAG(t)) return false;
-	if (MISSING(t) || CAR(t) == R_MissingArg) {
-	    return true;
-	}
-    }
-    else  /* it wasn't an argument to the function */
-	error(_("'missing(%s)' did not find an argument"), CHAR(PRINTNAME(var)));
+    GCStackRoot<> vl;
+    vl = findVarLocInFrame(rho, s, NULL);
+    if (vl == R_NilValue) /* it wasn't an argument to the function */
+        error(_("'missing(%s)' did not find an argument"), CHAR(PRINTNAME(s)));
 
-    t = CAR(t);
-    if (TYPEOF(t) != PROMSXP) {
-	return false;
+    if (DDVAL(symbol)) {
+        if (length(CAR(vl)) < ddv || CAR(vl) == R_MissingArg)
+            return true;
+        vl = nthcdr(CAR(vl), ddv - 1);
+    }
+
+    /* A tagged binding cell has a value and cannot denote a missing argument. */
+    if (BNDCELL_TAG(vl))
+        return false;
+    if (MISSING(vl) || CAR(vl) == R_MissingArg)
+        return true;
+
+    vl = CAR(vl);
+    if (TYPEOF(vl) != PROMSXP) {
+        return false;
     }
     // deal with promise :
-    t = findRootPromise(t);
-    if (!isSymbol(PREXPR(t)))
-	return false;
+    vl = findRootPromise(vl);
+    if (!isSymbol(PREXPR(vl)))
+        return false;
     else {
-	return R_isMissing(PREXPR(t), PRENV(t));
+        return R_isMissing(PREXPR(vl), PRENV(vl.get()));
     }
 }
 
