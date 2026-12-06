@@ -105,3 +105,13 @@ value <- env$x
 for (i in seq_len(depth))
     value <- value$a
 stopifnot(identical(value, 42L))
+
+## Errors in on.exit should unwind inline bytecode calls correctly.
+inner_on_exit <- compiler::cmpfun(function() {
+    on.exit(stop("inline on.exit error"))
+    1L
+})
+outer_on_exit <- compiler::cmpfun(function() inner_on_exit())
+on.exit_error <- tryCatch(outer_on_exit(),
+                          error = function(e) conditionMessage(e))
+stopifnot(identical(on.exit_error, "inline on.exit error"))

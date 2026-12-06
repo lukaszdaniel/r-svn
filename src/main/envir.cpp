@@ -2586,7 +2586,7 @@ attribute_hidden bool R::R_isMissing(SEXP symbol, SEXP rho)
     if (symbol == R_MissingArg) /* Yes, this can happen */
         return true;
 
-        /* check for infinite recursion */
+    /* check for infinite recursion */
     R_CheckStack();
 
     if (DDVAL(symbol)) {
