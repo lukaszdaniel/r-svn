@@ -1155,8 +1155,8 @@ static void WriteItem(SEXP s, HashTable *ref_table, R_outpstream_t stream)
 	    warning("%s", _("namespaces may not be available when loading"));
 #endif
 	    OutInteger(stream, NAMESPACESXP);
-	    OutStringVec(stream, PROTECT(R_NamespaceEnvSpec(s)), ref_table);
-	    UNPROTECT(1);
+	    GCStackRoot<> name(R_NamespaceEnvSpec(s));
+	    OutStringVec(stream, name, ref_table);
 	}
 	else {
 	    OutInteger(stream, ENVSXP);
@@ -1186,6 +1186,7 @@ static void WriteItem(SEXP s, HashTable *ref_table, R_outpstream_t stream)
 	flags = PackFlags(TYPEOF(s), LEVELS(s), OBJECT(s),
 			  hasattr, hastag);
 	OutInteger(stream, flags);
+
 	switch (TYPEOF(s)) {
 	case LISTSXP:
 	case LANGSXP:
@@ -1229,18 +1230,15 @@ static void WriteItem(SEXP s, HashTable *ref_table, R_outpstream_t stream)
 	    s = BODY(s);
 	    goto tailcall;
 	case EXTPTRSXP:
-	    /* external pointers */
 	    HashAdd(s, ref_table);
 	    WriteItem(EXTPTR_PROT(s), ref_table, stream);
 	    WriteItem(EXTPTR_TAG(s), ref_table, stream);
 	    break;
 	case WEAKREFSXP:
-	    /* Weak references */
 	    HashAdd(s, ref_table);
 	    break;
 	case SPECIALSXP:
 	case BUILTINSXP:
-	    /* Builtin functions */
 	    OutInteger(stream, (int)strlen(PRIMNAME(s)));
 	    OutString(stream, PRIMNAME(s), (int)strlen(PRIMNAME(s)));
 	    break;

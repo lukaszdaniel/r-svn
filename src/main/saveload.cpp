@@ -964,6 +964,7 @@ static void NewMakeLists(SEXP obj, HashTable *sym_list, HashTable *env_list)
 
     if (NewSaveSpecialHook(obj))
 	return;
+
     switch (TYPEOF(obj)) {
     case SYMSXP:
 	if (NewLookup(obj, sym_list))
@@ -1051,8 +1052,6 @@ static void OutCHARSXP(FILE *fp, SEXP s, OutputRoutines *m, SaveLoadData *d)
 
 static void NewWriteVec(SEXP s, HashTable *sym_list, HashTable *env_list, FILE *fp, OutputRoutines *m, SaveLoadData *d)
 {
-    int count;
-
     /* I can assert here that `s' is one of the vector types, but
      * it'll turn out to be one big ugly statement... so I'll do it at
      * the bottom.  */
@@ -1077,28 +1076,34 @@ static void NewWriteVec(SEXP s, HashTable *sym_list, HashTable *env_list, FILE *
 	OutVec(fp, s, COMPLEX_ELT, m->OutComplex, m, d);
 	break;
     case STRSXP:
-	count = LENGTH(s);
+    {
+	int count = LENGTH(s);
 	for (int cnt = 0; cnt < count; ++cnt) {
 	    m->OutSpace(fp, 1, d);
 	    OutCHARSXP(fp, STRING_ELT(s, cnt), m, d);
 	    m->OutNewline(fp, d);
 	}
+    }
 	break;
     case VECSXP:
-	count = LENGTH(s);
+    {
+	int count = LENGTH(s);
 	for (int cnt = 0; cnt < count; ++cnt) {
 	    /* OutSpace(fp, 1); */
 	    NewWriteItem(VECTOR_ELT(s, cnt), sym_list, env_list, fp, m, d);
 	    m->OutNewline(fp, d);
 	}
+    }
 	break;
     case EXPRSXP:
-	count = LENGTH(s);
+    {
+	int count = LENGTH(s);
 	for (int cnt = 0; cnt < count; ++cnt) {
 	    /* OutSpace(fp, 1); */
 	    NewWriteItem(XVECTOR_ELT(s, cnt), sym_list, env_list, fp, m, d);
 	    m->OutNewline(fp, d);
 	}
+    }
 	break;
     default:
 	error("%s", _("NewWriteVec called with non-vector type"));
@@ -1107,28 +1112,34 @@ static void NewWriteVec(SEXP s, HashTable *sym_list, HashTable *env_list, FILE *
 
 static void NewWriteItem(SEXP s, HashTable *sym_list, HashTable *env_list, FILE *fp, OutputRoutines *m, SaveLoadData *d)
 {
-    int i;
+    int i = NewSaveSpecialHook(s);
 
-    if ((i = NewSaveSpecialHook(s))) {
+    if (i) {
 	m->OutInteger(fp, i, d);
 	m->OutNewline(fp, d);
+	return;
     }
-    else {
+
 	m->OutInteger(fp, TYPEOF(s), d);
-	m->OutSpace(fp, 1, d); m->OutInteger(fp, LEVELS(s), d);
-	m->OutSpace(fp, 1, d); m->OutInteger(fp, OBJECT(s), d);
+	m->OutSpace(fp, 1, d);
+	m->OutInteger(fp, LEVELS(s), d);
+	m->OutSpace(fp, 1, d);
+	m->OutInteger(fp, OBJECT(s), d);
 	m->OutNewline(fp, d);
+
 	switch (TYPEOF(s)) {
 	    /* Note : NILSXP can't occur here */
 	case SYMSXP:
 	    i = NewLookup(s, sym_list);
 	    R_assert(i);
-	    m->OutInteger(fp, i, d); m->OutNewline(fp, d);
+	    m->OutInteger(fp, i, d);
+	    m->OutNewline(fp, d);
 	    break;
 	case ENVSXP:
 	    i = NewLookup(s, env_list);
 	    R_assert(i);
-	    m->OutInteger(fp, i, d); m->OutNewline(fp, d);
+	    m->OutInteger(fp, i, d);
+	    m->OutNewline(fp, d);
 	    break;
 	case LISTSXP:
 	case LANGSXP:
@@ -1153,11 +1164,9 @@ static void NewWriteItem(SEXP s, HashTable *sym_list, HashTable *env_list, FILE 
 	    NewWriteItem(EXTPTR_TAG(s), sym_list, env_list, fp, m, d);
 	    break;
 	case WEAKREFSXP:
-	    /* Weak references */
 	    break;
 	case SPECIALSXP:
 	case BUILTINSXP:
-	    /* Builtin functions */
 	    m->OutString(fp, PRIMNAME(s), d); m->OutNewline(fp, d);
 	    break;
 	case CHARSXP:
@@ -1168,7 +1177,6 @@ static void NewWriteItem(SEXP s, HashTable *sym_list, HashTable *env_list, FILE 
 	case STRSXP:
 	case VECSXP:
 	case EXPRSXP:
-	    /* Vector Objects */
 	    NewWriteVec(s, sym_list, env_list, fp, m, d);
 	    break;
 	case BCODESXP:
@@ -1176,8 +1184,7 @@ static void NewWriteItem(SEXP s, HashTable *sym_list, HashTable *env_list, FILE 
 	default:
 	    error(_("NewWriteItem: unknown type %i"), TYPEOF(s));
 	}
-	NewWriteItem(ATTRIB(s), sym_list, env_list, fp, m, d);
-    }
+    NewWriteItem(ATTRIB(s), sym_list, env_list, fp, m, d);
 }
 
 /*  General format: the total number of symbols, then the total number
@@ -1244,25 +1251,20 @@ static void NewDataSave(SEXP s, FILE *fp, OutputRoutines *m, SaveLoadData *d)
 
 static SEXP InCHARSXP(FILE *fp, InputRoutines *m, SaveLoadData *d)
 {
-    SEXP s;
-    char *tmp;
-    size_t len;
-
     /* FIXME: rather than use strlen, use actual length of string when
      * sized strings get implemented in R's save/load code.  */
-    tmp = m->InString(fp, d);
-    len = strlen(tmp);
+    char *tmp = m->InString(fp, d);
+    size_t len = strlen(tmp);
     R_AllocStringBuffer(len, &(d->buffer));
-    s = mkChar(tmp);
-    return s;
+    return mkChar(tmp);
 }
 
 static SEXP NewReadVec(SEXPTYPE type, HashTable *sym_table, HashTable *env_table, FILE *fp, InputRoutines *m, SaveLoadData *d)
 {
-    SEXP my_vec;
+    GCStackRoot<> my_vec;
 
     int length = m->InInteger(fp, d);
-    PROTECT(my_vec = allocVector(type, length));
+    my_vec = allocVector(type, length);
     switch(type) {
     case CHARSXP:
 	my_vec = InCHARSXP(fp, m, d);
@@ -1294,23 +1296,25 @@ static SEXP NewReadVec(SEXPTYPE type, HashTable *sym_table, HashTable *env_table
     default:
 	error("%s", _("NewReadVec called with non-vector type"));
     }
-    UNPROTECT(1);
+
     return my_vec;
 }
 
 static SEXP NewReadItem(HashTable *sym_table, HashTable *env_table, FILE *fp,
 			 InputRoutines *m, SaveLoadData *d)
 {
-    SEXPTYPE type;
     GCStackRoot<> s(R_NilValue);
     int pos, levs, objf;
 
     R_assert(TYPEOF(sym_table) == VECSXP && TYPEOF(env_table) == VECSXP);
-    type = (SEXPTYPE) m->InInteger(fp, d);
-    if ((s = NewLoadSpecialHook(type)))
+    SEXPTYPE type = (SEXPTYPE) m->InInteger(fp, d);
+    s = NewLoadSpecialHook(type);
+    if (s != R_NilValue)
 	return s;
+
     levs = m->InInteger(fp, d);
     objf = m->InInteger(fp, d);
+
     switch (type) {
     case SYMSXP:
 	pos = m->InInteger(fp, d);
