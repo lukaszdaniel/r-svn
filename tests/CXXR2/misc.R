@@ -88,3 +88,20 @@ inner_bc <- compiler::cmpfun(function(x) {
 outer_bc <- compiler::cmpfun(function() inner_bc(return(42L)))
 stopifnot(identical(outer_bc(), 42L),
           identical(outer_bc(), 42L))
+
+## Deeply nested complex assignments should not recurse through evalseq().
+depth <- 20000L
+lhs <- as.name("x")
+a <- as.name("a")
+for (i in seq_len(depth))
+    lhs <- call("$", lhs, a)
+value <- 0L
+for (i in seq_len(depth))
+    value <- list(a = value)
+env <- new.env()
+env$x <- value
+invisible(eval(as.call(list(as.name("<-"), lhs, 42L)), env))
+value <- env$x
+for (i in seq_len(depth))
+    value <- value$a
+stopifnot(identical(value, 42L))

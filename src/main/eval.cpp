@@ -3121,8 +3121,16 @@ static SEXP evalseq(SEXP expr_, SEXP rho, int forcelocal,  R_varloc_t tmploc,
 {
     GCStackRoot<> val, nval, nexpr;
     GCStackRoot<> expr(expr_);
+    std::vector<SEXP> expressions;
+
+    while (expr != R_NilValue && Rf_isLanguage(expr)) {
+        expressions.emplace_back(expr);
+        expr = CADR(expr.get());
+    }
+
     if (isNull(expr))
 	error("%s", _("invalid (NULL) left side of assignment"));
+
     if (isSymbol(expr)) { /* now we are down to the target symbol */
 	if (forcelocal) {
 	    nval = EnsureLocal(expr, rho, ploc);
@@ -3137,13 +3145,17 @@ static SEXP evalseq(SEXP expr_, SEXP rho, int forcelocal,  R_varloc_t tmploc,
 	    SET_ASSIGNMENT_PENDING(ploc->cell, true);
 	if (maybe_in_assign || MAYBE_SHARED(nval))
 	    nval = shallow_duplicate(nval);
-	return CONS_NR(nval, expr);
+	val = CONS_NR(nval, expr);
     }
-    else if (isLanguage(expr)) {
-	val = evalseq(CADR(expr.get()), rho, forcelocal, tmploc, ploc);
+    else
+	error("%s", _("target of assignment expands to non-language object"));
+
+    while (!expressions.empty()) {
+        GCStackRoot<> current(expressions.back());
+        expressions.pop_back();
 	R_SetVarLocValue(tmploc, CAR(val));
-	nexpr = LCONS(R_GetVarLocSymbol(tmploc), CDDR(expr.get()));
-	nexpr = LCONS(CAR(expr), nexpr);
+	nexpr = LCONS(R_GetVarLocSymbol(tmploc), CDDR(current.get()));
+	nexpr = LCONS(CAR(current.get()), nexpr);
 	nval = eval(nexpr, rho);
 	/* duplicate nval if it might be shared _or_ if the container,
 	   CAR(val), has become possibly shared by going through a
@@ -3156,10 +3168,10 @@ static SEXP evalseq(SEXP expr_, SEXP rho, int forcelocal,  R_varloc_t tmploc,
 	    (MAYBE_SHARED(nval) || MAYBE_SHARED(CAR(val))))
 	    nval = shallow_duplicate(nval);
 
-	return CONS_NR(nval, val);
+	val = CONS_NR(nval, val);
     }
-    else error("%s", _("target of assignment expands to non-language object"));
-    return R_NilValue;	/*NOTREACHED*/
+
+    return val;
 }
 
 /* Main entry point for complex assignments */
