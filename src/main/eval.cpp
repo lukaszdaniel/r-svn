@@ -9350,7 +9350,7 @@ void R_UnmatchArgs(SEXP forms, SEXP env)
     CHECK_TYPE_OR_NULL(forms, LISTSXP);
     CHECK_TYPE(env, ENVSXP);
 
-    SEXP dots = R_NilValue;
+    GCStackRoot<> dots;
     SEXP last = R_NilValue;
 
     while (forms != R_NilValue) {
@@ -9361,7 +9361,7 @@ void R_UnmatchArgs(SEXP forms, SEXP env)
 		error("%s", _("'...' used in an incorrect context"));
 	    else if (TYPEOF(val) == DOTSXP) {
 		if (last == R_NilValue)
-		    dots = PROTECT(val);
+		    dots = val;
 		else
 		    SETCDR(last, val);
 		last = lastDot(val);
@@ -9373,7 +9373,7 @@ void R_UnmatchArgs(SEXP forms, SEXP env)
 	    else if (val != R_MissingArg && val != R_UnboundValue)
 		val = R_mkEVPROMISE(sym, val);
 	    if (last == R_NilValue) {
-		dots = PROTECT(DCONS(val, R_NilValue, sym));
+		dots = DCONS(val, R_NilValue, sym);
 		last = dots;
 	    }
 	    else {
@@ -9386,7 +9386,6 @@ void R_UnmatchArgs(SEXP forms, SEXP env)
     }
     if (dots != R_NilValue) {
 	defineVar(R_DotsSymbol, dots, env);
-	UNPROTECT(1); /* dots */
     }
 }
 

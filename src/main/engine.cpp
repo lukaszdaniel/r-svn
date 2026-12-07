@@ -3870,7 +3870,7 @@ int R_GE_glyphFontStyle(SEXP glyphFont) {
 }
 const char* R_GE_glyphFontPSname(SEXP glyphFont) {
     if (!XLENGTH(VECTOR_ELT(glyphFont, glyph_font_PSname))) 
-        error(_("NULL glyphFont PSname"));
+        error("%s", _("NULL glyphFont PSname"));
     return CHAR(STRING_ELT(VECTOR_ELT(glyphFont, glyph_font_PSname), 0));
 }
 
