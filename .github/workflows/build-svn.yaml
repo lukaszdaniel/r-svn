@@ -60,7 +60,7 @@ jobs:
 
   linux:
     name: Linux
-    runs-on: ubuntu-24.04${{matrix.ARCH == 'arm' && '-arm' || ''}}
+    runs-on: ubuntu-26.04${{matrix.ARCH == 'arm' && '-arm' || ''}}
     container:
       image: ${{matrix.OS}}
     env:
@@ -106,8 +106,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        OS: [ 'macOS-26', 'macOS-26-intel' ]
-    runs-on: ${{matrix.OS}}
+    runs-on: macOS-26
     timeout-minutes: 120
     env:
       R_TEXI2DVICMD: emulation
@@ -133,6 +132,7 @@ jobs:
         fi
         ./configure \
           --prefix=/opt/R/$(uname -m)/r-devel \
+          --enable-werror \
           --disable-java \
           --with-cairo \
           --without-tcltk \
