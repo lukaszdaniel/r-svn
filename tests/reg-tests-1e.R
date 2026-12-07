@@ -4652,6 +4652,52 @@ stopifnot(identical(unname(model.extract(mf, "weights")), model.weights(mf)),
 ## bare names were accepted silently in R <= 4.6.x
 
 
+## seek() on a gzfile() connection, when reading and when writing -- PR#16427
+x <- charToRaw(paste(format(sin(1:20000)), collapse = "\n"))
+n <- length(x)
+tf <- tempfile(fileext = ".gz")
+con <- gzfile(tf, "wb")
+writeBin(x, con)
+seek(con, n + 40000) # pads with zero bytes
+writeBin(x[1:100], con)
+close(con)
+con <- gzfile(tf, "rb")
+seek(con, 50000)
+y1 <- readBin(con, "raw", 100)
+seek(con, 1000) # backwards, by rewinding
+y2 <- readBin(con, "raw", 100)
+seek(con, n - 1100, origin = "current")
+y3 <- readBin(con, "raw", 40200)
+close(con)
+unlink(tf)
+stopifnot(identical(y1, x[50001:50100]),
+          identical(y2, x[1001:1100]),
+          identical(y3, c(raw(40000), x[1:100])))
+## gave "invalid or incomplete compressed data" resp. a corrupt file in R <= 4.6.x
+
+
+## fisher.test accuracy of root-finder based results -- PR#19293
+FTd11d <- function(d, ...) fisher.test(matrix(c(d,1,1,d), 2), ...)[c("conf.int", "estimate")]
+lFT <- lapply(setNames(,c(3:10)), FTd11d)
+cbind(est =   vapply(lFT, `[[`,   1.23,   "estimate"),
+      ci95= t(vapply(lFT, `[[`, c(lo.95 = 1, hi.95=2), "conf.int"))) -> mFT
+mFT
+mFT9 <- cbind( # from dput(signif(mFT, 9))
+    est = c(6.40831966, 10.9073274, 16.6031279, 23.4960906,
+            31.5864239, 40.8742512, 51.3596493, 63.0426685),
+    lo.95 = c(0.211735595, 0.45474022, 0.800356356, 1.2503229,
+              1.80555783, 2.46658063, 3.23370612, 4.10713591),
+    hi.95 = c(626.243531, 978.987777, 1410.23024, 1919.97092,
+              2508.20982, 3174.94695, 3920.18232, 4743.91592))
+          all.equal(unname(mFT9), unname(mFT), tolerance = 0) # 1.077e-9
+stopifnot(all.equal(unname(mFT9), unname(mFT), tolerance = 8e-9))
+## The upper CI values were quite (~ 7%) off: all.eq gave 0.0318  in R <= 4.6.2
+(FT9999.5e5 <- FTd11d(5e5, conf.level = .9999))# ~ 1s CPU time
+stopifnot(all.equal(c(FT9999.5e5$conf.int), c(3698705457, 4.999833e15),
+                    tolerance = 2e-7)) # 9.89e-8
+## gave error uniroot(.): f() values ... not of opposite sign
+
+
 
 ## keep at end
 rbind(last =  proc.time() - .pt,

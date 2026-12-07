@@ -147,9 +147,6 @@
       the case of a long latin1 encoded string among smaller UTF-8 and ASCII
       encoded ones, thanks to \I{Kevin Ushey}'s report and patch in \PR{19329}.
 
-      \item Using \code{structure()} to add a \code{"factor"} class no
-      longer ensures that numeric codes are given integer storage mode.
-
       \item \code{format(<chr>)}, \code{encodeString()}, etc, have become
       considerably faster in some cases, thanks to \I{Kevin Ushey}'s
       \PR{19338}.
@@ -166,6 +163,16 @@
       such as \code{uniroot(fn, ...., tol = -1)} now means to run \code{maxiter}
       root finding iterations without any convergence check.  Also, the
       function \code{fn()} is called once less now, getting `f(root)` from C.
+
+      \item New primitive functions \code{logaddexp}, \code{logsubexp},
+      and \code{logsumexp}, fulfilling the wish of \I{Ben Bolker} in
+      \PR{18651}.  \code{logaddexp} and \code{logsubexp} compute the
+      logarithm of the sum or difference of two positive real numbers
+      given their logarithms.  They are internally S3 and S4 generic,
+      belonging to the \code{Ops} group.  \code{logsumexp} computes the
+      logarithm of the sum of a set of real numbers given their signs
+      and the logarithms of their absolute values.  It is internally S3
+      and S4 generic, belonging to the \code{Summary} group.
     }
   }
 
@@ -218,7 +225,7 @@
       differences from example reference output by setting the
       environment variable \env{_R_CHECK_RDIFF_EXAMPLES_} to a false
       value; useful for extra checks (e.g., \option{--run-donttest}
-      or \sQuote{noSuggests}) where differences are expected.
+      or \sQuote{\I{noSuggests}}) where differences are expected.
     }
   }
 
@@ -228,6 +235,9 @@
       substitute \code{attributes}' names \code{".Dim", ".Dimnames", ".Names", ".Tsp", ".Label"}
       in favour of the respective \code{"dim", "dimnames", "names", "tsp", "levels"}
       names.
+
+      \item Using \code{structure()} to add a \code{"factor"} class no
+      longer ensures that numeric codes are given integer storage mode.
 
       \item S4 classes \code{"standardGeneric"},
       \code{"standardGenericWithTrace"}, and
@@ -640,6 +650,16 @@
       the beginning of year, when possible, e.g., from \code{"\%Y \%U \%w"}.
       In such cases, it no longer warns when inferring non-\code{NA}
       date-times.
+
+      \item Large definitions (e.g., masks, patterns, groups) on
+      \code{pdf()} device were truncated, generating invalid PDF output
+      (\PR{19323}). Thanks to \I{Gilles Colling}.
+
+      \item In \code{fisher.test()}'s 2 by 2 case, estimate and confidence
+      intervals get more accurate by applying better convergence tolerances
+      when calling \code{uniroot()}, thus fixing \PR{19293} thanks to
+      \I{Naoyuki Umetani}.  Additionally fixes error of e.g.,
+      \code{fisher.test(matrix(c(2e6,1,1,2e6), 2), conf.level = .999)}.
     }
   }
 }
@@ -702,7 +722,7 @@
       reported with patch by \I{Tasuku Kobayashi}.
 
       \item \command{R CMD Rd2pdf} (thus PDF manuals) did not show
-      hyphens in \samp{\\doi} link text. (\PR{19377}, by Marco Maier)
+      hyphens in \samp{\\doi} link text. (\PR{19377}, by \I{Marco Maier})
 
       \item \code{`[[<-`} (or \code{el(x) <- v}) without a subscript on a
       call, formula or pairlist now signals an error, fixing \PR{19396} by

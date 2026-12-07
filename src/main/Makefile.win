@@ -30,7 +30,7 @@ CXXSOURCES = \
 	flexiblas.cpp format.cpp \
 	gevents.cpp gram.cpp gram-ex.cpp graphics.cpp grep.cpp \
 	identical.cpp inlined.cpp inspect.cpp internet.cpp iosupport.cpp \
-	lapack.cpp list.cpp localecharset.cpp logic.cpp \
+	lapack.cpp list.cpp localecharset.cpp logscale.cpp logic.cpp \
 	machine.cpp main.cpp mapply.cpp mask.cpp match.cpp memory.cpp mkdtemp.cpp \
 	names.cpp \
 	objects.cpp options.cpp \

@@ -141,7 +141,7 @@ SEXP mvfft(SEXP z, SEXP inverse)
     if (d == R_NilValue || length(d) > 2)
 	error("%s", _("vector-valued (multivariate) series required"));
     n = INTEGER(d)[0];
-    p = INTEGER(d)[1];
+    p = (length(d) == 2) ? INTEGER(d)[1] : 1;
 
     switch(TYPEOF(z)) {
     case INTSXP:
