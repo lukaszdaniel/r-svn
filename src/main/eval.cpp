@@ -7167,31 +7167,6 @@ struct bcEval_loop_context_stack {
     }
 };
 
-struct bcEval_inline_call {
-    std::unique_ptr<bcEval_loop_context_stack> caller_loop_contexts;
-    GCRoot<> newrho;
-    GCRoot<> call;
-    GCRoot<> args;
-    struct bcEval_locals caller;
-    R_bcFrame_type *call_frame;
-    std::unique_ptr<RCNTXT> context;
-};
-
-struct bcEval_inline_call_stack {
-    std::vector<std::unique_ptr<bcEval_inline_call>> m_calls;
-
-    void push(std::unique_ptr<bcEval_inline_call> frame)
-    {
-        m_calls.push_back(std::move(frame));
-    }
-
-    ~bcEval_inline_call_stack()
-    {
-        while (!m_calls.empty())
-            m_calls.pop_back();
-    }
-};
-
 #define SAVE_BCEVAL_LOCALS(loc) do {		\
 	(loc)->body = body;			\
 	(loc)->rho = rho;			\
@@ -7363,31 +7338,55 @@ static R_INLINE void finish_inline_closure_call(SEXP newrho, SEXP args,
     }
 }
 
-static struct bcEval_locals begin_inline_bytecode_closure_call(
-    SEXP call, SEXP fun, SEXP args, SEXP rho,
-    const struct bcEval_locals &caller,
-    std::unique_ptr<bcEval_loop_context_stack> &loop_contexts,
-    bcEval_inline_call_stack &inline_calls)
+static void inlineBytecodeClosureCall(SEXP call, SEXP fun, SEXP args,
+                                      SEXP rho,
+                                      const struct bcEval_locals &caller)
 {
-    std::unique_ptr<bcEval_inline_call> frame(new bcEval_inline_call);
-    frame->newrho = make_applyClosure_env(call, fun, args, rho, R_NilValue);
-    frame->call = call;
-    frame->args = args;
-    frame->caller = caller;
-    frame->context.reset(new RCNTXT(CTXT_RETURN, call, frame->newrho,
-                                    rho, args, fun));
+    GCStackRoot<> newrho;
+    newrho = make_applyClosure_env(call, fun, args, rho, R_NilValue);
+
+    R_bcstack_t unboxed_val;
+    {
+    RCNTXT cntxt(CTXT_RETURN, call, newrho, rho, args, fun);
     R_bcFrame_type *call_frame = PUSH_BCFRAME();
     R_BCFrame = call_frame;
     call_frame->locals = caller;
-    call_frame->call_context = frame->context.get();
-    frame->call_frame = call_frame;
-    frame->caller_loop_contexts = std::move(loop_contexts);
-    inline_calls.push(std::move(frame));
-    loop_contexts.reset(new bcEval_loop_context_stack);
+    call_frame->call_context = &cntxt;
     INCREMENT_EVAL_DEPTH();
     Evaluator::enableResultPrinting(true);
 
-    return bcode_setup_locals(BODY(fun), inline_calls.m_calls.back()->newrho);
+    struct bcEval_locals locals = bcode_setup_locals(BODY(fun), newrho);
+    bool redo = false;
+    bool evaluate = true;
+    do
+    {
+        redo = false;
+        try
+        {
+            if (evaluate)
+            {
+                evaluate = false;
+                ByteCode::bcEval_loop(&locals);
+            }
+            R_Srcref = cntxt.srcref;
+            RCNTXT::maybeRunOnExit(&cntxt); // so that RCNTXT destructor doesn't run it
+            endcontext(&cntxt);
+        }
+        catch (JMPException &e)
+        {
+            if (e.context() != &cntxt)
+                throw;
+            // A forced-promise frame may still be active after unwinding.
+            R_BCFrame = call_frame;
+            redo = true;
+            cntxt.returnValue = SEXP_TO_STACKVAL(e.value());
+        }
+    } while (redo);
+
+    unboxed_val = POP_BCFRAME();
+    }
+
+    finish_inline_closure_call(newrho, args, call, unboxed_val);
 }
 
 #define INLINE_CLOSURE_CALL_OK(fun)					\
@@ -7444,102 +7443,34 @@ SEXP ByteCode::bcEval_loop(struct bcEval_locals *ploc)
       return R_NilValue;
 #endif
 
-  std::unique_ptr<bcEval_loop_context_stack> loop_contexts(
-      new bcEval_loop_context_stack);
-  bcEval_inline_call_stack inline_calls;
-
-  auto complete_inline_call = [&]() {
-      if (inline_calls.m_calls.empty())
-          error("%s", _("bytecode call frame stack is empty"));
-
-      bcEval_inline_call &frame = *inline_calls.m_calls.back();
-      loop_contexts.reset(new bcEval_loop_context_stack);
-
-      for (;;) {
-          try {
-              R_Srcref = frame.context->srcref;
-              RCNTXT::maybeRunOnExit(frame.context.get());
-              endcontext(frame.context.get());
-              break;
-          }
-          catch (JMPException &e) {
-              if (e.context() != frame.context.get())
-                  throw;
-              R_BCFrame = frame.call_frame;
-              frame.context->returnValue = SEXP_TO_STACKVAL(e.value());
-          }
-      }
-
-      struct bcEval_locals caller = frame.caller;
-      R_BCFrame = frame.call_frame;
-      R_bcstack_t result = POP_BCFRAME();
-      frame.context.reset();
-      finish_inline_closure_call(frame.newrho, frame.args, frame.call, result);
-      loop_contexts = std::move(frame.caller_loop_contexts);
-      inline_calls.m_calls.pop_back();
-      RESTORE_BCEVAL_LOCALS(&caller);
-  };
-
-  auto unwind_inline_call = [&]() {
-      bcEval_inline_call &frame = *inline_calls.m_calls.back();
-      loop_contexts.reset();
-      frame.context.reset();
-      loop_contexts = std::move(frame.caller_loop_contexts);
-      inline_calls.m_calls.pop_back();
-  };
-
+  struct bcEval_loop_context_stack loop_contexts;
   auto handle_loop_jump = [&](JMPException &e) {
-      JMPException jump(e);
-      for (;;) {
-          size_t target = loop_contexts->m_contexts.size();
-          while (target > 0) {
-              --target;
-              if (loop_contexts->m_contexts[target]->context.get() ==
-                  jump.context())
-                  break;
-          }
-          if (!loop_contexts->m_contexts.empty() &&
-              loop_contexts->m_contexts[target]->context.get() ==
-                  jump.context()) {
-              while (loop_contexts->m_contexts.size() > target + 1)
-                  loop_contexts->m_contexts.pop_back();
+      size_t target = loop_contexts.m_contexts.size();
+      while (target > 0) {
+          --target;
+          if (loop_contexts.m_contexts[target]->context.get() == e.context())
+              break;
+      }
+      if (loop_contexts.m_contexts.empty() ||
+          loop_contexts.m_contexts[target]->context.get() != e.context())
+          throw;
 
-              bcEval_loop_context &frame =
-                  *loop_contexts->m_contexts.back();
-              if (jump.mask() != CTXT_NEXT && jump.mask() != CTXT_BREAK)
-                  throw jump;
+      while (loop_contexts.m_contexts.size() > target + 1)
+          loop_contexts.m_contexts.pop_back();
 
-              restore_bcEval_globals(&frame.globals);
-              if (jump.mask() == CTXT_NEXT) {
-                  if (!frame.is_for_loop)
-                      BC_CHECK_SIGINT();
-                  RESTORE_BCEVAL_LOCALS(&frame.locals);
-              }
-              else {
-                  frame.locals.pc = frame.break_pc;
-                  RESTORE_BCEVAL_LOCALS(&frame.locals);
-              }
-              return;
-          }
+      bcEval_loop_context &frame = *loop_contexts.m_contexts.back();
+      if (e.mask() != CTXT_NEXT && e.mask() != CTXT_BREAK)
+          throw;
 
-          if (inline_calls.m_calls.empty())
-              throw jump;
-
-          if (inline_calls.m_calls.back()->context.get() == jump.context()) {
-              inline_calls.m_calls.back()->context->returnValue =
-                  SEXP_TO_STACKVAL(jump.value());
-              R_BCFrame = inline_calls.m_calls.back()->call_frame;
-              try {
-                  complete_inline_call();
-                  return;
-              }
-              catch (JMPException &nested) {
-                  jump = nested;
-                  continue;
-              }
-          }
-
-          unwind_inline_call();
+      restore_bcEval_globals(&frame.globals);
+      if (e.mask() == CTXT_NEXT) {
+          if (!frame.is_for_loop)
+              BC_CHECK_SIGINT();
+          RESTORE_BCEVAL_LOCALS(&frame.locals);
+      }
+      else {
+          frame.locals.pc = frame.break_pc;
+          RESTORE_BCEVAL_LOCALS(&frame.locals);
       }
   };
 
@@ -7553,8 +7484,8 @@ SEXP ByteCode::bcEval_loop(struct bcEval_locals *ploc)
       }
       else if (BCFRAME_CNTXT() != NULL) {
           BCFRAME_CNTXT()->returnValue = R_BCNodeStackTop[-1];
-          complete_inline_call();
-          NEXT();
+          R_BCpc = oldbcpc;
+          return R_NilValue;
       } else {
 	  DO_GETVAR_FORCE_PROMISE_RETURN();
       }
@@ -7589,7 +7520,7 @@ SEXP ByteCode::bcEval_loop(struct bcEval_locals *ploc)
 	struct bcEval_locals outer;
 	SAVE_BCEVAL_LOCALS(&outer);
 	bcEval_loop_context &frame =
-	    loop_contexts->push(outer, break_pc, is_for_loop, rho);
+	    loop_contexts.push(outer, break_pc, is_for_loop, rho);
 	if (is_for_loop) {
 	    R_bcstack_t *oldtop = R_BCNodeStackTop;
 	    /* duplicate the for loop state data on the top of the stack */
@@ -7607,7 +7538,7 @@ SEXP ByteCode::bcEval_loop(struct bcEval_locals *ploc)
     OP(ENDLOOPCNTXT, 1):
       {
 	bool is_for_loop = GETOP();
-	bcEval_loop_context &frame = *loop_contexts->m_contexts.back();
+	bcEval_loop_context &frame = *loop_contexts.m_contexts.back();
 	restore_bcEval_globals(&frame.globals);
 	if (is_for_loop) {
 	    size_t offset = GET_FOR_LOOP_BCPROT_OFFSET();
@@ -7616,7 +7547,7 @@ SEXP ByteCode::bcEval_loop(struct bcEval_locals *ploc)
 	    /* remove the duplicated for loop state data */
 	    CXXR_POP(FOR_LOOP_STATE_SIZE);
 	}
-	loop_contexts->m_contexts.pop_back();
+	loop_contexts.m_contexts.pop_back();
 	NEXT();
       }
     OP(DOLOOPNEXT, 0):
@@ -8071,12 +8002,9 @@ SEXP ByteCode::bcEval_loop(struct bcEval_locals *ploc)
 	case CLOSXP:
 	  args = CLOSURE_CALL_FRAME_ARGS();
 	  if (INLINE_CLOSURE_CALL_OK(fun)) {
-	      BC_CHECK_SIGINT();
 	      struct bcEval_locals caller;
 	      SAVE_BCEVAL_LOCALS(&caller);
-	      locals = begin_inline_bytecode_closure_call(
-	          call, fun, args, rho, caller, loop_contexts, inline_calls);
-	      RESTORE_BCEVAL_LOCALS(&locals);
+	      inlineBytecodeClosureCall(call, fun, args, rho, caller);
 	      NEXT();
 	      /* return cleanup is in DO_INLINE_CLOSURE_CALL_RETURN */
 	  }
