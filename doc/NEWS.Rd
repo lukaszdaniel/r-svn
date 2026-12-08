@@ -727,6 +727,13 @@
       \item \code{`[[<-`} (or \code{el(x) <- v}) without a subscript on a
       call, formula or pairlist now signals an error, fixing \PR{19396} by
       \I{Adam Berkeš}.
+
+      \item \code{predict(periodicSpline(..), deriv = -1)} errors instead
+      of segfaulting, thanks to \I{Naoyuki Umetani}'s \PR{19402}.
+
+      \item \code{print(1.2e-313)} and similar \code{format()}ting of
+      subnormal numbers now also work correctly on \samp{musl aarch64}
+      platforms, fixing \PR{19312} thanks to \I{Jeroen Ooms}'s report.
     }
   }
 }
