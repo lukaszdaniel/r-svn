@@ -26,6 +26,7 @@
 #endif
 
 #include <Localization.h>
+#include <CXXR/GCStackRoot.hpp>
 #include <Defn.h>
 #include <Internal.h>
 #include <Rmath.h> /* logspace_{add,sub} */
@@ -41,6 +42,7 @@
 #endif
 
 using namespace R;
+using namespace CXXR;
 
 /* TODO? Change to using R_ITERATE_CHECK and MOD_ITERATE<N>_CHECK  */
 /*       after deciding on a reasonable period for periodic checks */
@@ -48,8 +50,8 @@ using namespace R;
 attribute_hidden
 SEXP do_logaddexp(SEXP call, SEXP op, SEXP args, SEXP env)
 {
-    SEXP ans = R_NilValue, x = R_NilValue, y = R_NilValue;
-    int argc = 0, nprotect = 8;
+    GCStackRoot<> ans(R_NilValue), x(R_NilValue), y(R_NilValue);
+    int argc = 0;
     if (args != R_NilValue) {
 	argc++; x = CAR(args);
 	if (CDR(args) != R_NilValue) {
@@ -60,20 +62,18 @@ SEXP do_logaddexp(SEXP call, SEXP op, SEXP args, SEXP env)
     }
     bool xattr = ATTRIB(x) != R_NilValue, yattr = ATTRIB(y) != R_NilValue;
     if (xattr || yattr) {
-	if (DispatchGroup("Ops", call, op, args, env, &ans))
-	    return ans;
+	SEXP dispatch_ans = R_NilValue;
+	if (DispatchGroup("Ops", call, op, args, env, &dispatch_ans))
+	    return dispatch_ans;
     }
     if (argc != 2)
 	errorcall(call, "%s", _("operator needs two arguments"));
-    PROTECT_INDEX xpi, ypi;
-    PROTECT_WITH_INDEX(x, &xpi);
-    PROTECT_WITH_INDEX(y, &ypi);
 
-#define LOGSPACE_SWITCH_TYPEOF(x, xpi) \
+#define LOGSPACE_SWITCH_TYPEOF(x) \
     do { \
 	switch (TYPEOF(x)) { \
 	case NILSXP: \
-	    REPROTECT(x = allocVector(REALSXP, 0), xpi); \
+	    x = allocVector(REALSXP, 0); \
 	case LGLSXP: \
 	case INTSXP: \
 	case REALSXP: \
@@ -87,63 +87,58 @@ SEXP do_logaddexp(SEXP call, SEXP op, SEXP args, SEXP env)
 	} \
     } while (0)
 
-    LOGSPACE_SWITCH_TYPEOF(x, xpi);
-    LOGSPACE_SWITCH_TYPEOF(y, ypi);
+    LOGSPACE_SWITCH_TYPEOF(x);
+    LOGSPACE_SWITCH_TYPEOF(y);
 
 #undef LOGSPACE_SWITCH_TYPEOF
 
-    SEXP dim = R_NilValue, xnames = R_NilValue, ynames = R_NilValue;
+    GCStackRoot<> dim(R_NilValue), xnames(R_NilValue), ynames(R_NilValue);
     bool xarray = xattr && isArray(x), yarray = yattr && isArray(y);
     R_xlen_t nx = XLENGTH(x), ny = XLENGTH(y);
     if (xarray || yarray) {
 	if (xarray && yarray) {
 	    if (!conformable(x, y))
 		errorcall(call, "%s", _("non-conformable arrays"));
-	    PROTECT(dim = getAttrib(x, R_DimSymbol));
+	    dim = getAttrib(x, R_DimSymbol);
 	}
 	else if (xarray && (ny != 0 || nx == 0))
-	    PROTECT(dim = getAttrib(x, R_DimSymbol));
+	    dim = getAttrib(x, R_DimSymbol);
 	else if (yarray && (nx != 0 || ny == 0))
-	    PROTECT(dim = getAttrib(y, R_DimSymbol));
-	else
-	    nprotect -= 1;
-	PROTECT(xnames = getAttrib(x, R_DimNamesSymbol));
-	PROTECT(ynames = getAttrib(y, R_DimNamesSymbol));
+	    dim = getAttrib(y, R_DimSymbol);
+	xnames = getAttrib(x, R_DimNamesSymbol);
+	ynames = getAttrib(y, R_DimNamesSymbol);
     } else {
-	nprotect -= 1;
-	PROTECT(xnames = getAttrib(x, R_NamesSymbol));
-	PROTECT(ynames = getAttrib(y, R_NamesSymbol));
+	xnames = getAttrib(x, R_NamesSymbol);
+	ynames = getAttrib(y, R_NamesSymbol);
     }
-    SEXP tsp = R_NilValue, class_ = R_NilValue;
+    GCStackRoot<> tsp(R_NilValue), class_(R_NilValue);
     bool xts = xattr && isTs(x), yts = yattr && isTs(y);
     if (xts || yts) {
 	if (xts && yts) {
-	    PROTECT(tsp = getAttrib(x, R_TspSymbol));
-	    PROTECT(class_ = getAttrib(x, R_ClassSymbol));
+	    tsp = getAttrib(x, R_TspSymbol);
+	    class_ = getAttrib(x, R_ClassSymbol);
 	}
 	else if (xts) {
 	    if (nx < ny)
 		ErrorMessage(call, ERROR_TSVEC_MISMATCH);
-	    PROTECT(tsp = getAttrib(x, R_TspSymbol));
-	    PROTECT(class_ = getAttrib(x, R_ClassSymbol));
+	    tsp = getAttrib(x, R_TspSymbol);
+	    class_ = getAttrib(x, R_ClassSymbol);
 	}
 	else {
 	    if (ny < nx)
 		ErrorMessage(call, ERROR_TSVEC_MISMATCH);
-	    PROTECT(tsp = getAttrib(y, R_TspSymbol));
-	    PROTECT(class_ = getAttrib(y, R_ClassSymbol));
+	    tsp = getAttrib(y, R_TspSymbol);
+	    class_ = getAttrib(y, R_ClassSymbol);
 	}
     }
-    else
-	nprotect -= 2;
-    if (nx == 0 || ny == 0)
+    if (nx == 0 || ny == 0) {
 	ans = allocVector(REALSXP, 0);
-    else {
+    } else {
 	if (((nx > ny) ? nx % ny : ny % nx) != 0)
 	    warningcall(call, "%s", _("longer object length is not a multiple of shorter object length"));
 	R_xlen_t na = (nx > ny) ? nx : ny, ja;
-	REPROTECT(x = coerceVector(x, REALSXP), xpi);
-	REPROTECT(y = coerceVector(y, REALSXP), ypi);
+	x = coerceVector(x, REALSXP);
+	y = coerceVector(y, REALSXP);
 	ans = R_allocOrReuseVector(x, y, REALSXP, na);
 	double tx, ty;
 	const double *px = REAL_RO(x), *py = REAL_RO(y);
@@ -233,7 +228,6 @@ SEXP do_logaddexp(SEXP call, SEXP op, SEXP args, SEXP env)
 	if (naflag)
 	    warningcall(call, "%s", _("NaNs produced"));
     }
-    PROTECT(ans);
     if (dim != R_NilValue) {
 	setAttrib(ans, R_DimSymbol, dim);
 	if (xnames != R_NilValue)
@@ -249,28 +243,32 @@ SEXP do_logaddexp(SEXP call, SEXP op, SEXP args, SEXP env)
 	setAttrib(ans, R_TspSymbol, tsp);
 	setAttrib(ans, R_ClassSymbol, class_);
     }
-    UNPROTECT(nprotect);
     return ans;
 }
 
 attribute_hidden
-SEXP do_logsumexp(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP do_logsumexp(SEXP call, SEXP op, SEXP args_, SEXP env)
 {
     SEXP ans = R_NilValue;
-    PROTECT(args = fixup_NaRm(args));
-    SEXP call2 = PROTECT(shallow_duplicate(call));
+    GCStackRoot<> args;
+    args = fixup_NaRm(args_);
+    GCStackRoot<> call2(shallow_duplicate(call));
     R_args_enable_refcnt(args);
     SETCDR(call2, args);
     if (DispatchGroup("Summary", call2, op, args, env, &ans)) {
 	SETCDR(call2, R_NilValue);
 	R_try_clear_args_refcnt(args);
-	UNPROTECT(2);
 	return(ans);
     }
     SETCDR(call2, R_NilValue);
     R_try_clear_args_refcnt(args);
-    UNPROTECT(1); /* call2 */
-    bool narm = asBool2(matchArgExact(R_NaRmSymbol, &args), call);
+    bool narm;
+    {
+	SEXP arglist = args;
+	GCStackRoot<> na_rm(matchArgExact(R_NaRmSymbol, &arglist));
+	args = arglist;
+	narm = asBool2(na_rm, call);
+    }
     double value, mx = R_NegInf;
     for (SEXP a = args; a != R_NilValue; a = CDR(a)) {
 	SEXP x = CAR(a);
@@ -315,7 +313,7 @@ SEXP do_logsumexp(SEXP call, SEXP op, SEXP args, SEXP env)
 		}
 		else if (!narm) {
 		    value = NA_REAL;
-		    goto done;
+		    return ScalarReal(value);
 		}
 	    });
 	    break;
@@ -333,7 +331,7 @@ SEXP do_logsumexp(SEXP call, SEXP op, SEXP args, SEXP env)
 		}
 		else if (!narm) {
 		    value = tx;
-		    goto done;
+		    return ScalarReal(value);
 		}
 	    });
 	    break;
@@ -357,7 +355,8 @@ SEXP do_logsumexp(SEXP call, SEXP op, SEXP args, SEXP env)
 	/* one term is {-1,0,1}*exp(Inf) => sum is {-Inf,NaN,Inf} */
 	value = R_PosInf;
 	for (SEXP a = args; a != R_NilValue; a = CDR(a)) {
-	    SEXP x = CAR(a), s = R_NilValue;
+	    SEXP x = CAR(a);
+	    GCStackRoot<> s(R_NilValue);
 	    if (TYPEOF(x) != VECSXP)
 		continue;
 	    s = VECTOR_ELT(x, 1);
@@ -370,7 +369,7 @@ SEXP do_logsumexp(SEXP call, SEXP op, SEXP args, SEXP env)
 	    MOD_ITERATE1(nx, ns, jx, js, {
 		if (px[jx] == R_PosInf && ps[js] <= 0.0) {
 		    value = R_NaN;
-		    goto done;
+		    return ScalarReal(value);
 		}
 	    });
 	}
@@ -379,7 +378,7 @@ SEXP do_logsumexp(SEXP call, SEXP op, SEXP args, SEXP env)
 	/* terms are all finite */
 	LDOUBLE sum = 0.0, offset = mx;
 	for (SEXP a = args; a != R_NilValue; a = CDR(a)) {
-	    SEXP x = CAR(a), s = R_NilValue;
+	    GCStackRoot<> x(CAR(a)), s(R_NilValue);
 	    if (x == R_NilValue)
 		continue;
 	    if (TYPEOF(x) == VECSXP) {
@@ -402,7 +401,6 @@ SEXP do_logsumexp(SEXP call, SEXP op, SEXP args, SEXP env)
 		    ps = REAL_RO(s);
 		}
 	    }
-	    PROTECT(s);
 	    x = coerceVector(x, REALSXP);
 	    double tx;
 	    R_xlen_t nx = XLENGTH(x), jx;
@@ -443,15 +441,12 @@ SEXP do_logsumexp(SEXP call, SEXP op, SEXP args, SEXP env)
 		    }
 		});
 	    sum += term;
-	    UNPROTECT(1); /* s */
 	}
 	value = (sum > 0.0) ? (double) (offset + LOG(sum)) :
 	    (sum == 0.0) ? R_NegInf : R_NaN;
 	if (ISNAN(value))
 	    warningcall(call, "%s", _("NaN produced"));
     }
-done:
-    ans = ScalarReal(value);
-    UNPROTECT(1); /* args */
-    return ans;
+
+    return ScalarReal(value);
 }
