@@ -105,7 +105,6 @@ jobs:
     name: MacOS
     strategy:
       fail-fast: false
-      matrix:
     runs-on: macOS-26
     timeout-minutes: 120
     env:
