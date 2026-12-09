@@ -1528,14 +1528,14 @@ static void search_cleanup(void *data)
     R_FreeStringBuffer(pb);
 }
 
-static void add_to_ans(SEXP *pans, const char *pathstr, int *count,
-                       int *countmax, PROTECT_INDEX idx)
+static void add_to_ans(GCStackRoot<> &ans, const char *pathstr, int *count,
+                       int *countmax)
 {
     if (*count == *countmax - 1) {
 	*countmax *= 2;
-	REPROTECT(*pans = lengthgets(*pans, *countmax), idx);
+	ans = lengthgets(ans, *countmax);
     }
-    SET_STRING_ELT(*pans, (*count)++, mkChar(pathstr));
+    SET_STRING_ELT(ans, (*count)++, mkChar(pathstr));
 }
 
 #include <tre/tre.h>
@@ -1550,9 +1550,10 @@ static void add_to_ans(SEXP *pans, const char *pathstr, int *count,
 
    dir is already opened by the caller
 */
-static void list_files(R_StringBuffer *pb, size_t offset, size_t len, int *count, SEXP *pans,
+static void list_files(R_StringBuffer *pb, size_t offset, size_t len, int *count,
+	   GCStackRoot<> &ans,
 	   bool allfiles, bool recursive,
-	   const regex_t *reg, int *countmax, PROTECT_INDEX idx,
+	   const regex_t *reg, int *countmax,
 	   bool idirs, bool allowdots, R_DIR *dir)
 {
     struct R_dirent *de;
@@ -1567,16 +1568,15 @@ static void list_files(R_StringBuffer *pb, size_t offset, size_t len, int *count
 		    if (not_dot) {
 			if (idirs) {
 			    if (!reg || tre_regexec(reg, de->d_name, 0, NULL, 0) == 0)
-				add_to_ans(pans, pb->data + offset,
-					   count, countmax, idx);
+				add_to_ans(ans, pb->data + offset, count, countmax);
 			}
 			R_DIR *newdir = R_opendir(pb->data);
 			if (newdir != NULL) {
 			    /* turn terminator into file separator */
 			    pb->data[newlen - 1] = FILESEP[0];
-			    list_files(pb, offset, newlen,
-				       count, pans, allfiles, recursive, reg,
-				       countmax, idx, idirs, allowdots, newdir);
+			    list_files(pb, offset, newlen, count, ans, allfiles,
+				       recursive, reg, countmax, idirs, allowdots,
+				       newdir);
 			    /* FIXME: arrange to close on error */
 			    R_closedir(newdir);
 			}
@@ -1586,8 +1586,7 @@ static void list_files(R_StringBuffer *pb, size_t offset, size_t len, int *count
 	    } // end if(recursive)
 	    if (not_dot || allowdots) {
 		if (!reg || tre_regexec(reg, de->d_name, 0, NULL, 0) == 0)
-		    add_to_ans(pans, pb->data + offset,
-			       count, countmax, idx);
+		    add_to_ans(ans, pb->data + offset, count, countmax);
 	    }
 	}
 
@@ -1627,9 +1626,7 @@ attribute_hidden SEXP do_listfiles(SEXP call, SEXP op, SEXP args, SEXP rho)
     regex_t reg;
     if (pattern && tre_regcomp(&reg, translateChar(STRING_ELT(p, 0)), flags))
 	error("%s", _("invalid 'pattern' regular expression"));
-    PROTECT_INDEX idx;
-    SEXP ans;
-    PROTECT_WITH_INDEX(ans = StringVector::create(countmax), &idx);
+    GCStackRoot<> ans(StringVector::create(countmax));
     int count = 0;
     R_StringBuffer pb = R_StringBuffer(16);
     /* set up a context which will free the string buffer if
@@ -1639,8 +1636,8 @@ attribute_hidden SEXP do_listfiles(SEXP call, SEXP op, SEXP args, SEXP rho)
 	R_DIR *dir;
 	size_t len;
 	if (search_setup(&pb, STRING_ELT(d, i), &dir, &len, NULL)) {
-	    list_files(&pb, fullnames ? 0 : len, len, &count, &ans, allfiles,
-		       recursive, pattern ? &reg : NULL, &countmax, idx,
+	    list_files(&pb, fullnames ? 0 : len, len, &count, ans, allfiles,
+		       recursive, pattern ? &reg : NULL, &countmax,
 		       idirs, /* allowdots = */ !nodots, dir);
 	    R_closedir(dir);
 	}
@@ -1650,18 +1647,17 @@ attribute_hidden SEXP do_listfiles(SEXP call, SEXP op, SEXP args, SEXP rho)
         throw;
 	}
     search_cleanup(&pb);
-    REPROTECT(ans = lengthgets(ans, count), idx);
+    ans = lengthgets(ans, count);
     if (pattern) tre_regfree(&reg);
-    StringVector *sv = SEXP_downcast<StringVector *>(ans);
+    StringVector *sv = SEXP_downcast<StringVector *>(ans.get());
     ssort(sv, count);
-    UNPROTECT(1);
     return ans;
 }
 
 /* see comments in list_files for how the path buffer works */
 static void list_dirs(R_StringBuffer *pb, size_t offset, size_t len,
-                      int *count, SEXP *pans, int *countmax,
-                      PROTECT_INDEX idx, bool recursive, R_DIR *dir)
+                      int *count, GCStackRoot<> &ans, int *countmax,
+                      bool recursive, R_DIR *dir)
 {
     struct R_dirent *de;
     R_CheckUserInterrupt(); // includes stack check
@@ -1671,13 +1667,13 @@ static void list_dirs(R_StringBuffer *pb, size_t offset, size_t len,
 	size_t newlen = path_buffer_append(pb, de->d_name, len);
 	if (R_IsDirPath(pb->data)) {
 	    if (!streql(de->d_name, ".") && !streql(de->d_name, "..")) {
-		add_to_ans(pans, pb->data + offset, count, countmax, idx);
+		add_to_ans(ans, pb->data + offset, count, countmax);
 		R_DIR *newdir;
 		if (recursive && ((newdir = R_opendir(pb->data)) != NULL)) {
 		    /* turn terminator into file separator */
 		    pb->data[newlen - 1] = FILESEP[0];
-		    list_dirs(pb, offset, newlen, count, pans, countmax,
-			      idx, recursive, newdir);
+		    list_dirs(pb, offset, newlen, count, ans, countmax,
+			      recursive, newdir);
 		    /* FIXME: arrange to close on error */
 		    R_closedir(newdir);
 		}
@@ -1696,9 +1692,7 @@ attribute_hidden SEXP do_listdirs(SEXP call, SEXP op, SEXP args, SEXP rho)
     bool fullnames = asLogicalNoNA(CAR(args), "full.names"); args = CDR(args);
     bool recursive = asBool2(CAR(args), call); args = CDR(args);
 
-    PROTECT_INDEX idx;
-    SEXP ans;
-    PROTECT_WITH_INDEX(ans = StringVector::create(countmax), &idx);
+    GCStackRoot<> ans(StringVector::create(countmax));
     int count = 0;
     R_StringBuffer pb = R_StringBuffer(16);
     /* set up a context which will free the string buffer if
@@ -1721,7 +1715,7 @@ attribute_hidden SEXP do_listdirs(SEXP call, SEXP op, SEXP args, SEXP rho)
 	   that is no longer needed (from here and search_setup). */
 	if (recursive) {
 	    if (!fullnames) {
-		add_to_ans(&ans, "", &count, &countmax, idx);
+		add_to_ans(ans, "", &count, &countmax);
 	    } else {
 		CXXR::RAllocStack::Scope rscope;
 		char *dnp = R_alloc(len + 1, 1);
@@ -1732,11 +1726,11 @@ attribute_hidden SEXP do_listdirs(SEXP call, SEXP op, SEXP args, SEXP rho)
 		    dnp[len - 1] = '\0';
 		else
 		    dnp[len] = '\0';
-		add_to_ans(&ans, dnp, &count, &countmax, idx);
+		add_to_ans(ans, dnp, &count, &countmax);
 	    }
 	}
-	list_dirs(&pb, fullnames ? 0 : len, len, &count, &ans,
-	          &countmax, idx, recursive, dir);
+	list_dirs(&pb, fullnames ? 0 : len, len, &count, ans,
+	          &countmax, recursive, dir);
 	R_closedir(dir);
     }
 	} catch (...) {
@@ -1744,10 +1738,9 @@ attribute_hidden SEXP do_listdirs(SEXP call, SEXP op, SEXP args, SEXP rho)
         throw;
 	}
     search_cleanup(&pb);
-    REPROTECT(ans = lengthgets(ans, count), idx);
-    StringVector *sv = SEXP_downcast<StringVector *>(ans);
+    ans = lengthgets(ans, count);
+    StringVector *sv = SEXP_downcast<StringVector *>(ans.get());
     ssort(sv, count);
-    UNPROTECT(1);
     return ans;
 }
 
