@@ -2520,6 +2520,7 @@ attribute_hidden SEXP do_capabilities(SEXP call, SEXP op, SEXP args, SEXP rho)
 # else
     int X11 = FALSE;
 # endif
+    (void) X11;
 #endif
 
     checkArity(op, args);
