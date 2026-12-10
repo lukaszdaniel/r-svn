@@ -1637,10 +1637,13 @@ std::pair<bool, SEXP> R::R_possible_dispatch(SEXP call, SEXP op, SEXP args, SEXP
             if (inherits(value, "internalDispatchMethod")) {
                 return std::pair<bool, SEXP>(false, NULL);
             }
-            suppliedvars = list1(mkString(PRIMNAME(op)));
+            /* the method is called without standardGeneric(), which
+               would define these in its frame (see R_loadMethod()) */
+            suppliedvars = list2(mkString(PRIMNAME(op)), value);
             SET_TAG(suppliedvars, R_dot_Generic);
+            SET_TAG(CDR(suppliedvars.get()), R_dot_Method);
 	    /* found a method, call it with promised args */
-	    if(!promisedArgs) {
+	    if (!promisedArgs) {
 		s = promiseArgs(CDR(call), rho);
 		if (length(s) != length(args)) error("%s", _("dispatch error"));
 		for (a = args, b = s; a != R_NilValue; a = CDR(a), b = CDR(b))
