@@ -111,7 +111,7 @@ namespace CXXR
 } // namespace CXXR
 
 attribute_hidden
-void R::formatString(const SEXP *x, R_xlen_t n, int *fieldwidth, int quote)
+void R::formatString(const SEXP *x, R_xlen_t n, int *fieldwidth, bool quote)
 {
     int xmax = 0;
 

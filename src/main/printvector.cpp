@@ -246,7 +246,7 @@ void printComplexVectorS(SEXP x, R_xlen_t n, int indx)
 }
 
 
-static void printStringVector(const SEXP *x, R_xlen_t n, int quote, int indx)
+static void printStringVector(const SEXP *x, R_xlen_t n, bool quote, int indx)
 {
     int w, labwidth=0, width;
 
@@ -264,7 +264,7 @@ static void printStringVector(const SEXP *x, R_xlen_t n, int quote, int indx)
     Rprintf("\n");
 }
 
-static void printStringVectorS(SEXP x, R_xlen_t n, int quote, int indx)
+static void printStringVectorS(SEXP x, R_xlen_t n, bool quote, int indx)
 {
     /* because there's no get_region method for ALTSTRINGs
        we hit the old version if we can to avoid the
@@ -326,7 +326,7 @@ static void printRawVectorS(SEXP x, R_xlen_t n, int indx)
 }
 
 
-attribute_hidden void R::printVector(SEXP x, int indx, int quote)
+attribute_hidden void R::printVector(SEXP x, int indx, bool quote)
 {
 /* print R vector x[];	if(indx) print indices; if(quote) quote strings */
     R_xlen_t n;
@@ -346,9 +346,9 @@ attribute_hidden void R::printVector(SEXP x, int indx, int quote)
 	    break;
 	case STRSXP:
 	    if (quote)
-		printStringVectorS(x, n_pr, '"', indx);
+		printStringVectorS(x, n_pr, true, indx);
 	    else
-		printStringVectorS(x, n_pr, 0, indx);
+		printStringVectorS(x, n_pr, false, indx);
 	    break;
 	case CPLXSXP:
 	    printComplexVectorS(x, n_pr, indx);
@@ -397,7 +397,7 @@ attribute_hidden void R::printVector(SEXP x, int indx, int quote)
 	R_xlen_t i, j, k, nlines;					\
 	INI_FORMAT;							\
 									\
-	formatStringS(names, n, &wn, 0);				\
+	formatStringS(names, n, &wn, false);				\
 	if (w < wn) w = wn;						\
 	nperline = R_print.width / (w + R_print.gap);			\
 	if (nperline <= 0) nperline = 1;				\
@@ -468,7 +468,7 @@ static void printNamedComplexVectorS(SEXP x, R_xlen_t n, SEXP names)
 	    }
 	})
 
-static void printNamedStringVectorS(SEXP x, R_xlen_t n, int quote, SEXP names)
+static void printNamedStringVectorS(SEXP x, R_xlen_t n, bool quote, SEXP names)
     PRINT_N_VECTOR_SEXP(formatStringS(x, n, &w, quote),
 		   Rprintf("%s%*s",
 			   EncodeString(STRING_ELT(x, k), w, quote,
@@ -481,7 +481,7 @@ static void printNamedRawVectorS(SEXP x, R_xlen_t n, SEXP names)
 			   EncodeRaw(RAW_ELT(x, k), ""), R_print.gap,""))
 
 attribute_hidden
-void R::printNamedVector(SEXP x, SEXP names, int quote, const char *title)
+void R::printNamedVector(SEXP x, SEXP names, bool quote, const char *title)
 {
 
     if (title != NULL)
@@ -505,7 +505,6 @@ void R::printNamedVector(SEXP x, SEXP names, int quote, const char *title)
 	    printNamedComplexVectorS(x, n_pr, names);
 	    break;
 	case STRSXP:
-	    if(quote) quote = '"';
 	    printNamedStringVectorS(x, n_pr, quote, names);
 	    break;
 	case RAWSXP:

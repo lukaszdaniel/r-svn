@@ -544,7 +544,7 @@ static int get_col_width(DEstruct DE, int col)
 	if(lab != NA_STRING) w = strlen(CHAR(lab)); else w = fw;
 	PrintDefaults();
 	for (i = 0; i < INTEGER(DE->lens)[col - 1]; i++) {
-	    strp = EncodeElement(tmp, i, 0, '.');
+	    strp = EncodeElement(tmp, i, false, '.');
 	    w1 = strlen(strp);
 	    if (w1 > w) w = w1;
 	}
@@ -640,12 +640,12 @@ static void printelt(DEstruct DE, SEXP invec, int vrow, int ssrow, int sscol)
     const char *strp;
     PrintDefaults();
     if (TYPEOF(invec) == REALSXP) {
-	strp = EncodeElement(invec, vrow, 0, '.');
+	strp = EncodeElement(invec, vrow, false, '.');
 	printstring(DE, strp, strlen(strp), ssrow, sscol, 0);
     }
     else if (TYPEOF(invec) == STRSXP) {
 	if (STRING_ELT(invec, vrow) != DE->ssNA_STRING) {
-	    strp = EncodeElement(invec, vrow, 0, '.');
+	    strp = EncodeElement(invec, vrow, false, '.');
 	    printstring(DE, strp, strlen(strp), ssrow, sscol, 0);
 	}
     }
@@ -1242,10 +1242,10 @@ static const char *get_cell_text(DEstruct DE)
 	if (!isNull(tvec) && wrow < INTEGER(DE->lens)[wcol - 1]) {
 	    PrintDefaults();
 	    if (TYPEOF(tvec) == REALSXP) {
-		prev = EncodeElement(tvec, wrow, 0, '.');
+		prev = EncodeElement(tvec, wrow, false, '.');
 	    } else if (TYPEOF(tvec) == STRSXP) {
 		if (STRING_ELT(tvec, wrow) != DE->ssNA_STRING)
-		    prev = EncodeElement(tvec, wrow, 0, '.');
+		    prev = EncodeElement(tvec, wrow, false, '.');
 	    } else error("%s", G_("dataentry: internal memory error"));
 	}
     }

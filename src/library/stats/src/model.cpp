@@ -999,7 +999,7 @@ SEXP updateform(SEXP old, SEXP new_)
  */
 #ifdef DEBUG_terms
 # include <Print.h>
-/* can use  printVector(SEXP x, int indx, int quote)
+/* can use  printVector(SEXP x, int indx, bool quote)
  *	    ~~~~~~~~~~~		    ^^^^      ^^^^^
  * to print R vector x[]; if(indx) print indices; if(quote) quote strings
  * Print a "pair"List (with all *vector* components): */
@@ -1008,7 +1008,7 @@ static void printPList(SEXP form)
     R_xlen_t n = 0;
     for (SEXP cl = form; cl != R_NilValue; cl = CDR(cl), n++) {
 	Rprintf(" L[%td] (|L[.]|=%d): ", n+1, length(CAR(cl)));
-	printVector(CAR(cl), 0, 0);
+	printVector(CAR(cl), 0, false);
     }
     return;
 }
@@ -1908,7 +1908,7 @@ SEXP termsform(SEXP args)
 			   STRING_ELT(deparse1line(CAR(v), FALSE), 0));
     }
 #ifdef DEBUG_terms
-    Rprintf("after Step 2a: variable names:\n"); printVector(varnames, 1, 1);
+    Rprintf("after Step 2a: variable names:\n"); printVector(varnames, 1, true);
 #endif
 
     /* Step 2b: Find and remove any offset(s) */
@@ -1962,7 +1962,7 @@ SEXP termsform(SEXP args)
 #ifdef DEBUG_terms
     Rprintf("after step 2: k=%ld, nterm:= |formula| = %d\n", k, nterm);
     // fails: 'formula' is "pairlist", not "vector" !!
-    // Rprintf("formula[1..nterm=%d] = ", nterm); printVector(formula, 1, 0);
+    // Rprintf("formula[1..nterm=%d] = ", nterm); printVector(formula, 1, false);
 
     /* Step 3: Reorder the model terms by BitCount, otherwise
      * ------  preserving their order. */
@@ -1984,13 +1984,13 @@ SEXP termsform(SEXP args)
 	    int lc = length(CAR(call));
 	    Rprintf("  -> BitCount(CAR(call),nv) =:counts[n=%ld]=%2d, from bitpat.in int[%s%d]): ",
 		    n+1, counts[n], (lc==1)?"":"1:", lc);
-	    printVector(CAR(call), 0, 0);
+	    printVector(CAR(call), 0, false);
 #endif
 	}
 	for (n = 0; n < nterm; n++)
 	    if(counts[n] > bitmax) bitmax = counts[n];
 #ifdef DEBUG_terms
-	Rprintf("step 3 (part I): counts[1..nterm]: "); printVector(sCounts, 1, 0);
+	Rprintf("step 3 (part I): counts[1..nterm]: "); printVector(sCounts, 1, false);
 	Rprintf("     bitmax = max(counts[]) = %d\n", bitmax);
 #endif
 
@@ -2011,7 +2011,7 @@ SEXP termsform(SEXP args)
 	UNPROTECT(2);
     }
 #ifdef DEBUG_terms
-    Rprintf("after step 3: ord[1:nterm]: "); printVector(ord, 1, 0);
+    Rprintf("after step 3: ord[1:nterm]: "); printVector(ord, 1, false);
     Rprintf("--=--\n .. step 4: Create \"factors\" pattern matrix:\n");
 #endif
 
@@ -2029,7 +2029,7 @@ SEXP termsform(SEXP args)
 	R_xlen_t n_n = -1; // n = 0;  ==>  n_n = -1 + n*nvar = -1
 	for (call = formula; call != R_NilValue; call = CDR(call)) {
 #ifdef DEBUG_terms
-	    Rprintf("  st.4: (bitpattern in int) term: "); printVector(CAR(call), 0,0);
+	    Rprintf("  st.4: (bitpattern in int) term: "); printVector(CAR(call), 0, false);
 #endif
 	    for (int i = 1; i <= nvar; i++) {
 		if (GetBit(CAR(call), i)) {
@@ -2065,7 +2065,7 @@ SEXP termsform(SEXP args)
     for (call = formula; call != R_NilValue; call = CDR(call)) {
 	R_xlen_t l = 0;
 #ifdef DEBUG_terms
-	Rprintf("  st.5: (bitpattern in int) term: "); printVector(CAR(call), 0, 0);
+	Rprintf("  st.5: (bitpattern in int) term: "); printVector(CAR(call), 0, false);
 	Rprintf("  ----  {not tracing GetBit() when determining 'cbuf' length}\n");
 	trace_GetBit = false; // *not* tracing below
 #endif
@@ -2100,7 +2100,7 @@ SEXP termsform(SEXP args)
     }
 
 #ifdef DEBUG_terms
-    Rprintf(".. finished step 5: term.labels: "); printVector(termlabs, 1, /* quote */ 1);
+    Rprintf(".. finished step 5: term.labels: "); printVector(termlabs, 1, /* quote */ true);
 #endif
 
     if (nterm > 0) { // dimnames("factors") <- ...

@@ -750,11 +750,11 @@ static void cell_cursor_init(DEstruct DE)
 		(i = whichrow - 1) < LENGTH(tmp) ) {
 		PrintDefaults();
 		if (TYPEOF(tmp) == REALSXP) {
-		    strncpy(buf, EncodeElement(tmp, i, 0, '.'),
+		    strncpy(buf, EncodeElement(tmp, i, false, '.'),
 			    BOOSTED_BUF_SIZE-1);
 		} else if (TYPEOF(tmp) == STRSXP) {
 		    if (STRING_ELT(tmp, i) != ssNA_STRING)
-			strncpy(buf, EncodeElement(tmp, i, 0, '.'),
+			strncpy(buf, EncodeElement(tmp, i, false, '.'),
 				BOOSTED_BUF_SIZE-1);
 		}
 	    }
@@ -797,7 +797,7 @@ static int get_col_width(DEstruct DE, int col)
 
 	w = textwidth(DE, strp);
 	for (i = 0; i < INTEGER(DE->lens)[col - 1]; i++) {
-	    strp = EncodeElement(tmp, i, 0, '.');
+	    strp = EncodeElement(tmp, i, false, '.');
 	    w1 = textwidth(DE, strp);
 	    if (w1 > w) w = w1;
 	}
@@ -893,12 +893,12 @@ static void printelt(DEstruct DE, SEXP invec, int vrow, int ssrow, int sscol)
     const char *strp;
     PrintDefaults();
     if (TYPEOF(invec) == REALSXP) {
-	strp = EncodeElement(invec, vrow, 0, '.');
+	strp = EncodeElement(invec, vrow, false, '.');
 	printstring(DE ,strp, (int) strlen(strp), ssrow, sscol, 0);
     }
     else if (TYPEOF(invec) == STRSXP) {
 	if (STRING_ELT(invec, vrow) != ssNA_STRING) {
-	    strp = EncodeElement(invec, vrow, 0, '.');
+	    strp = EncodeElement(invec, vrow, false, '.');
 	    printstring(DE ,strp, (int) strlen(strp), ssrow, sscol, 0);
 	}
     }
@@ -2506,12 +2506,12 @@ static void copycell(DEstruct DE)
 		(i = whichrow - 1) < LENGTH(tmp) ) {
 		PrintDefaults();
 		if (TYPEOF(tmp) == REALSXP) {
-			strncpy(copycontents, EncodeElement(tmp, i, 0, '.'),
+			strncpy(copycontents, EncodeElement(tmp, i, false, '.'),
 				BOOSTED_BUF_SIZE-1);
 			copycontents[BOOSTED_BUF_SIZE-1]='\0';
 		} else if (TYPEOF(tmp) == STRSXP) {
 		    if (STRING_ELT(tmp, i) != ssNA_STRING) {
-			strncpy(copycontents, EncodeElement(tmp, i, 0, '.'),
+			strncpy(copycontents, EncodeElement(tmp, i, false, '.'),
 				BOOSTED_BUF_SIZE-1);
 			copycontents[BOOSTED_BUF_SIZE-1]='\0';
 		    }

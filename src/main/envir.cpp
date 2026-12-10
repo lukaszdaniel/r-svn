@@ -1905,7 +1905,7 @@ void Rf_defineVar(SEXP symbol, SEXP value, SEXP rho)
     /* R_DirtyImage should only be set if assigning to R_GlobalEnv. */
     if (rho == R_GlobalEnv) R_DirtyImage = true;
 
-    if (rho == R_EmptyEnv)
+    if (rho == R_NilValue || rho == R_EmptyEnv)
 	error("%s", _("cannot assign values in the empty environment"));
 
     if (IS_USER_DATABASE(rho)) {

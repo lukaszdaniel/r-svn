@@ -1021,7 +1021,7 @@ static const char *EncodeElement2(SEXP x, R_xlen_t indx, bool quote, bool qmetho
 	*q++ = '"'; *q = '\0';
 	return buff->data;
     }
-    return EncodeElement0(x, indx, quote ? '"' : 0, dec);
+    return EncodeElement0(x, indx, quote, dec);
 }
 
 typedef struct wt_info {

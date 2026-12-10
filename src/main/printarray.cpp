@@ -144,7 +144,7 @@ static void printLogicalMatrix(SEXP sx, int offset, int r_pr, int r, int c,
     int i, j, jmin = 0, jmax = 0, lbloff = 0;		\
 							\
     if (!isNull(rl))					\
-	formatString(STRING_PTR_RO(rl), r, &rlabw, 0);	\
+	formatString(STRING_PTR_RO(rl), r, &rlabw, false);	\
     else						\
 	rlabw = IndexWidth(r + 1) + 3;			\
 							\
@@ -300,7 +300,7 @@ static void printComplexMatrix(SEXP sx, int offset, int r_pr, int r, int c,
 }
 
 static void printStringMatrix(SEXP sx, int offset, int r_pr, int r, int c,
-			      int quote, int right, SEXP rl, SEXP cl,
+			      bool quote, int right, SEXP rl, SEXP cl,
 			      const char *rn, const char *cn, bool print_ij)
 {
     _PRINT_INIT_rl_rn;
@@ -341,7 +341,7 @@ static void printRawMatrix(SEXP sx, int offset, int r_pr, int r, int c,
 
 /* rm and cn are found by GetMatrixDimnames so in native encoding */
 attribute_hidden
-void R::printMatrix(SEXP x, int offset, SEXP dim, int quote, int right,
+void R::printMatrix(SEXP x, int offset, SEXP dim, bool quote, int right,
 		 SEXP rl, SEXP cl, const char *rn, const char *cn)
 {
 /* 'rl' and 'cl' are dimnames(.)[[1]] and dimnames(.)[[2]]  whereas
@@ -379,17 +379,17 @@ void R::printMatrix(SEXP x, int offset, SEXP dim, int quote, int right,
 	printIntegerMatrix(x, offset, r_pr, r, c_pr, rl, cl, rn, cn, true);
 	break;
     case REALSXP:
-	printRealMatrix	  (x, offset, r_pr, r, c_pr, rl, cl, rn, cn, true);
+	printRealMatrix(x, offset, r_pr, r, c_pr, rl, cl, rn, cn, true);
 	break;
     case CPLXSXP:
 	printComplexMatrix(x, offset, r_pr, r, c_pr, rl, cl, rn, cn, true);
 	break;
     case STRSXP:
 	if (quote) quote = '"';
-	printStringMatrix (x, offset, r_pr, r, c_pr, quote, right, rl, cl, rn, cn, true);
+	printStringMatrix(x, offset, r_pr, r, c_pr, quote, right, rl, cl, rn, cn, true);
 	break;
     case RAWSXP:
-	printRawMatrix	  (x, offset, r_pr, r, c_pr, rl, cl, rn, cn, true);
+	printRawMatrix(x, offset, r_pr, r, c_pr, rl, cl, rn, cn, true);
 	break;
     default:
 	UNIMPLEMENTED_TYPE("printMatrix", x);
@@ -408,7 +408,7 @@ void R::printMatrix(SEXP x, int offset, SEXP dim, int quote, int right,
 }
 
 attribute_hidden
-void R::printArray(SEXP x, SEXP dim, int quote, int right, SEXP dimnames)
+void R::printArray(SEXP x, SEXP dim, bool quote, int right, SEXP dimnames)
 {
 /* == printArray(.) */
     CXXR::RAllocStack::Scope rscope;

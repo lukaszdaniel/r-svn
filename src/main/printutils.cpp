@@ -907,14 +907,14 @@ const char *R::EncodeString(SEXP s, int w, int quote, Rprt_adj justify)
 
 /* NB this is called by R.app even though it is in no public header, so
    alter there if you alter this */
-const char *R::EncodeElement(SEXP x, int indx, int quote, char cdec)
+const char *R::EncodeElement(SEXP x, int indx, bool quote, char cdec)
 {
     char dec[2];
     dec[0] = cdec; dec[1] = '\0';
     return EncodeElement0(x, indx, quote, dec);
 }
 
-const char *R::EncodeElement0(SEXP x, R_xlen_t indx, int quote, const char *dec)
+const char *R::EncodeElement0(SEXP x, R_xlen_t indx, bool quote, const char *dec)
 {
     int w, d, e, wi, di, ei;
     const char *res;

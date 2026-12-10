@@ -625,7 +625,7 @@ attribute_hidden SEXP do_cat(SEXP call, SEXP op, SEXP args, SEXP rho)
 		   The copy is needed as cat_newline might reuse the buffer.
 		   Use strncpy is in case these assumptions change.
 		*/
-		p = EncodeElement0(s, 0, 0, OutDec);
+		p = EncodeElement0(s, 0, false, OutDec);
 		strncpy(buf, p, 511); buf[511] = '\0';
 		p = buf;
 	    }
@@ -656,7 +656,7 @@ attribute_hidden SEXP do_cat(SEXP call, SEXP op, SEXP args, SEXP rho)
 		    if (isString(s))
 			p = trChar(STRING_ELT(s, i+1));
 		    else {
-			p = EncodeElement0(s, i+1, 0, OutDec);
+			p = EncodeElement0(s, i+1, false, OutDec);
 			strncpy(buf, p, 511); buf[511] = '\0';
 			p = buf;
 		    }

@@ -1648,8 +1648,8 @@ static void vector2buff(SEXP vector, LocalParseData *d)
     const char *strp;
     char *buff = 0, hex[64]; // 64 is more than enough
     int i, d_opts_in = d->opts,
-	tlen = length(vector),
-	quote = isString(vector) ? '"' : 0;
+	tlen = length(vector);
+    bool quote = String::isA(vector);
     bool surround = false, allNA,
 	intSeq = false; // := true iff integer sequence 'm:n' (up *or* down)
     if(TYPEOF(vector) == INTSXP && tlen > 1) {
@@ -1711,10 +1711,10 @@ static void vector2buff(SEXP vector, LocalParseData *d)
 	   so we do so as from 2.5.0, and for m > n, from 3.5.0
 	 */
 	if(intSeq) { // m:n
-		strp = EncodeElement(vector, 0, '"', '.');
+		strp = EncodeElement(vector, 0, true, '.');
 		print2buff(strp, d);
 		print2buff(":", d);
-		strp = EncodeElement(vector, tlen - 1, '"', '.');
+		strp = EncodeElement(vector, tlen - 1, true, '.');
 		print2buff(strp, d);
 	} else {
 	    int *vec = INTEGER(vector);

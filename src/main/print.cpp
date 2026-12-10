@@ -155,7 +155,6 @@ attribute_hidden SEXP do_invisible(SEXP call, SEXP op, SEXP args, SEXP rho)
 /* This is *only* called via outdated R_level prmatrix() : */
 attribute_hidden SEXP do_prmatrix(SEXP call, SEXP op, SEXP args, SEXP rho)
 {
-    int quote;
     SEXP a, x, rowlab, collab, naprint;
     char *rowname = NULL, *colname = NULL;
 
@@ -166,7 +165,7 @@ attribute_hidden SEXP do_prmatrix(SEXP call, SEXP op, SEXP args, SEXP rho)
     rowlab = CAR(a); a = CDR(a);
     collab = CAR(a); a = CDR(a);
 
-    quote = asInteger(CAR(a)); a = CDR(a);
+    bool quote = asInteger(CAR(a)); a = CDR(a);
     R_print.right = (Rprt_adj) asInteger(CAR(a)); a = CDR(a);
     naprint = CAR(a);
     if(!isNull(naprint))  {
@@ -577,12 +576,12 @@ static void PrintGenericVector(SEXP s, R_PrintData *data)
 	    const char *rn, *cn;
 	    GetMatrixDimnames(s, &rl, &cl, &rn, &cn);
 	    /* as from 1.5.0: don't quote here as didn't in array case */
-	    printMatrix(t, 0, dims, 0, data->right, rl, cl,
+	    printMatrix(t, 0, dims, false, data->right, rl, cl,
 			rn, cn);
 	}
 	else {
 	    PROTECT(names = GetArrayDimnames(s));
-	    printArray(t, dims, 0, Rprt_adj_left, names);
+	    printArray(t, dims, false, Rprt_adj_left, names);
 	    UNPROTECT(1);
 	}
 	UNPROTECT(2); /* dims, t */
@@ -754,7 +753,7 @@ static void printList(SEXP s, R_PrintData *data)
 	}
 	else {
 	    PROTECT(dimnames = getAttrib(s, R_DimNamesSymbol));
-	    printArray(t, dims, 0, Rprt_adj_left, dimnames);
+	    printArray(t, dims, false, Rprt_adj_left, dimnames);
 	    UNPROTECT(1);
 	}
 	UNPROTECT(2);
