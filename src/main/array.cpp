@@ -149,13 +149,13 @@ attribute_hidden SEXP do_matrix(SEXP call, SEXP op, SEXP args, SEXP rho)
 	if (lendat > INT_MAX) error("%s", _("data is too long"));
 	nr = (int) lendat;
     } else if (miss_nr) {
-	if (lendat > (double) nc * INT_MAX) error("%s", _("data is too long")); // incl lendat > nc == 0
+	if ((double)lendat > (double) nc * INT_MAX) error("%s", _("data is too long")); // incl lendat > nc == 0
 	if (nc == 0) // as lendat <= nc, have lendat == 0
 	    nr = 0;
 	else
 	    nr = (int) ceil((double) lendat / (double) nc);
     } else if (miss_nc) {
-	if (lendat > (double) nr * INT_MAX) error("%s", _("data is too long")); // incl lendat > nr == 0
+	if ((double)lendat > (double) nr * INT_MAX) error("%s", _("data is too long")); // incl lendat > nr == 0
 	if (nr == 0) // then lendat == 0
 	    nc = 0;
 	else
@@ -2061,7 +2061,7 @@ attribute_hidden SEXP do_colsum(SEXP call, SEXP op, SEXP args, SEXP rho)
     default:
 	error(_("'%s' must be numeric or complex"), "x");
     }
-    if ((double)n * (double)p > XLENGTH(x))
+    if ((double)n * (double)p > (double)XLENGTH(x))
 	error("%s", _("'x' is too short")); /* PR#16367 */
 
     SEXP ans = R_NilValue;
@@ -2129,8 +2129,8 @@ attribute_hidden SEXP do_colsum(SEXP call, SEXP op, SEXP args, SEXP rho)
 		    }
 		}
 		if (OP == 1) {
-		    sum   /= cnt; /* NaN for cnt = 0 */
-		    i_sum /= cnt;
+		    sum   /= (LDOUBLE)cnt; /* NaN for cnt = 0 */
+		    i_sum /= (LDOUBLE)cnt;
 		}
 		Complex csum = { double(sum), double(i_sum) };
 		COMPLEX(ans)[j] = csum;
@@ -2139,7 +2139,7 @@ attribute_hidden SEXP do_colsum(SEXP call, SEXP op, SEXP args, SEXP rho)
 	    default:
 	        break; // -Wall
 	    } // switch()
-	    if (OP == 1) sum /= cnt; /* mean() -- gives NaN for cnt = 0 */
+	    if (OP == 1) sum /= (LDOUBLE)cnt; /* mean() -- gives NaN for cnt = 0 */
 	    REAL(ans)[j] = (double) sum;
 	} // for (j ..)
     }
@@ -2237,9 +2237,9 @@ attribute_hidden SEXP do_colsum(SEXP call, SEXP op, SEXP args, SEXP rho)
 	if (OP == 3) { /* mean() */
 	    if (keepNA) {
 		if(type == CPLXSXP) {
-		    for (R_xlen_t i = 0; i < n; i++) { rans[i] /= p; ians[i] /= p; }
+		    for (R_xlen_t i = 0; i < n; i++) { rans[i] /= (LDOUBLE)p; ians[i] /= (LDOUBLE)p; }
 		} else {
-		    for (R_xlen_t i = 0; i < n; i++) rans[i] /= p;
+		    for (R_xlen_t i = 0; i < n; i++) rans[i] /= (LDOUBLE)p;
 		}
 	    } else {
 		if(type == CPLXSXP) {
