@@ -660,6 +660,21 @@
       when calling \code{uniroot()}, thus fixing \PR{19293} thanks to
       \I{Naoyuki Umetani}.  Additionally fixes error of e.g.,
       \code{fisher.test(matrix(c(2e6,1,1,2e6), 2), conf.level = .999)}.
+
+      \item \code{graphics::xspline()} and \code{grid::grid.xspline()}
+      now error on zero-length \code{shape}, thus avoiding segfaults
+      reported in \PR{19408} and \PR{19409}. Thanks to \I{Adam Berkeš}.
+
+      \item \code{grid.newpage(clearGroups = TRUE)} now properly
+      releases groups (as in \code{grid::grid.group()}) on a graphics
+      device that supports graphics engine version exactly equal to
+      \code{R_GE_group}.  Fixes \PR{19295}.  Thanks to \I{Trevor Davis}.
+
+      \item \code{dev.next()}, \code{dev.prev()}, \code{dev.set()} and
+      \code{dev.off()} now signal an error when \code{which} is not a
+      device number in the range 1 to 63.  Previously, a negative
+      \code{which} in \code{dev.next()} or \code{dev.set()} read out of
+      bounds and could segfault (\PR{19283}. Thanks to \I{Trevor Davis}). 
     }
   }
 }

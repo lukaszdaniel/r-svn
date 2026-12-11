@@ -48,6 +48,14 @@ using namespace CXXR;
     if(!LENGTH(CAR(args)))	       	       	\
 	error("%s", _("argument must have positive length"))
 
+/* Device numbers at R level are 1, ..., R_MaxDevices - 1 (see ?dev.set) */
+static void checkDevNum(int devNum)
+{
+    if (devNum == NA_INTEGER) error("%s", _("NA argument is invalid"));
+    if (devNum < 1 || devNum >= R_MaxDevices)
+	error(_("invalid '%s' argument"), "which");
+}
+
 SEXP devcontrol(SEXP args)
 {
     pGEDevDesc gdd = GEcurrentDevice();
@@ -82,7 +90,7 @@ SEXP devnext(SEXP args)
 {
     checkArity_length;
     int nxt = INTEGER(CAR(args))[0];
-    if (nxt == NA_INTEGER) error("%s", _("NA argument is invalid"));
+    checkDevNum(nxt);
     return ScalarInteger( nextDevice(nxt - 1) + 1 );
 }
 
@@ -90,7 +98,7 @@ SEXP devprev(SEXP args)
 {
     checkArity_length;
     int prev = INTEGER(CAR(args))[0];
-    if (prev == NA_INTEGER) error("%s", _("NA argument is invalid"));
+    checkDevNum(prev);
     return ScalarInteger( prevDevice(prev - 1) + 1 );
 }
 
@@ -98,7 +106,7 @@ SEXP devset(SEXP args)
 {
     checkArity_length;
     int devNum = INTEGER(CAR(args))[0];
-    if (devNum == NA_INTEGER) error("%s", _("NA argument is invalid"));
+    checkDevNum(devNum);
     return ScalarInteger( selectDevice(devNum - 1) + 1 );
 }
 
@@ -106,17 +114,15 @@ SEXP devoff(SEXP args)
 {
     checkArity_length;
     int devNum = INTEGER(CAR(args))[0];
-    /* Check device number is valid (64 is max num devices) */
-    if (devNum > 0 && devNum < 64) {
-        pGEDevDesc gdd = GEgetDevice(devNum - 1);
-        /* Check device is valid */
-        if (gdd && gdd->lock) {
-            /* Force unlock so that dev.off() always works */
-            warning("%s", _("Killing locked device"));
-            gdd->lock = FALSE;
-        }
+    checkDevNum(devNum);
+    pGEDevDesc gdd = GEgetDevice(devNum - 1);
+    /* Check device is valid */
+    if (gdd && gdd->lock) {
+        /* Force unlock so that dev.off() always works */
+        warning("%s", _("Killing locked device"));
+        gdd->lock = FALSE;
     }
-    killDevice(INTEGER(CAR(args))[0] - 1);
+    killDevice(devNum - 1);
     return R_NilValue;
 }
 
