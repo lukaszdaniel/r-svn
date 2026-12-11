@@ -423,54 +423,61 @@ pGEDevDesc Rf_desc2GEDesc(pDevDesc dd)
  * (so graphics device code does not need free on device close). 
  */
 
-void noopCircle(double x, double y, double r, 
-                const pGEcontext gc, pDevDesc dd) {}
-void noopClip(double x0, double x1, double y0, double y1, pDevDesc dd) {}
-void noopClose(pDevDesc dd) {}
-void noopLine(double x1, double y1, double x2, double y2,
-              const pGEcontext gc, pDevDesc dd) {}
-void defaultMetricInfo(int c, const pGEcontext gc,
+void noopCircle(double /*x*/, double /*y*/, double /*r*/,
+                const pGEcontext /*gc*/, pDevDesc /*dd*/) {}
+void noopClip(double /*x0*/, double /*x1*/, double /*y0*/, double /*y1*/,
+              pDevDesc /*dd*/) {}
+void noopClose(pDevDesc /*dd*/) {}
+void noopLine(double /*x1*/, double /*y1*/, double /*x2*/, double /*y2*/,
+              const pGEcontext /*gc*/, pDevDesc /*dd*/) {}
+void defaultMetricInfo(int /*c*/, const pGEcontext /*gc*/,
                        double* ascent, double* descent, double* width,
                        pDevDesc dd) 
 { *ascent = dd->cra[1]; *descent = 0; *width = dd->cra[0]; }
-void noopNewPage(const pGEcontext gc, pDevDesc dd) {}
-void noopPolygon(int n, double *x, double *y, 
-                 const pGEcontext gc, pDevDesc dd) {}
-void noopPolyline(int n, double *x, double *y, 
-                  const pGEcontext gc, pDevDesc dd) {}
-void noopRect(double x0, double y0, double x1, double y1,
-              const pGEcontext gc, pDevDesc dd) {}
-double defaultStrWidth(const char *str, const pGEcontext gc, pDevDesc dd) 
+void noopNewPage(const pGEcontext /*gc*/, pDevDesc /*dd*/) {}
+void noopPolygon(int /*n*/, double * /*x*/, double * /*y*/,
+                 const pGEcontext /*gc*/, pDevDesc /*dd*/) {}
+void noopPolyline(int /*n*/, double * /*x*/, double * /*y*/,
+                  const pGEcontext /*gc*/, pDevDesc /*dd*/) {}
+void noopRect(double /*x0*/, double /*y0*/, double /*x1*/, double /*y1*/,
+              const pGEcontext /*gc*/, pDevDesc /*dd*/) {}
+double defaultStrWidth(const char * /*str*/, const pGEcontext /*gc*/,
+                       pDevDesc /*dd*/)
 { return 0; }
-void noopText(double x, double y, const char *str, double rot,
-              double hadj, const pGEcontext gc, pDevDesc dd) {}
-SEXP defaultGetEvent(SEXP eventRho, const char *prompt)
+void noopText(double /*x*/, double /*y*/, const char * /*str*/, double /*rot*/,
+              double /*hadj*/, const pGEcontext /*gc*/, pDevDesc /*dd*/) {}
+SEXP defaultGetEvent(SEXP /*eventRho*/, const char * /*prompt*/)
 { return R_NilValue; }
-void noopTextUTF8(double x, double y, const char *str, double rot,
-                  double hadj, const pGEcontext gc, pDevDesc dd) {}
-double defaultStrWidthUTF8(const char *str, const pGEcontext gc, pDevDesc dd)
+void noopTextUTF8(double /*x*/, double /*y*/, const char * /*str*/,
+                  double /*rot*/, double /*hadj*/,
+                  const pGEcontext /*gc*/, pDevDesc /*dd*/) {}
+double defaultStrWidthUTF8(const char * /*str*/, const pGEcontext /*gc*/,
+                           pDevDesc /*dd*/)
 { return 0; }
-SEXP defaultSetPattern(SEXP pattern, pDevDesc dd)
+SEXP defaultSetPattern(SEXP /*pattern*/, pDevDesc /*dd*/)
 { return R_NilValue; }
-void noopReleasePattern(SEXP ref, pDevDesc dd) {}
-SEXP defaultSetClipPath(SEXP path, SEXP ref, pDevDesc dd)
+void noopReleasePattern(SEXP /*ref*/, pDevDesc /*dd*/) {}
+SEXP defaultSetClipPath(SEXP /*path*/, SEXP /*ref*/, pDevDesc /*dd*/)
 { return R_NilValue; }
-void noopReleaseClipPath(SEXP ref, pDevDesc dd) {}
-SEXP defaultSetMask(SEXP path, SEXP ref, pDevDesc dd)
+void noopReleaseClipPath(SEXP /*ref*/, pDevDesc /*dd*/) {}
+SEXP defaultSetMask(SEXP /*path*/, SEXP /*ref*/, pDevDesc /*dd*/)
 { return R_NilValue; }
-void noopReleaseMask(SEXP ref, pDevDesc dd) {}
-SEXP defaultDefineGroup(SEXP source, int op, SEXP destination, pDevDesc dd) 
+void noopReleaseMask(SEXP /*ref*/, pDevDesc /*dd*/) {}
+SEXP defaultDefineGroup(SEXP /*source*/, int /*op*/, SEXP /*destination*/,
+                        pDevDesc /*dd*/)
 { return R_NilValue; }
-void noopUseGroup(SEXP ref, SEXP trans, pDevDesc dd) {}
-void noopReleaseGroup(SEXP ref, pDevDesc dd) {}
-void noopStroke(SEXP path, const pGEcontext gc, pDevDesc dd) {}
-void noopFill(SEXP path, int rule, const pGEcontext gc, pDevDesc dd) {}
-void noopFillStroke(SEXP path, int rule, const pGEcontext gc, pDevDesc dd) {}
+void noopUseGroup(SEXP /*ref*/, SEXP /*trans*/, pDevDesc /*dd*/) {}
+void noopReleaseGroup(SEXP /*ref*/, pDevDesc /*dd*/) {}
+void noopStroke(SEXP /*path*/, const pGEcontext /*gc*/, pDevDesc /*dd*/) {}
+void noopFill(SEXP /*path*/, int /*rule*/, const pGEcontext /*gc*/,
+              pDevDesc /*dd*/) {}
+void noopFillStroke(SEXP /*path*/, int /*rule*/, const pGEcontext /*gc*/,
+                    pDevDesc /*dd*/) {}
 SEXP defaultCapabilities(SEXP cap)
 { return cap; }
-void noopGlyph(int n, int *glyphs, double *x, double *y, 
-               SEXP font, double size,
-               int colour, double rot, pDevDesc dd) {}
+void noopGlyph(int /*n*/, int * /*glyphs*/, double * /*x*/, double * /*y*/,
+               SEXP /*font*/, double /*size*/, int /*colour*/, double /*rot*/,
+               pDevDesc /*dd*/) {}
  
 pDevDesc GEcreateDD() 
 {

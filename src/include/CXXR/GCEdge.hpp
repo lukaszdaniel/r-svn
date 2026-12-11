@@ -303,7 +303,7 @@ namespace CXXR
         template <class T>
         struct IsNA<GCEdge<T>>
         {
-            bool operator()(const GCEdge<T> &t) const { return false; }
+            bool operator()(const GCEdge<T> & /*t*/) const { return false; }
         };
 
         template <typename T>

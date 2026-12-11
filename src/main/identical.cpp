@@ -67,7 +67,7 @@ static R_INLINE bool asFlag(SEXP x, const char *name)
 }
 
 /* .Internal(identical(..)) */
-attribute_hidden SEXP do_identical(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_identical(SEXP /*call*/, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int nargs = length(args);
     /* avoid problems with earlier (and future) versions captured in S4

@@ -42,7 +42,7 @@
 using namespace R;
 using namespace CXXR;
 
-attribute_hidden SEXP do_split(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_split(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<> counts, vec;
 

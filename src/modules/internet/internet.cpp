@@ -711,7 +711,7 @@ static void *in_R_FTPOpen2(const char *url)
 #ifdef __cplusplus
 extern "C"
 #endif
-attribute_visible void R_init_internet(DllInfo *info)
+attribute_visible void R_init_internet(DllInfo * /*info*/)
 {
     R_InternetRoutines *tmp;
     tmp = R_Calloc(1, R_InternetRoutines);

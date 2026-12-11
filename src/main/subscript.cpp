@@ -762,7 +762,7 @@ static SEXP negativeSubscript(SEXP s, R_xlen_t ns, R_xlen_t nx, SEXP call)
     return s;
 }
 
-static SEXP positiveSubscript(SEXP s, R_xlen_t ns, R_xlen_t nx)
+static SEXP positiveSubscript(SEXP s, R_xlen_t ns, R_xlen_t /*nx*/)
 {
     R_xlen_t i, zct = 0;
     const int *ps = INTEGER_RO(s);
@@ -1056,8 +1056,8 @@ attribute_hidden SEXP R::int_arraySubscript(int dim, SEXP s, SEXP dims, SEXP x, 
 typedef SEXP AttrGetter(SEXP x, SEXP data);
 typedef SEXP (*StringEltGetter)(SEXP x, int i);
 
-attribute_hidden SEXP R::arraySubscript(int dim, SEXP s, SEXP dims, AttrGetter dng,
-	       StringEltGetter strg, SEXP x)
+attribute_hidden SEXP R::arraySubscript(int dim, SEXP s, SEXP dims, AttrGetter /*dng*/,
+	       StringEltGetter /*strg*/, SEXP x)
 {
     return int_arraySubscript(dim, s, dims, x, R_NilValue);
 }

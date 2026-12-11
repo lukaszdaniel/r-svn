@@ -704,7 +704,7 @@ attribute_hidden SEXP R::R_body_no_src(SEXP x) {
    The return value is a list with 4 elements (xi, yi, x.alone, y.alone),
    which are index vectors for rows of x or y.
 */
-attribute_hidden SEXP do_merge(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_merge(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP xi, yi, ansx, ansy, ans;
     int nx = 0, ny = 0, i, j, k, nx_lone = 0, ny_lone = 0;
@@ -834,7 +834,7 @@ static SEXP intern_getwd(void)
     return(rval);
 }
 
-attribute_hidden SEXP do_getwd(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_getwd(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 
@@ -852,7 +852,7 @@ attribute_hidden SEXP do_getwd(SEXP call, SEXP op, SEXP args, SEXP rho)
 #undef FALSE
 #endif
 
-attribute_hidden SEXP do_setwd(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_setwd(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP s = R_NilValue, wd = R_NilValue;	/* -Wall */
 
@@ -887,7 +887,7 @@ attribute_hidden SEXP do_setwd(SEXP call, SEXP op, SEXP args, SEXP rho)
 /* remove portion of path before file separator if one exists */
 
 #ifdef Win32
-attribute_hidden SEXP do_basename(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_basename(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP ans, s = R_NilValue;	/* -Wall */
     const char *pp;
@@ -917,7 +917,7 @@ attribute_hidden SEXP do_basename(SEXP call, SEXP op, SEXP args, SEXP rho)
     return(ans);
 }
 #else
-attribute_hidden SEXP do_basename(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_basename(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP ans, s = R_NilValue;	/* -Wall */
     const char fsp = FILESEP[0];
@@ -1029,7 +1029,7 @@ attribute_hidden SEXP do_dirname(SEXP call, SEXP op, SEXP args, SEXP rho)
     return ans;
 }
 #else
-attribute_hidden SEXP do_dirname(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_dirname(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP ans, s = R_NilValue;	/* -Wall */
     const char fsp = FILESEP[0];
@@ -1086,7 +1086,7 @@ attribute_hidden SEXP do_dirname(SEXP call, SEXP op, SEXP args, SEXP rho)
 extern char *realpath(const char *path, char *resolved_path);
 #endif
 
-attribute_hidden SEXP do_normalizepath(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_normalizepath(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     CXXR::RAllocStack::Scope rscope; // translateCharFP
     SEXP ans, paths = CAR(args), elp;
@@ -1207,7 +1207,7 @@ const char *getTZinfo(void)
 
 
 /* encodeString(x, w, quote, justify) */
-attribute_hidden SEXP do_encodeString(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_encodeString(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<> ans;
     SEXP x, s;
@@ -1290,7 +1290,7 @@ attribute_hidden SEXP do_encodeString(SEXP call, SEXP op, SEXP args, SEXP rho)
     return ans;
 }
 
-attribute_hidden SEXP do_encoding(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_encoding(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<StringVector> ans;
     const char *tmp;
@@ -1312,7 +1312,7 @@ attribute_hidden SEXP do_encoding(SEXP call, SEXP op, SEXP args, SEXP rho)
     return ans;
 }
 
-attribute_hidden SEXP do_setencoding(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_setencoding(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     GCStackRoot<> x;
@@ -1745,7 +1745,7 @@ attribute_hidden int R::utf8ValidClen(const char *s)
     return valid_utf8(s, len) ? len : 0;
 }
 
-attribute_hidden SEXP do_validUTF8(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_validUTF8(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP x = CAR(args);
@@ -1759,7 +1759,7 @@ attribute_hidden SEXP do_validUTF8(SEXP call, SEXP op, SEXP args, SEXP rho)
     return ans;
 }
 
-attribute_hidden SEXP do_validEnc(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_validEnc(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP x = CAR(args);
@@ -1901,7 +1901,7 @@ void R::R_wfixbackslash(wchar_t *s)
 extern "C"
 #endif
 #if defined FC_LEN_T
-NORET void F77_SUB(rexitc)(const char *msg, int *nchar, FC_LEN_T msg_len)
+NORET void F77_SUB(rexitc)(const char *msg, int *nchar, FC_LEN_T /*msg_len*/)
 #else
 NORET void F77_SUB(rexitc)(const char *msg, int *nchar)
 #endif
@@ -1922,7 +1922,7 @@ NORET void F77_SUB(rexitc)(const char *msg, int *nchar)
 extern "C"
 #endif
 #if defined FC_LEN_T
-void F77_SUB(rwarnc)(const char *msg, int *nchar, FC_LEN_T msg_len)
+void F77_SUB(rwarnc)(const char *msg, int *nchar, FC_LEN_T /*msg_len*/)
 #else
 void F77_SUB(rwarnc)(const char *msg, int *nchar)
 #endif
@@ -2384,7 +2384,7 @@ double R_atof(const char *str)
 
 /* enc2native and enc2utf8, but they are the same in a UTF-8 locale */
 /* primitive */
-attribute_hidden SEXP do_enc2(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_enc2(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP ans, el;
     R_xlen_t i;
@@ -2588,7 +2588,7 @@ static const char *getLocale(void)
 }
 #endif
 
-attribute_hidden SEXP do_ICUset(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_ICUset(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP x;
     UErrorCode  status = U_ZERO_ERROR;
@@ -2658,7 +2658,7 @@ attribute_hidden SEXP do_ICUset(SEXP call, SEXP op, SEXP args, SEXP rho)
     return R_NilValue;
 }
 
-attribute_hidden SEXP do_ICUget(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_ICUget(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     const char *ans = "unknown", *res;
     checkArity(op, args);
@@ -2797,7 +2797,7 @@ int R::Scollate(SEXP a, SEXP b)
 
 #include <lzma.h>
 
-attribute_hidden SEXP do_crc64(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_crc64(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP in = CAR(args);
@@ -2844,7 +2844,7 @@ static void bincode(double *x, R_xlen_t n, double *breaks, int nb,
 }
 
 /* 'breaks' cannot be a long vector as the return codes are integer. */
-attribute_hidden SEXP do_bincode(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_bincode(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP x, breaks, right, lowest;
@@ -2870,7 +2870,7 @@ attribute_hidden SEXP do_bincode(SEXP call, SEXP op, SEXP args, SEXP rho)
     return codes;
 }
 
-attribute_hidden SEXP do_tabulate(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_tabulate(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP in = CAR(args), nbin = CADR(args);
@@ -2905,7 +2905,7 @@ attribute_hidden SEXP do_tabulate(SEXP call, SEXP op, SEXP args, SEXP rho)
  *                         xt  x    right             inside       leftOp
  * x can be a long vector but xt cannot since the result is integer
 */
-attribute_hidden SEXP do_findinterval(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_findinterval(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP xt, x, right, inside, leftOp, chkNA;
@@ -2959,7 +2959,7 @@ attribute_hidden SEXP do_findinterval(SEXP call, SEXP op, SEXP args, SEXP rho)
 /* .Internal(pretty(min(x), max(x), n, min.n, shrink.sml,
  *                  c(high.u.bias, u5.bias), eps.correct))
  */
-attribute_hidden SEXP do_pretty(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_pretty(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     double l = asReal(CAR(args)); args = CDR(args);
@@ -3020,7 +3020,7 @@ attribute_hidden SEXP do_pretty(SEXP call, SEXP op, SEXP args, SEXP rho)
 static void str_signif_sexp(SEXP x, const char *type, int width, int digits,
 	   const char *format, const char *flag, char **result);
 
-attribute_hidden SEXP do_formatC(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_formatC(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP x = CAR(args); args = CDR(args);
@@ -3308,7 +3308,7 @@ static int compareNumericVersion(SEXP x, SEXP y)
 }
 
 attribute_hidden
-SEXP do_compareNumericVersion(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP do_compareNumericVersion(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP ans, x, y;
     int i, nx, ny, na;

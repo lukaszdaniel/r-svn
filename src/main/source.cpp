@@ -142,7 +142,7 @@ static SEXP tabExpand(SEXP strings)
     return result;
 }
 
-NORET void R::parseError(SEXP call, int linenum)
+NORET void R::parseError(SEXP /*call*/, int linenum)
 {
     SEXP context;
     int len, width;
@@ -211,7 +211,7 @@ typedef struct parse_info {
  .Internal( parse(file, n, text, prompt, srcfile, encoding) )
  If there is text then that is read and the other arguments are ignored.
 */
-attribute_hidden SEXP do_parse(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_parse(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     if(!inherits(CAR(args), "connection"))

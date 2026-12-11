@@ -2739,7 +2739,7 @@ static SEXP CallHook(SEXP x, SEXP fun)
 /* Used from saveRDS().
    This became public in R 2.13.0, and that version added support for
    connections internally */
-attribute_hidden SEXP do_serializeToConn(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_serializeToConn(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     /* serializeToConn(object, conn, ascii, version, hook) */
 
@@ -2816,7 +2816,7 @@ static SEXP checkNotPromise(SEXP val)
 /* unserializeFromConn(conn, hook) used from readRDS().
    It became public in R 2.13.0, and that version added support for
    connections internally */
-attribute_hidden SEXP do_unserializeFromConn(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_unserializeFromConn(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     /* 0 .. unserializeFromConn(conn, hook) */
     /* 1 .. serializeInfoFromConn(conn) */
@@ -3257,7 +3257,7 @@ static bool getFileID(const char *cfile, struct fileid *id)
     return true;
 }
 
-attribute_hidden SEXP do_lazyLoadDBflush(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_lazyLoadDBflush(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     CXXR::RAllocStack::Scope rscope; // translateCharFP
@@ -3483,7 +3483,7 @@ static SEXP R_lazyLoadDBinsertValue(SEXP val, SEXP file, SEXP ascii,
    from a file, optionally decompresses, and unserializes the bytes.
    If the result is a promise, then the promise is forced. */
 
-attribute_hidden SEXP do_lazyLoadDBfetch(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_lazyLoadDBfetch(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP key, file, compsxp, hook;
     int compressed;
@@ -3515,14 +3515,14 @@ attribute_hidden SEXP do_lazyLoadDBfetch(SEXP call, SEXP op, SEXP args, SEXP env
     return val;
 }
 
-attribute_hidden SEXP do_getVarsFromFrame(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_getVarsFromFrame(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return R_getVarsFromFrame(CAR(args), CADR(args), CADDR(args));
 }
 
 
-attribute_hidden SEXP do_lazyLoadDBinsertValue(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_lazyLoadDBinsertValue(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP value, file, ascii, compsxp, hook;
@@ -3534,7 +3534,7 @@ attribute_hidden SEXP do_lazyLoadDBinsertValue(SEXP call, SEXP op, SEXP args, SE
     return R_lazyLoadDBinsertValue(value, file, ascii, compsxp, hook);
 }
 
-attribute_hidden SEXP do_serialize(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_serialize(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     if (PRIMVAL(op) == 2) //return R_unserialize(CAR(args), CADR(args));

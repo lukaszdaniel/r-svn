@@ -474,7 +474,7 @@ attribute_hidden SEXP do_filepath(SEXP call, SEXP op, SEXP args, SEXP env)
 // TODO --- add new  `na.string` argument to format.default()
 /* format.default(x, trim, digits, nsmall, width, justify, na.encode,
 		  scientific, decimal.mark) */
-attribute_hidden SEXP do_format(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_format(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     PrintDefaults();
@@ -710,7 +710,7 @@ attribute_hidden SEXP do_format(SEXP call, SEXP op, SEXP args, SEXP env)
  * for complex : 2 x 3 integers for (Re, Im)
  */
 
-attribute_hidden SEXP do_formatinfo(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_formatinfo(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP x;
     int digits, nsmall, no = 1, w, d, e, wi, di, ei;

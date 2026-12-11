@@ -473,7 +473,7 @@ void Rf_set_iconv(Rconnection con)
 
 /* ------------------- null connection functions --------------------- */
 
-NORET static Rboolean null_open(Rconnection con)
+NORET static Rboolean null_open(Rconnection /*con*/)
 {
     error(_("%s not enabled for this connection"), "open");
 }
@@ -488,7 +488,7 @@ static void null_destroy(Rconnection con)
     if(con->connprivate) free(con->connprivate);
 }
 
-NORET static int null_vfprintf(Rconnection con, const char *format, va_list ap)
+NORET static int null_vfprintf(Rconnection /*con*/, const char * /*format*/, va_list /*ap*/)
 {
     error(_("%s not enabled for this connection"), "printing");
 }
@@ -706,34 +706,34 @@ int dummy_fgetc(Rconnection con)
 	return con->fgetc_internal(con);
 }
 
-NORET static int null_fgetc(Rconnection con)
+NORET static int null_fgetc(Rconnection /*con*/)
 {
     error(_("%s not enabled for this connection"), "'getc'");
 }
 
-NORET static double null_seek(Rconnection con, double where, int origin, int rw)
+NORET static double null_seek(Rconnection /*con*/, double /*where*/, int /*origin*/, int /*rw*/)
 {
     error(_("%s not enabled for this connection"), "'seek'");
 }
 
-NORET static void null_truncate(Rconnection con)
+NORET static void null_truncate(Rconnection /*con*/)
 {
     error(_("%s not enabled for this connection"), "truncation");
 }
 
-static int null_fflush(Rconnection con)
+static int null_fflush(Rconnection /*con*/)
 {
     return 0;
 }
 
-NORET static size_t null_read(void *ptr, size_t size, size_t nitems,
-			      Rconnection con)
+NORET static size_t null_read(void * /*ptr*/, size_t /*size*/,
+                              size_t /*nitems*/, Rconnection /*con*/)
 {
     error(_("%s not enabled for this connection"), "'read'");
 }
 
-NORET static size_t null_write(const void *ptr, size_t size, size_t nitems,
-			       Rconnection con)
+NORET static size_t null_write(const void * /*ptr*/, size_t /*size*/,
+                               size_t /*nitems*/, Rconnection /*con*/)
 {
     error(_("%s not enabled for this connection"), "'write'");
 }
@@ -1601,7 +1601,7 @@ static void checked_open(int ncon)
     }
 }
 
-attribute_hidden SEXP do_fifo(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_fifo(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
 #if (defined(HAVE_MKFIFO) && defined(HAVE_FCNTL_H)) || defined(_WIN32)
     SEXP sfile, sopen, ans, class_, enc;
@@ -1772,7 +1772,7 @@ static Rconnection newpipe(const char *description, int ienc, const char *mode)
 extern Rconnection newWpipe(const char *description, int ienc, const char *mode);
 #endif
 
-attribute_hidden SEXP do_pipe(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_pipe(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP scmd, sopen, ans, class_, enc;
     const char *file, *open;
@@ -1913,7 +1913,7 @@ static int gzfile_fgetc_internal(Rconnection con)
 
 /* This can only seek forwards when writing (when it writes nul bytes).
    When reading, it either seeks forwards or rewinds and reads again */
-static double gzfile_seek(Rconnection con, double where, int origin, int rw)
+static double gzfile_seek(Rconnection con, double where, int origin, int /*rw*/)
 {
     gzFile  fp = (gzFile) ((Rgzfileconn) (con->connprivate))->fp;
     Rz_off_t pos = R_gztell(fp);
@@ -1932,7 +1932,7 @@ static double gzfile_seek(Rconnection con, double where, int origin, int rw)
     return (double) pos;
 }
 
-static int gzfile_fflush(Rconnection con)
+static int gzfile_fflush(Rconnection /*con*/)
 {
     return 0;
 }
@@ -2752,7 +2752,7 @@ static comp_type comp_type_from_file(const char *name, bool with_zlib, int *subt
 }
 
 /* op 0 is gzfile, 1 is bzfile, 2 is xz/lzma, 3 is zstd */
-attribute_hidden SEXP do_gzfile(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_gzfile(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP sfile, sopen, ans, class_, enc;
     const char *file, *open;
@@ -2946,7 +2946,7 @@ static Rboolean clp_open(Rconnection con)
     return TRUE;
 }
 
-static void clp_writeout(Rconnection con)
+static void clp_writeout(Rconnection /*con*/)
 {
 #ifdef Win32
     Rclpconn this_ = (Rclpconn) con->connprivate;
@@ -2993,7 +2993,7 @@ static int clp_fgetc_internal(Rconnection con)
     return (unsigned char)this_->buff[this_->pos++];
 }
 
-static double clp_seek(Rconnection con, double where, int origin, int rw)
+static double clp_seek(Rconnection con, double where, int origin, int /*rw*/)
 {
     Rclpconn this_ = (Rclpconn) con->connprivate;
     int newpos, oldpos = this_->pos;
@@ -3173,12 +3173,12 @@ static int ConsoleGetchar(void)
     return *ConsoleBufp++;
 }
 
-static int stdin_fgetc(Rconnection con)
+static int stdin_fgetc(Rconnection /*con*/)
 {
     return ConsoleGetchar();
 }
 
-static int stdout_vfprintf(Rconnection con, const char *format, va_list ap)
+static int stdout_vfprintf(Rconnection /*con*/, const char *format, va_list ap)
 {
     if(R_Outputfile)
 	return vfprintf(R_Outputfile, format, ap);
@@ -3186,7 +3186,7 @@ static int stdout_vfprintf(Rconnection con, const char *format, va_list ap)
 	return Rcons_vprintf(format, ap);
 }
 
-static int stdout_fflush(Rconnection con)
+static int stdout_fflush(Rconnection /*con*/)
 {
     if(R_Outputfile) return fflush(R_Outputfile);
     return 0;
@@ -3197,7 +3197,7 @@ static int stderr_vfprintf(Rconnection con, const char *format, va_list ap)
     return REvprintf_internal(con->m_type, format, ap);
 }
 
-static int stderr_fflush(Rconnection con)
+static int stderr_fflush(Rconnection /*con*/)
 {
     /* normally stderr and hence unbuffered, but it needs not be,
        e.g. it is stdout on Win9x */
@@ -3233,7 +3233,7 @@ static Rconnection newterminal(const char *description, const char *mode)
 }
 
 
-attribute_hidden SEXP do_stdin(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_stdin(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP ans, class_;
     Rconnection con = getConnection(0);
@@ -3248,7 +3248,7 @@ attribute_hidden SEXP do_stdin(SEXP call, SEXP op, SEXP args, SEXP env)
     return ans;
 }
 
-attribute_hidden SEXP do_stdout(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_stdout(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP ans, class_;
     Rconnection con = getConnection(R_OutputCon);
@@ -3264,7 +3264,7 @@ attribute_hidden SEXP do_stdout(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 
-attribute_hidden SEXP do_stderr(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_stderr(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP ans, class_;
     Rconnection con = getConnection(2);
@@ -3280,7 +3280,7 @@ attribute_hidden SEXP do_stderr(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 
-attribute_hidden SEXP do_isatty(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_isatty(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int con;
     /* FIXME: is this correct for consoles? */
@@ -3312,12 +3312,12 @@ static void raw_init(Rconnection con, SEXP raw)
     this_->pos = 0;
 }
 
-static Rboolean raw_open(Rconnection con)
+static Rboolean raw_open(Rconnection /*con*/)
 {
     return TRUE;
 }
 
-static void raw_close(Rconnection con)
+static void raw_close(Rconnection /*con*/)
 {
 }
 
@@ -3390,7 +3390,7 @@ static int raw_fgetc(Rconnection con)
     else return (int) RAW(this_->data)[this_->pos++];
 }
 
-static double raw_seek(Rconnection con, double where, int origin, int rw)
+static double raw_seek(Rconnection con, double where, int origin, int /*rw*/)
 {
     Rrawconn this_ = (Rrawconn) con->connprivate;
     double newpos; // maybe should be size_t
@@ -3464,7 +3464,8 @@ static Rconnection newraw(const char *description, SEXP raw, const char *mode)
 }
 
 // .Internal(rawConnection(deparse(substitute(object)), object, open))
-attribute_hidden SEXP do_rawconnection(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_rawconnection(SEXP call, SEXP op, SEXP args,
+                                       SEXP /*rho*/)
 {
     SEXP sfile, sraw, sopen, ans, class_;
     const char *desc, *open;
@@ -3524,7 +3525,8 @@ static Rconnection getConnectionCheck(SEXP rcon, const char *cls,
     return con;
 }
 
-attribute_hidden SEXP do_rawconvalue(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_rawconvalue(SEXP call, SEXP op, SEXP args,
+                                     SEXP /*rho*/)
 {
     Rconnection con=NULL;
     Rrawconn this_;
@@ -3600,7 +3602,7 @@ static Rboolean text_open(Rconnection con)
     return TRUE;
 }
 
-static void text_close(Rconnection con)
+static void text_close(Rconnection /*con*/)
 {
 }
 
@@ -3626,7 +3628,8 @@ static int text_fgetc(Rconnection con)
     else return (int) (this_->data[this_->cur++]);
 }
 
-static double text_seek(Rconnection con, double where, int origin, int rw)
+static double text_seek(Rconnection /*con*/, double where, int /*origin*/,
+                        int /*rw*/)
 {
     if(where >= 0) error("%s", _("seek is not relevant for text connection"));
     return 0; /* if just asking, always at the beginning */
@@ -3897,7 +3900,8 @@ static Rconnection newouttext(const char *description, SEXP stext,
 }
 
 // .Internal(textConnection(name, object, open, env, type))
-attribute_hidden SEXP do_textconnection(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_textconnection(SEXP call, SEXP op, SEXP args,
+                                        SEXP /*rho*/)
 {
     SEXP sdesc, stext, sopen, ans, class_, venv;
     const char *desc, *open;
@@ -3963,7 +3967,8 @@ attribute_hidden SEXP do_textconnection(SEXP call, SEXP op, SEXP args, SEXP env)
     return ans;
 }
 
-attribute_hidden SEXP do_textconvalue(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_textconvalue(SEXP call, SEXP op, SEXP args,
+                                      SEXP /*rho*/)
 {
     Rconnection con=NULL;
     Routtextconn this_;
@@ -3983,7 +3988,7 @@ attribute_hidden SEXP do_textconvalue(SEXP call, SEXP op, SEXP args, SEXP env)
 
 /* socketConnection(host, port, server, blocking, open, encoding, timeout, options) */
 /* socketAccept(socket, blocking, open, encoding, timeout, options) */
-attribute_hidden SEXP do_sockconn(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_sockconn(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP scmd, sopen, ans, class_, enc;
     const char *host, *open;
@@ -4068,7 +4073,7 @@ attribute_hidden SEXP do_sockconn(SEXP call, SEXP op, SEXP args, SEXP env)
 
 /* .Internal(unz(paste(description, filename, sep = ":"),
  *               open, encoding)) */
-attribute_hidden SEXP do_unz(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_unz(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP sfile, sopen, ans, class_, enc;
     const char *file, *open;
@@ -4117,7 +4122,7 @@ attribute_hidden SEXP do_unz(SEXP call, SEXP op, SEXP args, SEXP env)
 
 /* -------------- open, close, seek, truncate, flush ------------------ */
 
-attribute_hidden SEXP do_open(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_open(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     Rconnection con=NULL;
     SEXP sopen;
@@ -4152,7 +4157,7 @@ attribute_hidden SEXP do_open(SEXP call, SEXP op, SEXP args, SEXP env)
     return R_NilValue;
 }
 
-attribute_hidden SEXP do_isopen(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_isopen(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     Rconnection con;
     int rw, res;
@@ -4170,7 +4175,7 @@ attribute_hidden SEXP do_isopen(SEXP call, SEXP op, SEXP args, SEXP env)
     return ScalarLogical(res);
 }
 
-attribute_hidden SEXP do_isincomplete(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_isincomplete(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     Rconnection con;
 
@@ -4181,7 +4186,7 @@ attribute_hidden SEXP do_isincomplete(SEXP call, SEXP op, SEXP args, SEXP env)
     return ScalarLogical(con->incomplete != FALSE);
 }
 
-attribute_hidden SEXP do_isseekable(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_isseekable(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     Rconnection con;
 
@@ -4261,7 +4266,7 @@ static void con_destroy(int i)
     Connections[i] = NULL;
 }
 
-attribute_hidden SEXP do_close(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_close(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int i, j;
 
@@ -4289,7 +4294,7 @@ static double Rconn_seek(Rconnection con, double where, int origin, int rw) {
 }
 
 /* seek(con, where = numeric(), origin = "start", rw = "") */
-attribute_hidden SEXP do_seek(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_seek(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int origin, rw;
     Rconnection con = NULL;
@@ -4313,7 +4318,7 @@ attribute_hidden SEXP do_seek(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 /* truncate(con) */
-attribute_hidden SEXP do_truncate(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_truncate(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     Rconnection con = NULL;
 
@@ -4325,7 +4330,7 @@ attribute_hidden SEXP do_truncate(SEXP call, SEXP op, SEXP args, SEXP env)
     return R_NilValue;
 }
 
-attribute_hidden SEXP do_flush(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_flush(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     Rconnection con = NULL;
 
@@ -4440,7 +4445,7 @@ typedef struct {
 
 /* readLines(con = stdin(), n = 1, ok = TRUE, warn = TRUE) */
 #define BUF_SIZE 1000
-attribute_hidden SEXP do_readLines(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_readLines(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<> ans(R_NilValue), ans2;
     int c;
@@ -4566,7 +4571,7 @@ attribute_hidden SEXP do_readLines(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 /* writeLines(text, con = stdout(), sep = "\n", useBytes) */
-attribute_hidden SEXP do_writelines(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_writelines(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int con_num;
     bool wasopen;
@@ -4712,7 +4717,7 @@ static SEXP rawOneString(Rbyte *bytes, R_xlen_t nbytes, R_xlen_t *np)
 
 /* readBin(con, what, n, swap) */
 #define BLOCK 8096
-attribute_hidden SEXP do_readbin(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_readbin(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<> ans(R_NilValue); SEXP swhat;
     int size, sizedef= 4, mode = 1;
@@ -4967,7 +4972,7 @@ attribute_hidden SEXP do_readbin(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 /* writeBin(object, con, size, swap, useBytes) */
-attribute_hidden SEXP do_writebin(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_writebin(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     CXXR::RAllocStack::Scope rscope; // translateChar0
@@ -5299,7 +5304,7 @@ static String *rawFixedString(Rbyte *bytes, int len, int nbytes, int *np, int us
 
 
 /* readChar(con, nchars) */
-attribute_hidden SEXP do_readchar(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_readchar(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<> ans(R_NilValue); SEXP onechar, nchars;
     R_xlen_t i, n, m = 0;
@@ -5373,7 +5378,7 @@ attribute_hidden SEXP do_readchar(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 /* writeChar(object, con, nchars, sep, useBytes) */
-attribute_hidden SEXP do_writechar(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_writechar(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP object, nchars, sep, si;
     GCStackRoot<> ans(R_NilValue);
@@ -5609,7 +5614,7 @@ void Rf_con_pushback(Rconnection con, bool newLine, const char *line)
 }
 
 
-attribute_hidden SEXP do_pushback(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_pushback(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int i, n, nexists, type;
     Rconnection con = NULL;
@@ -5655,7 +5660,8 @@ attribute_hidden SEXP do_pushback(SEXP call, SEXP op, SEXP args, SEXP env)
     return R_NilValue;
 }
 
-attribute_hidden SEXP do_pushbacklength(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_pushbacklength(SEXP call, SEXP op, SEXP args,
+                                        SEXP /*rho*/)
 {
     Rconnection con = NULL;
 
@@ -5664,7 +5670,8 @@ attribute_hidden SEXP do_pushbacklength(SEXP call, SEXP op, SEXP args, SEXP env)
     return ScalarInteger(con->nPushBack);
 }
 
-attribute_hidden SEXP do_clearpushback(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_clearpushback(SEXP call, SEXP op, SEXP args,
+                                       SEXP /*rho*/)
 {
     Rconnection con = NULL;
 
@@ -5744,7 +5751,7 @@ attribute_hidden Rboolean switch_stdout(int icon, int closeOnExit)
   return (Rboolean) switch_or_tee_stdout(icon, closeOnExit, false);
 }
 
-attribute_hidden SEXP do_sink(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_sink(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 
@@ -5774,7 +5781,7 @@ attribute_hidden SEXP do_sink(SEXP call, SEXP op, SEXP args, SEXP rho)
     return R_NilValue;
 }
 
-attribute_hidden SEXP do_sinknumber(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_sinknumber(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 
@@ -5820,7 +5827,8 @@ attribute_hidden void R::InitConnections(void)
     SinkCons[0] = 1; R_ErrorCon = 2;
 }
 
-attribute_hidden SEXP do_getallconnections(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_getallconnections(SEXP call, SEXP op, SEXP args,
+                                           SEXP /*rho*/)
 {
     int i, j=0, n=0;
     SEXP ans;
@@ -5835,7 +5843,8 @@ attribute_hidden SEXP do_getallconnections(SEXP call, SEXP op, SEXP args, SEXP e
     return ans;
 }
 
-attribute_hidden SEXP do_getconnection(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_getconnection(SEXP call, SEXP op, SEXP args,
+                                       SEXP /*rho*/)
 {
     SEXP ans, class_;
     int what;
@@ -5861,7 +5870,8 @@ attribute_hidden SEXP do_getconnection(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 // provide R level  summary(Rcon)
-attribute_hidden SEXP do_sumconnection(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_sumconnection(SEXP call, SEXP op, SEXP args,
+                                       SEXP /*rho*/)
 {
     SEXP ans, names, tmp;
     Rconnection Rcon;
@@ -5902,7 +5912,7 @@ attribute_hidden SEXP do_sumconnection(SEXP call, SEXP op, SEXP args, SEXP env)
 /* op = 0: .Internal( url(description, open, blocking, encoding, method, headers))
    op = 1: .Internal(file(description, open, blocking, encoding, method, raw))
 */
-attribute_hidden SEXP do_url(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_url(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP scmd, sopen, ans, class_, enc, headers = R_NilValue;
 #ifdef Win32
@@ -6529,7 +6539,7 @@ static int gzcon_fgetc(Rconnection con)
 
 
 /* gzcon(con, level, allowNonCompressed) */
-attribute_hidden SEXP do_gzcon(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_gzcon(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP ans, class_;
     int icon, level;
@@ -6834,7 +6844,7 @@ SEXP R::R_decompress2(SEXP in, bool *err)
 }
 
 
-attribute_hidden SEXP do_sockselect(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_sockselect(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     bool immediate = FALSE;
     int nsock, i;
@@ -6903,7 +6913,8 @@ attribute_hidden SEXP do_sockselect(SEXP call, SEXP op, SEXP args, SEXP rho)
     return val;
 }
 
-attribute_hidden SEXP do_serversocket(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_serversocket(SEXP call, SEXP op, SEXP args,
+                                      SEXP /*rho*/)
 {
     SEXP ans, class_;
     int ncon, port;
@@ -6932,7 +6943,8 @@ attribute_hidden SEXP do_serversocket(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 /* socketTimeout(socket, timeout) */
-attribute_hidden SEXP do_socktimeout(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_socktimeout(SEXP call, SEXP op, SEXP args,
+                                     SEXP /*rho*/)
 {
     int tnew, told;
     Rsockconn scon;
@@ -7103,7 +7115,8 @@ SEXP R::R_decompress3(SEXP in, bool *err)
 #ifdef HAVE_LIBDEFLATE
 # include <libdeflate.h>
 #endif
-attribute_hidden SEXP do_memCompress(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_memCompress(SEXP call, SEXP op, SEXP args,
+                                     SEXP /*rho*/)
 {
     SEXP ans, from;
     int type, res;
@@ -7237,7 +7250,8 @@ static inline u32 get_unaligned_le32(const u8 *p)
 #endif
 
 
-attribute_hidden SEXP do_memDecompress(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_memDecompress(SEXP call, SEXP op, SEXP args,
+                                       SEXP /*rho*/)
 {
     SEXP ans, from;
     int type, subtype = 0;

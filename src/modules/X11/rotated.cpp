@@ -1399,7 +1399,7 @@ static XImage *XRotMagnifyImage(Display *dpy, XImage *ximage)
 /* Calculate the bounding box some text will have when painted		  */
 /**************************************************************************/
 
-XPoint *XRotTextExtents(Display *dpy, XFontStruct *font, double angle,
+XPoint *XRotTextExtents(Display * /*dpy*/, XFontStruct *font, double angle,
 			int x, int y, const char *text, int align)
 {
     int i;
@@ -2369,7 +2369,7 @@ static RotatedTextItem *XmbRotCreateTextItem(Display *dpy, XFontSet font,
 /* Calculate the bounding box some text will have when painted		  */
 /**************************************************************************/
 
-XPoint *XmbRotTextExtents(Display *dpy, XFontSet font, double angle,
+XPoint *XmbRotTextExtents(Display * /*dpy*/, XFontSet font, double angle,
 			  int x, int y, const char *text, int align)
 {
     int i;

@@ -323,7 +323,7 @@ namespace CXXR
          * (recursive) visiting pushes the node out of the processor
          * cache, there is no need to fetch it back in.
          */
-        virtual void visitReferents(const_visitor *v) const {}
+        virtual void visitReferents(const_visitor * /*v*/) const {}
 
         /** @brief Null out all references from this node to other nodes.
          *

@@ -239,7 +239,7 @@ void Rf_onintrNoResume(void) { onintrEx(FALSE); }
    These do far more processing than is allowed in a signal handler ....
 */
 
-attribute_hidden void R::onsigusr1(int dummy)
+attribute_hidden void R::onsigusr1(int /*dummy*/)
 {
     if (Evaluator::interruptsSuspended()) {
 	/**** ought to save signal and handle after suspend */
@@ -274,7 +274,7 @@ attribute_hidden void R::onsigusr1(int dummy)
 }
 
 
-attribute_hidden void R::onsigusr2(int dummy)
+attribute_hidden void R::onsigusr2(int /*dummy*/)
 {
     inError = 1;
 
@@ -957,7 +957,7 @@ void R::errorcall_cpy(SEXP call, const char *format, ...)
 }
 
 // geterrmessage(): Return (the global) 'errbuf' as R string
-attribute_hidden SEXP do_geterrmessage(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_geterrmessage(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return ScalarString(mkChar(errbuf));
@@ -1195,7 +1195,7 @@ static const char *determine_domain_gettext(SEXP domain_, bool up)
 
 
 /* gettext(domain, string, trim) */
-attribute_hidden SEXP do_gettext(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_gettext(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
 #ifdef _gettext_3_args_only_
     checkArity(op, args);
@@ -1289,7 +1289,7 @@ attribute_hidden SEXP do_gettext(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 /* ngettext(n, msg1, msg2, domain) */
-attribute_hidden SEXP do_ngettext(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_ngettext(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP msg1 = CADR(args), msg2 = CADDR(args);
     int n = asInteger(CAR(args));
@@ -1321,7 +1321,7 @@ attribute_hidden SEXP do_ngettext(SEXP call, SEXP op, SEXP args, SEXP rho)
 
 
 /* bindtextdomain(domain, dirname) */
-attribute_hidden SEXP do_bindtextdomain(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_bindtextdomain(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     CXXR::RAllocStack::Scope rscope; // translateChar
 #ifdef ENABLE_NLS
@@ -1358,7 +1358,7 @@ static SEXP findCall(void)
     return R_NilValue;
 }
 
-NORET attribute_hidden SEXP do_stop(SEXP call, SEXP op, SEXP args, SEXP rho)
+NORET attribute_hidden SEXP do_stop(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
 /* error(.) : really doesn't return anything; but all do_foo() must be SEXP */
     SEXP c_call;
@@ -1383,7 +1383,7 @@ NORET attribute_hidden SEXP do_stop(SEXP call, SEXP op, SEXP args, SEXP rho)
     /* never called: */
 }
 
-attribute_hidden SEXP do_warning(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_warning(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP c_call;
     checkArity(op, args);
@@ -1595,7 +1595,7 @@ SEXP R::R_GetTraceback(int skip)
     return u;
 }
 
-attribute_hidden SEXP do_traceback(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_traceback(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int skip;
 
@@ -1750,7 +1750,7 @@ attribute_hidden SEXP R::R_FixupExitingHandlerResult(SEXP result)
     return result;
 }
 
-attribute_hidden SEXP do_addCondHands(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_addCondHands(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<> newstack, result;
 
@@ -1794,7 +1794,7 @@ attribute_hidden SEXP do_addCondHands(SEXP call, SEXP op, SEXP args, SEXP rho)
     return oldstack;
 }
 
-attribute_hidden SEXP do_resetCondHands(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_resetCondHands(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     R_HandlerStack = CAR(args);
@@ -1901,7 +1901,7 @@ static SEXP findConditionHandler(SEXP cond)
     return R_NilValue;
 }
 
-attribute_hidden SEXP do_signalCondition(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_signalCondition(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP list, cond, msg, ecall;
@@ -2032,7 +2032,7 @@ attribute_hidden void R::R_InsertRestartHandlers(RCNTXT *cptr, const char *cname
     addInternalRestart(cptr, cname);
 }
 
-attribute_hidden SEXP do_dfltWarn(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_dfltWarn(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     CXXR::RAllocStack::Scope rscope; // translateChar
@@ -2046,7 +2046,7 @@ attribute_hidden SEXP do_dfltWarn(SEXP call, SEXP op, SEXP args, SEXP rho)
     return R_NilValue;
 }
 
-NORET attribute_hidden SEXP do_dfltStop(SEXP call, SEXP op, SEXP args, SEXP rho)
+NORET attribute_hidden SEXP do_dfltStop(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     CXXR::RAllocStack::Scope rscope; // translateChar
@@ -2064,7 +2064,7 @@ NORET attribute_hidden SEXP do_dfltStop(SEXP call, SEXP op, SEXP args, SEXP rho)
  * Restart Handling
  */
 
-attribute_hidden SEXP do_getRestart(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_getRestart(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP list;
     checkArity(op, args);
@@ -2095,7 +2095,7 @@ attribute_hidden SEXP do_getRestart(SEXP call, SEXP op, SEXP args, SEXP rho)
 	error("%s", _("bad restart")); \
 } while (0)
 
-attribute_hidden SEXP do_addRestart(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_addRestart(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     CHECK_RESTART(CAR(args));
@@ -2129,14 +2129,14 @@ NORET static void invokeRestart(SEXP r, SEXP arglist)
 }
 
 NORET attribute_hidden 
-SEXP do_invokeRestart(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP do_invokeRestart(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     CHECK_RESTART(CAR(args));
     invokeRestart(CAR(args), CADR(args));
 }
 
-attribute_hidden SEXP do_addTryHandlers(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_addTryHandlers(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     if (isTopLevelContext(R_GlobalContext) ||
@@ -2147,7 +2147,7 @@ attribute_hidden SEXP do_addTryHandlers(SEXP call, SEXP op, SEXP args, SEXP rho)
     return R_NilValue;
 }
 
-attribute_hidden SEXP do_seterrmessage(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_seterrmessage(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP msg = CAR(args);
@@ -2157,14 +2157,14 @@ attribute_hidden SEXP do_seterrmessage(SEXP call, SEXP op, SEXP args, SEXP env)
     return R_NilValue;
 }
 
-attribute_hidden SEXP do_printDeferredWarnings(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_printDeferredWarnings(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     R_PrintDeferredWarnings();
     return R_NilValue;
 }
 
-attribute_hidden SEXP do_interruptsSuspended(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_interruptsSuspended(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     bool orig_value = Evaluator::interruptsSuspended();
     if (args != R_NilValue)
@@ -2446,12 +2446,12 @@ typedef struct {
     bool suspended;
 } tryCatchData_t;
 
-static SEXP default_tryCatch_handler(SEXP cond, void *data)
+static SEXP default_tryCatch_handler(SEXP /*cond*/, void * /*data*/)
 {
     return R_NilValue;
 }
 
-static void default_tryCatch_finally(void *data) { }
+static void default_tryCatch_finally(void * /*data*/) { }
 
 static SEXP trycatch_callback = NULL;
 static const char* trycatch_callback_source =
@@ -2508,7 +2508,7 @@ SEXP R_tryCatch(SEXP (*body)(void *), void *bdata,
 }
 
 attribute_hidden
-SEXP do_tryCatchHelper(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP do_tryCatchHelper(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP eptr = CAR(args);
     SEXP sw = CADR(args);

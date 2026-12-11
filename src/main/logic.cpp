@@ -203,7 +203,7 @@ static SEXP lbinary(SEXP call, SEXP op, SEXP args)
     return val;
 }
 
-static SEXP lunary(SEXP call, SEXP op, SEXP arg)
+static SEXP lunary(SEXP call, SEXP /*op*/, SEXP arg)
 {
     GCStackRoot<> x, dim, dimnames, names;
 

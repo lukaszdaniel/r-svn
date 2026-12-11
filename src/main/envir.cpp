@@ -896,7 +896,7 @@ R_BindingType_t R_GetBindingType(SEXP sym, SEXP env) {
     return R_GetVarLocType(loc);
 }
 
-attribute_hidden SEXP do_bindingType(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_bindingType(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP sym = CAR(args);
@@ -913,7 +913,7 @@ attribute_hidden SEXP do_bindingType(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 attribute_hidden
-SEXP do_delayedBindingExpr(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP do_delayedBindingExpr(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP sym = CAR(args);
@@ -922,7 +922,7 @@ SEXP do_delayedBindingExpr(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 attribute_hidden
-SEXP do_delayedBindingEnv(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP do_delayedBindingEnv(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP sym = CAR(args);
@@ -931,7 +931,7 @@ SEXP do_delayedBindingEnv(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 attribute_hidden
-SEXP do_forcedBindingExpr(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP do_forcedBindingExpr(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP sym = CAR(args);
@@ -1556,7 +1556,7 @@ static SEXP resolveDotsEnv(SEXP env, bool inherits)
     return inherits ? R_findDotsEnv(env) : env;
 }
 
-attribute_hidden SEXP do_dotsExist(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_dotsExist(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP rho = resolveDotsEnv(CAR(args), asLogical(CADR(args)));
@@ -1738,7 +1738,7 @@ SEXP R_DotForcedExpression(int i, SEXP env)
     return R_PromiseExpr(inner);
 }
 
-attribute_hidden SEXP do_dotType(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_dotType(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     int i = asInteger(CAR(args));
@@ -1752,7 +1752,7 @@ attribute_hidden SEXP do_dotType(SEXP call, SEXP op, SEXP args, SEXP rho)
     }
 }
 
-attribute_hidden SEXP do_dotDelayedExpr(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_dotDelayedExpr(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     int i = asInteger(CAR(args));
@@ -1760,7 +1760,7 @@ attribute_hidden SEXP do_dotDelayedExpr(SEXP call, SEXP op, SEXP args, SEXP rho)
     return R_DotDelayedExpression(i, env);
 }
 
-attribute_hidden SEXP do_dotDelayedEnv(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_dotDelayedEnv(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     int i = asInteger(CAR(args));
@@ -1768,7 +1768,7 @@ attribute_hidden SEXP do_dotDelayedEnv(SEXP call, SEXP op, SEXP args, SEXP rho)
     return R_DotDelayedEnvironment(i, env);
 }
 
-attribute_hidden SEXP do_dotForcedExpr(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_dotForcedExpr(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     int i = asInteger(CAR(args));
@@ -1778,21 +1778,21 @@ attribute_hidden SEXP do_dotForcedExpr(SEXP call, SEXP op, SEXP args, SEXP rho)
 
 /* .Internal wrappers for dots accessors taking explicit `env` and `inherits` */
 
-attribute_hidden SEXP do_CDotsLength(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_CDotsLength(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP env = resolveDotsEnv(CAR(args), asLogical(CADR(args)));
     return ScalarInteger(R_DotsLength(env));
 }
 
-attribute_hidden SEXP do_CDotsNames(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_CDotsNames(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP env = resolveDotsEnv(CAR(args), asLogical(CADR(args)));
     return R_DotsNames(env);
 }
 
-attribute_hidden SEXP do_CDotsElt(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_CDotsElt(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     int i = asInteger(CAR(args));
@@ -2117,7 +2117,7 @@ void R::gsetVar(SEXP symbol, SEXP value, SEXP rho)
   do_assign : .Internal(assign(x, value, envir, inherits))
 
 */
-attribute_hidden SEXP do_assign(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_assign(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP name=R_NilValue, val, aenv;
     checkArity(op, args);
@@ -2146,7 +2146,7 @@ attribute_hidden SEXP do_assign(SEXP call, SEXP op, SEXP args, SEXP rho)
 /**
  * @example .Internal(list2env(x, envir))
  */
-attribute_hidden SEXP do_list2env(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_list2env(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP x, xnms, envir;
     int n;
@@ -2237,7 +2237,7 @@ static bool RemoveVariable(SEXP name, int hashcode, SEXP env)
  * 
  * @example .Internal(remove(list, envir, inherits))
  */
-attribute_hidden SEXP do_remove(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_remove(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     /* .Internal(remove(list, envir, inherits)) */
 
@@ -2326,7 +2326,7 @@ static SEXPTYPE str2mode(const char *modestr, bool *pS4)
  * @example get    (x, envir, mode, inherits)
  * @example get0   (x, envir, mode, inherits, value_if_not_exists)
  */
-attribute_hidden SEXP do_get(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_get(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP rval, genv, t1 = R_NilValue;
     int where;
@@ -2719,7 +2719,7 @@ attribute_hidden SEXP do_missing(SEXP call, SEXP op, SEXP args, SEXP rho)
 /**
  * @return the current global environment.
  */
-attribute_hidden SEXP do_globalenv(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_globalenv(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return R_GlobalEnv;
@@ -2728,7 +2728,7 @@ attribute_hidden SEXP do_globalenv(SEXP call, SEXP op, SEXP args, SEXP rho)
 /**
  * @return the current base environment.
  */
-attribute_hidden SEXP do_baseenv(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_baseenv(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return R_BaseEnv;
@@ -2737,7 +2737,7 @@ attribute_hidden SEXP do_baseenv(SEXP call, SEXP op, SEXP args, SEXP rho)
 /**
  * @return the current empty environment.
  */
-attribute_hidden SEXP do_emptyenv(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_emptyenv(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return R_EmptyEnv;
@@ -2760,7 +2760,7 @@ static void set_attach_frame_value(SEXP p, SEXP s)
   the list as the names.
 
 */
-attribute_hidden SEXP do_attach(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_attach(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP name, s, t, x;
     int hsize;
@@ -2868,7 +2868,7 @@ attribute_hidden SEXP do_attach(SEXP call, SEXP op, SEXP args, SEXP env)
  * 
  * Detachment only takes place by position.
  */
-attribute_hidden SEXP do_detach(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_detach(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP s, t, x;
     int pos, n;
@@ -2918,7 +2918,7 @@ attribute_hidden SEXP do_detach(SEXP call, SEXP op, SEXP args, SEXP env)
 
 /** @brief Print out the current search path.
  */
-attribute_hidden SEXP do_search(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_search(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<> ans;
 
@@ -3107,7 +3107,7 @@ static void BuiltinValues(bool all, bool internal_only, SEXP values, int *indx)
 /**
  * @example .Internal(ls(envir, all.names, sorted))
  */
-attribute_hidden SEXP do_ls(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_ls(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 
@@ -3195,7 +3195,7 @@ SEXP R_envSymbols(SEXP env)
  * 
  * @example as.list.environment(.)
  */
-attribute_hidden SEXP do_env2list(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_env2list(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP env, ans, names;
     int k;
@@ -3395,7 +3395,7 @@ R_xlen_t R::Rf_envxlength(SEXP rho)
  * @return Return the names of all the built in functions.  These are fetched
  * directly from the symbol table.
  */
-attribute_hidden SEXP do_builtins(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_builtins(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<> ans;
     checkArity(op, args);
@@ -3452,7 +3452,7 @@ static SEXP pos2env(int pos, SEXP call)
 /**
  * @note this is primitive
  */
-attribute_hidden SEXP do_pos2env(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_pos2env(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     check1arg(args, call, "x");
@@ -3576,7 +3576,7 @@ Rboolean R_EnvironmentIsLocked(SEXP env)
     return (Rboolean) (FRAME_IS_LOCKED(env) != 0);
 }
 
-attribute_hidden SEXP do_lockEnv(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_lockEnv(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP frame = CAR(args);
@@ -3585,7 +3585,7 @@ attribute_hidden SEXP do_lockEnv(SEXP call, SEXP op, SEXP args, SEXP rho)
     return R_NilValue;
 }
 
-attribute_hidden SEXP do_envIsLocked(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_envIsLocked(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return ScalarLogical(R_EnvironmentIsLocked(CAR(args)));
@@ -3849,7 +3849,7 @@ SEXP R_ActiveBindingFunction(SEXP sym, SEXP env)
     }
 }
 
-attribute_hidden SEXP do_lockBnd(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_lockBnd(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP sym, env;
     checkArity(op, args);
@@ -3868,7 +3868,7 @@ attribute_hidden SEXP do_lockBnd(SEXP call, SEXP op, SEXP args, SEXP rho)
     return R_NilValue;
 }
 
-attribute_hidden SEXP do_bndIsLocked(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_bndIsLocked(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP sym = CAR(args);
@@ -3876,7 +3876,7 @@ attribute_hidden SEXP do_bndIsLocked(SEXP call, SEXP op, SEXP args, SEXP rho)
     return ScalarLogical(R_BindingIsLocked(sym, env));
 }
 
-attribute_hidden SEXP do_mkActiveBnd(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_mkActiveBnd(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP sym = CAR(args);
@@ -3886,7 +3886,7 @@ attribute_hidden SEXP do_mkActiveBnd(SEXP call, SEXP op, SEXP args, SEXP rho)
     return R_NilValue;
 }
 
-attribute_hidden SEXP do_bndIsActive(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_bndIsActive(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP sym = CAR(args);
@@ -3894,7 +3894,7 @@ attribute_hidden SEXP do_bndIsActive(SEXP call, SEXP op, SEXP args, SEXP rho)
     return ScalarLogical(R_BindingIsActive(sym, env));
 }
 
-attribute_hidden SEXP do_activeBndFun(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_activeBndFun(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP sym = CAR(args);
@@ -3903,7 +3903,7 @@ attribute_hidden SEXP do_activeBndFun(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 /* This is a .Internal with no wrapper */
-attribute_hidden SEXP do_mkUnbound(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_mkUnbound(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP sym;
     checkArity(op, args);
@@ -4011,7 +4011,7 @@ Rboolean R_IsNamespaceEnv(SEXP rho)
     else return FALSE;
 }
 
-attribute_hidden SEXP do_isNSEnv(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_isNSEnv(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return R_IsNamespaceEnv(CAR(args)) ? mkTrue() : mkFalse();
@@ -4071,7 +4071,7 @@ static SEXP checkNSname(SEXP call, SEXP name)
 }
 
 // .Internal(registerNamespace(name, env))
-attribute_hidden SEXP do_regNS(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_regNS(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP name = checkNSname(call, CAR(args));
@@ -4083,7 +4083,7 @@ attribute_hidden SEXP do_regNS(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 // .Internal(unregisterNamespace(nsname))
-attribute_hidden SEXP do_unregNS(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_unregNS(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP name;
     int hashcode;
@@ -4101,7 +4101,7 @@ attribute_hidden SEXP do_unregNS(SEXP call, SEXP op, SEXP args, SEXP rho)
 
 // .Internal(getRegisteredNamespace(name))  ==  .getNamespace(name)
 // .Internal(isRegisteredNamespace (name))  ==  isNamespaceLoaded(name)
-attribute_hidden SEXP do_getRegNS(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_getRegNS(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP name = checkNSname(call, PROTECT(coerceVector(CAR(args), SYMSXP)));
@@ -4133,7 +4133,7 @@ SEXP R_getRegisteredNamespace(const char *name)
 }
 
 // .Internal(getNamespaceRegistry())
-attribute_hidden SEXP do_getNSRegistry(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_getNSRegistry(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return R_NamespaceRegistry;
@@ -4247,7 +4247,7 @@ attribute_hidden SEXP R_getNSValue(SEXP call, SEXP ns, SEXP name, bool exported)
     return NULL; /* not reached */
 }
 
-attribute_hidden SEXP do_getNSValue(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_getNSValue(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP ns = CAR(args);
@@ -4258,7 +4258,7 @@ attribute_hidden SEXP do_getNSValue(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 attribute_hidden
-SEXP do_colon2(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP do_colon2(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     /* use R_NilValue for the call to avoid changing the error message */
@@ -4266,13 +4266,13 @@ SEXP do_colon2(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 attribute_hidden
-SEXP do_colon3(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP do_colon3(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return R_getNSValue(call, CAR(args), CADR(args), FALSE);
 }
 
-attribute_hidden SEXP do_importIntoEnv(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_importIntoEnv(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     /* This function copies values of variables from one environment
        to another environment, possibly with different names.
@@ -4338,7 +4338,7 @@ attribute_hidden SEXP do_importIntoEnv(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 
-attribute_hidden SEXP do_envprofile(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_envprofile(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     /* Return a list containing profiling information given a hashed
        environment.  For non-hashed environments, this function

@@ -46,7 +46,7 @@ using namespace R;
 using namespace CXXR;
 
 /* charToRaw works at byte level, ignores encoding */
-attribute_hidden SEXP do_charToRaw(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_charToRaw(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP ans, x = CAR(args);
     int nc;
@@ -63,7 +63,7 @@ attribute_hidden SEXP do_charToRaw(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 /* <UTF8>  rawToChar should work at byte level */
-attribute_hidden SEXP do_rawToChar(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_rawToChar(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<> ans;
     SEXP x = CAR(args);
@@ -97,7 +97,7 @@ attribute_hidden SEXP do_rawToChar(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 
-attribute_hidden SEXP do_rawShift(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_rawShift(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 
@@ -119,7 +119,7 @@ attribute_hidden SEXP do_rawShift(SEXP call, SEXP op, SEXP args, SEXP env)
     return ans;
 }
 
-attribute_hidden SEXP do_rawToBits(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_rawToBits(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 
@@ -139,7 +139,7 @@ attribute_hidden SEXP do_rawToBits(SEXP call, SEXP op, SEXP args, SEXP env)
     return ans;
 }
 
-attribute_hidden SEXP do_intToBits(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_intToBits(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP x = PROTECT(coerceVector(CAR(args), INTSXP));
@@ -165,7 +165,7 @@ attribute_hidden SEXP do_intToBits(SEXP call, SEXP op, SEXP args, SEXP env)
 #endif /* WORDS_BIGENDIAN */
 
 // split "real" (double = 64-bit) into two 32-bit parts (which the user can split to bits):
-attribute_hidden SEXP do_numToInts(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_numToInts(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP x = PROTECT(coerceVector(CAR(args), REALSXP));
@@ -186,7 +186,7 @@ attribute_hidden SEXP do_numToInts(SEXP call, SEXP op, SEXP args, SEXP env)
     return ans;
 }
 // split "real", i.e. = double = 64-bit, to bits (<==> do_intToBits( do_numToInts(..) .. ))
-attribute_hidden SEXP do_numToBits(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_numToBits(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP x = PROTECT(coerceVector(CAR(args), REALSXP));
@@ -209,7 +209,7 @@ attribute_hidden SEXP do_numToBits(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 
-attribute_hidden SEXP do_packBits(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_packBits(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP ans, x = CAR(args), stype = CADR(args);
@@ -334,7 +334,7 @@ int R::mbrtoint(int *w, const char *s)
     /* return -2; not reached */
 }
 
-attribute_hidden SEXP do_utf8ToInt(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_utf8ToInt(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP x = CAR(args);
     int tmp, used = 0; /* -Wall */
@@ -388,7 +388,7 @@ static size_t inttomb(char *s, const int wc)
 
 #include <R_ext/RS.h>  /* for R_Calloc/R_Free */
 
-attribute_hidden SEXP do_intToUtf8(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_intToUtf8(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<StringVector> ans;
     GCStackRoot<> x;

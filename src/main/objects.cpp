@@ -497,7 +497,7 @@ int R::usemethod(const char *generic, SEXP obj, SEXP call, SEXP args,
 }
 
 attribute_hidden
-std::pair<bool, RObject *> R::usemethod(const char *generic, SEXP obj, SEXP call, SEXP args,
+std::pair<bool, RObject *> R::usemethod(const char *generic, SEXP obj, SEXP /*call*/, SEXP /*args*/,
 	      SEXP rho, SEXP callrho, SEXP defrho)
 {
     SEXP klass, method, sxp;
@@ -555,7 +555,7 @@ std::pair<bool, RObject *> R::usemethod(const char *generic, SEXP obj, SEXP call
 
 /* This is a primitive SPECIALSXP */
 NORET attribute_hidden
-SEXP do_usemethod(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP do_usemethod(SEXP call, SEXP /*op*/, SEXP args, SEXP env)
 {
     CXXR::RAllocStack::Scope rscope; // translateChar
     static SEXP do_usemethod_formals = NULL;
@@ -709,7 +709,7 @@ static R_INLINE SEXP getPrimitive(SEXP symbol)
 
 
 /* This is a special .Internal */
-attribute_hidden SEXP do_nextmethod(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_nextmethod(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP env)
 {
     const char *sb, *sg, *sk;
     SEXP t, klass, method_, generic_;
@@ -955,7 +955,7 @@ attribute_hidden SEXP do_nextmethod(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 /* primitive */
-attribute_hidden SEXP do_unclass(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_unclass(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     check1arg(args, call, "x");
@@ -1262,14 +1262,14 @@ bool R::isMethodsDispatchOn(void)
    not have worked prior to 3.0.2).
 */
 attribute_hidden
-SEXP do_S4on(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP do_S4on(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     if (length(args) == 0) return ScalarLogical(isMethodsDispatchOn());
     return R_isMethodsDispatchOn(CAR(args));
 }
 
 
-static SEXP dispatchNonGeneric(SEXP name, SEXP env, SEXP fdef)
+static SEXP dispatchNonGeneric(SEXP name, SEXP env, SEXP /*fdef*/)
 {
     /* dispatch the non-generic definition of `name'.  Used to trap
        calls to standardGeneric during the loading of the methods package */
@@ -1798,13 +1798,13 @@ attribute_hidden bool R::R_seemsOldStyleS4Object(SEXP object)
 }
 
 // a bare object of type "object" (OBJSXP without the S4 bit), as used e.g. by S7
-attribute_hidden SEXP do_objsxp(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_objsxp(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return S4Object::create(false);
 }
 
-attribute_hidden SEXP do_setS4Object(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_setS4Object(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP object = CAR(args);

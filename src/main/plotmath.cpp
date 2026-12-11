@@ -913,7 +913,7 @@ static BBOX RenderSymbolChar(int, int, mathContext*, pGEcontext , pGEDevDesc);
 /*  Code to Generate Bounding Boxes and Draw Formulae.	*/
 
 static BBOX RenderItalicCorr(BBOX bbox, int draw, mathContext *mc,
-			     pGEcontext gc, pGEDevDesc dd)
+			     pGEcontext /*gc*/, pGEDevDesc /*dd*/)
 {
     if (bboxItalic(bbox) > 0) {
 	if (draw)
@@ -925,7 +925,7 @@ static BBOX RenderItalicCorr(BBOX bbox, int draw, mathContext *mc,
 }
 
 static BBOX RenderGap(double gap, int draw, mathContext *mc,
-		      pGEcontext gc, pGEDevDesc dd)
+		      pGEcontext /*gc*/, pGEDevDesc /*dd*/)
 {
     if (draw)
 	PMoveAcross(gap, mc);

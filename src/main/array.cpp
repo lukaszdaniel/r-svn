@@ -104,7 +104,7 @@ SEXP Rf_GetColNames(SEXP dimnames)
 }
 
 // .Internal(matrix(data, nrow, ncol, byrow, dimnames, missing(nrow), missing(ncol)))
-attribute_hidden SEXP do_matrix(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_matrix(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP vals, ans, snr, snc, dimnames;
     int nr = 1, nc = 1;
@@ -475,7 +475,7 @@ attribute_hidden SEXP R::DropDims(SEXP x)
     return x;
 }
 
-attribute_hidden SEXP do_drop(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_drop(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP x, xdims;
     int i, n, shorten;
@@ -638,7 +638,7 @@ attribute_hidden SEXP do_lengths(SEXP call, SEXP op, SEXP args, SEXP rho)
     return ans;
 }
 
-attribute_hidden SEXP do_rowscols(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_rowscols(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     GCStackRoot<> dim;
@@ -822,7 +822,7 @@ namespace
 {
     template <typename T>
     void generic_tcrossprod(double *x, int nrx, int ncx,
-        double *y, int nry, int ncy, double *z)
+        double *y, int nry, int /*ncy*/, double *z)
     {
         T sum;
         R_xlen_t NRX = nrx, NRY = nry;
@@ -990,7 +990,7 @@ namespace
 {
     template <typename T>
     void generic_tccrossprod(Complex *x, int nrx, int ncx,
-        Complex *y, int nry, int ncy, Complex *z)
+        Complex *y, int nry, int /*ncy*/, Complex *z)
     {
         T sum_i, sum_r;
         int i, j, k;
@@ -1662,7 +1662,7 @@ attribute_hidden SEXP do_matprod(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 #undef YDIMS_ET_CETERA
 
-attribute_hidden SEXP do_transpose(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_transpose(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP a, r, dims, dimnames, dimnamesnames = R_NilValue,
 	ndimnamesnames, rnames, cnames, dimr, nmdma, nmdmr;
@@ -2039,7 +2039,7 @@ attribute_hidden SEXP do_aperm(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 /* colSums(x, n, p, na.rm) and friends */
-attribute_hidden SEXP do_colsum(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_colsum(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP x = CAR(args); args = CDR(args);
@@ -2292,7 +2292,7 @@ attribute_hidden SEXP do_colsum(SEXP call, SEXP op, SEXP args, SEXP rho)
 */
 
 /* array(data, dim, dimnames) */
-attribute_hidden SEXP do_array(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_array(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP vals = CAR(args); // = data
@@ -2398,7 +2398,7 @@ attribute_hidden SEXP do_array(SEXP call, SEXP op, SEXP args, SEXP rho)
     return ans;
 }
 
-attribute_hidden SEXP do_diag(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_diag(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<> ans, x;
     SEXP snr, snc;
@@ -2495,7 +2495,7 @@ attribute_hidden SEXP do_diag(SEXP call, SEXP op, SEXP args, SEXP rho)
 
 
 /* backsolve(r, b, k, upper.tri, transpose) */
-attribute_hidden SEXP do_backsolve(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_backsolve(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int nprot = 1;
     checkArity(op, args);
@@ -2539,7 +2539,7 @@ attribute_hidden SEXP do_backsolve(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 /* max.col(m, ties.method) */
-attribute_hidden SEXP do_maxcol(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_maxcol(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP m = CAR(args);
@@ -2569,7 +2569,7 @@ attribute_hidden SEXP do_maxcol(SEXP call, SEXP op, SEXP args, SEXP rho)
 	}						\
     } while (0)
 
-attribute_hidden SEXP do_asplit(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_asplit(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 

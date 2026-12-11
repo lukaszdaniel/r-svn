@@ -498,7 +498,7 @@ static SEXP adist_full(SEXP x, SEXP y, double *costs, bool opt_counts)
 
 #define OFFSETS(I, J, K)	INTEGER(offsets)[I + J * nx + K * nxy]
 
-attribute_hidden SEXP do_adist(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_adist(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP x, y;
     SEXP ans, counts, offsets, dimnames, names, elt;

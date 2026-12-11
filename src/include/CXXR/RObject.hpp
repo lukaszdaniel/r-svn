@@ -307,7 +307,7 @@ namespace CXXR
          *
          * @param src Non-null pointer to an RObject.
          */
-        void maybeTraceMemory(const RObject *src)
+        void maybeTraceMemory([[maybe_unused]] const RObject *src)
         {
 #ifdef R_MEMORY_PROFILING
             if (src->memoryTraced())
@@ -333,7 +333,8 @@ namespace CXXR
          *
          * @param src2 Non-null pointer to an RObject.
          */
-        void maybeTraceMemory(const RObject *src1, const RObject *src2)
+        void maybeTraceMemory([[maybe_unused]] const RObject *src1,
+                              [[maybe_unused]] const RObject *src2)
         {
 #ifdef R_MEMORY_PROFILING
             if (src1->memoryTraced() || src2->memoryTraced())
@@ -361,7 +362,9 @@ namespace CXXR
          *
          * @param src3 Non-null pointer to an RObject.
          */
-        void maybeTraceMemory(const RObject *src1, const RObject *src2, const RObject *src3)
+        void maybeTraceMemory([[maybe_unused]] const RObject *src1,
+                              [[maybe_unused]] const RObject *src2,
+                              [[maybe_unused]] const RObject *src3)
         {
 #ifdef R_MEMORY_PROFILING
             if (src1->memoryTraced() || src2->memoryTraced() || src3->memoryTraced())
@@ -440,7 +443,7 @@ namespace CXXR
          *          type facility to return a pointer to the type of object
          *          being cloned.
          */
-        virtual RObject *clone(Duplication depth) const
+        virtual RObject *clone(Duplication /*depth*/) const
         {
             return const_cast<RObject *>(this);
         }

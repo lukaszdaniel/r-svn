@@ -78,13 +78,13 @@ using namespace CXXR;
 
 /* this is just for conformity with other types */
 attribute_hidden
-void R::formatRaw(const Rbyte *x, R_xlen_t n, int *fieldwidth)
+void R::formatRaw(const Rbyte * /*x*/, R_xlen_t /*n*/, int *fieldwidth)
 {
     *fieldwidth = 2;
 }
 
 attribute_hidden
-void R::formatRawS(SEXP x, R_xlen_t n, int *fieldwidth)
+void R::formatRawS(SEXP /*x*/, R_xlen_t /*n*/, int *fieldwidth)
 {
     *fieldwidth = 2;
 }

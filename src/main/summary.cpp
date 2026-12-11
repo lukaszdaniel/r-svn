@@ -71,7 +71,7 @@ using namespace CXXR;
 
 #ifdef LONG_INT // defined in Defn.h
 # define isum_INT LONG_INT
-static int isum(SEXP sx, isum_INT *value, bool narm, SEXP call)
+static int isum(SEXP sx, isum_INT *value, bool narm, SEXP /*call*/)
 {
     LONG_INT s = 0;  // at least 64-bit
     int updated = 0;
@@ -1156,7 +1156,7 @@ attribute_hidden SEXP do_first_min(SEXP call, SEXP op, SEXP args, SEXP rho)
 
 
 /* which(x) : indices of non-NA TRUE values in x */
-attribute_hidden SEXP do_which(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_which(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     CXXR::RAllocStack::Scope rscope;
@@ -1231,7 +1231,7 @@ attribute_hidden SEXP do_which(SEXP call, SEXP op, SEXP args, SEXP rho)
 /* op = 0 is pmin, op = 1 is pmax
    NULL and logicals are handled as if they had been coerced to integer.
  */
-attribute_hidden SEXP do_pmin(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_pmin(SEXP /*call*/, SEXP op, SEXP args, SEXP /*rho*/)
 {
     bool narm = asLogicalNoNA(CAR(args), "na.rm");
     args = CDR(args);

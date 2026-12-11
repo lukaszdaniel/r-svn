@@ -1468,8 +1468,8 @@ static SEXP GetOneIndex(SEXP sub, int ind)
 }
 
 /* This is only used for [[<-, so only adding one element */
-static SEXP SimpleListAssign(SEXP call, SEXP x, SEXP s, SEXP y, int ind,
-			     bool check_cycles)
+static SEXP SimpleListAssign(SEXP /*call*/, SEXP x, SEXP s, SEXP y, int ind,
+			     bool /*check_cycles*/)
 {
     SEXP indx, sub = CAR(s);
     int ii, n, nx;
@@ -1666,7 +1666,7 @@ NORET static void errorMissingSubscript(SEXP x)
     R_signalErrorCondition(cond, call);
 }
 
-attribute_hidden SEXP do_subassign_dflt(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_subassign_dflt(SEXP call, SEXP /*op*/, SEXP args, SEXP rho)
 {
     PROTECT(args);
 
@@ -1831,7 +1831,7 @@ NORET static void errorOutOfBoundsSEXP(SEXP x, int subscript, SEXP sindex)
     R_signalErrorCondition(cond, call);
 }
 
-attribute_hidden SEXP do_subassign2_dflt(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_subassign2_dflt(SEXP call, SEXP /*op*/, SEXP args, SEXP rho)
 {
     SEXP dims, indx, names, newname, subs, x, xtop, xup, y, thesub = R_NilValue, xOrig = R_NilValue;
     int i, ndims, which, len = 0 /* -Wall */;

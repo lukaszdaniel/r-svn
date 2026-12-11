@@ -115,7 +115,7 @@ namespace CXXR
         ++m_marks_applied;
     }
 
-    void GCNode::DEBUG_CHECK_NODE_COUNTS(const char *where)
+    void GCNode::DEBUG_CHECK_NODE_COUNTS([[maybe_unused]] const char *where)
     {
 // #define DEBUG_GC
 #ifdef DEBUG_GC
@@ -210,7 +210,7 @@ namespace CXXR
 #endif
     }
 
-    void GCNode::sweep(unsigned int max_generation)
+    void GCNode::sweep([[maybe_unused]] unsigned int max_generation)
     {
         const GCNode *s = s_New->m_next;
         while (s != s_New.get())

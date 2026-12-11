@@ -102,7 +102,7 @@ static void namewalk(SEXP s, NameWalkData *d)
 
 /* Also does all.vars with functions=FALSE
    .Internal(all.names(expr, functions, max.names, unique)) */
-attribute_hidden SEXP do_allnames(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_allnames(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP expr;
     int savecount;

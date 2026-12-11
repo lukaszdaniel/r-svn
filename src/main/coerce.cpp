@@ -120,22 +120,22 @@ attribute_hidden void R::CoercionWarning(int warn)
 	warning("%s", _("out-of-range values treated as 0 in coercion to raw"));
 }
 
-attribute_hidden int R::LogicalFromInteger(int x, int *warn)
+attribute_hidden int R::LogicalFromInteger(int x, int * /*warn*/)
 {
     return (x == NA_INTEGER) ? NA_LOGICAL : (x != 0);
 }
 
-attribute_hidden int R::LogicalFromReal(double x, int *warn)
+attribute_hidden int R::LogicalFromReal(double x, int * /*warn*/)
 {
     return ISNAN(x) ? NA_LOGICAL : (x != 0);
 }
 
-attribute_hidden int R::LogicalFromComplex(Rcomplex x, int *warn)
+attribute_hidden int R::LogicalFromComplex(Rcomplex x, int * /*warn*/)
 {
     return (ISNAN(x.r) || ISNAN(x.i)) ? NA_LOGICAL : (x.r != 0 || x.i != 0);
 }
 
-attribute_hidden int R::LogicalFromString(SEXP x, int *warn)
+attribute_hidden int R::LogicalFromString(SEXP x, int * /*warn*/)
 {
     if (x != R_NaString) {
 	if (StringTrue(CHAR(x))) return 1;
@@ -144,7 +144,7 @@ attribute_hidden int R::LogicalFromString(SEXP x, int *warn)
     return NA_LOGICAL;
 }
 
-attribute_hidden int R::IntegerFromLogical(int x, int *warn)
+attribute_hidden int R::IntegerFromLogical(int x, int * /*warn*/)
 {
     return (x == NA_LOGICAL) ? NA_INTEGER : x;
 }
@@ -204,12 +204,12 @@ attribute_hidden int R::IntegerFromString(SEXP x, int *warn)
     return NA_INTEGER;
 }
 
-attribute_hidden double R::RealFromLogical(int x, int *warn)
+attribute_hidden double R::RealFromLogical(int x, int * /*warn*/)
 {
     return (x == NA_LOGICAL) ? NA_REAL : x;
 }
 
-attribute_hidden double R::RealFromInteger(int x, int *warn)
+attribute_hidden double R::RealFromInteger(int x, int * /*warn*/)
 {
     return (x == NA_INTEGER) ? NA_REAL : x;
 }
@@ -237,7 +237,7 @@ attribute_hidden double R::RealFromString(SEXP x, int *warn)
     return NA_REAL;
 }
 
-attribute_hidden Rcomplex R::ComplexFromLogical(int x, int *warn)
+attribute_hidden Rcomplex R::ComplexFromLogical(int x, int * /*warn*/)
 {
     Complex z;
     if (x == NA_LOGICAL) {
@@ -255,7 +255,7 @@ attribute_hidden Rcomplex R::ComplexFromLogical(int x, int *warn)
     return z;
 }
 
-attribute_hidden Rcomplex R::ComplexFromInteger(int x, int *warn)
+attribute_hidden Rcomplex R::ComplexFromInteger(int x, int * /*warn*/)
 {
     Complex z;
     if (x == NA_INTEGER) {
@@ -273,7 +273,7 @@ attribute_hidden Rcomplex R::ComplexFromInteger(int x, int *warn)
     return z;
 }
 
-attribute_hidden Rcomplex R::ComplexFromReal(double x, int *warn)
+attribute_hidden Rcomplex R::ComplexFromReal(double x, int * /*warn*/)
 {
     Complex z;
 #ifdef NA_TO_COMPLEX_NA
@@ -331,7 +331,7 @@ attribute_hidden SEXP R::StringFromLogical(int x)
 /* The conversions for small non-negative integers are saved in a cache. */
 #define SFI_CACHE_SIZE 512
 
-attribute_hidden SEXP R::StringFromInteger(int x, int *warn)
+attribute_hidden SEXP R::StringFromInteger(int x, int * /*warn*/)
 {
     static SEXP sficache = NULL;
     if (x == NA_INTEGER) return NA_STRING;
@@ -358,7 +358,7 @@ attribute_hidden SEXP R::StringFromInteger(int x, int *warn)
 
 // dropTrailing0 and StringFromReal moved to printutils.c
 
-attribute_hidden SEXP R::StringFromComplex(Rcomplex x, int *warn)
+attribute_hidden SEXP R::StringFromComplex(Rcomplex x, int * /*warn*/)
 {
     int wr, dr, er, wi, di, ei;
     formatComplex(&x, 1, &wr, &dr, &er, &wi, &di, &ei, 0);
@@ -368,7 +368,7 @@ attribute_hidden SEXP R::StringFromComplex(Rcomplex x, int *warn)
 	return mkChar(EncodeComplex(x, wr, dr, er, wi, di, ei, OutDec));
 }
 
-static SEXP StringFromRaw(Rbyte x, int *warn)
+static SEXP StringFromRaw(Rbyte x, int * /*warn*/)
 {
     char buf[3];
     snprintf(buf, 3, "%02x", x);
@@ -1394,7 +1394,7 @@ static SEXP ascommon(SEXP call, SEXP u, SEXPTYPE type)
 }
 
 attribute_hidden SEXP do_asCharacterFactor(SEXP call, SEXP op, SEXP args,
-                                           SEXP rho)
+                                           SEXP /*rho*/)
 {
     SEXP x;
     checkArity(op, args);
@@ -1586,7 +1586,7 @@ attribute_hidden SEXP do_asvector(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 
-attribute_hidden SEXP do_asfunction(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_asfunction(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 
@@ -1642,7 +1642,7 @@ typedef struct parse_info {
 /* primitive,
  * op = 0 : str2lang(s)
  * op = 1 : str2expression(text) */
-attribute_hidden SEXP do_str2lang(SEXP call, SEXP op, SEXP args, SEXP rho) {
+attribute_hidden SEXP do_str2lang(SEXP call, SEXP op, SEXP args, SEXP /*rho*/) {
     checkArity(op, args);
     // check1arg(args, call, "s");
     args = CAR(args);
@@ -1988,7 +1988,7 @@ Rcomplex Rf_asComplex(SEXP x)
 
 
 /* return the type (= "detailed mode") of the SEXP */
-attribute_hidden SEXP do_typeof(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_typeof(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     if (TYPEOF(CAR(args)) == OBJSXP && !IS_S4_OBJECT(CAR(args)))
@@ -2706,7 +2706,7 @@ attribute_hidden SEXP do_isinfinite(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 /* This is a primitive SPECIALSXP */
-attribute_hidden SEXP do_call(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_call(SEXP call, SEXP /*op*/, SEXP args, SEXP rho)
 {
     SEXP rest, evargs, rfun, tmp;
     CXXR::RAllocStack::Scope rscope;
@@ -2733,7 +2733,7 @@ attribute_hidden SEXP do_call(SEXP call, SEXP op, SEXP args, SEXP rho)
     return (rfun);
 }
 
-attribute_hidden SEXP do_docall(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_docall(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP c, fun, names, envir;
     int i, n;
@@ -2897,7 +2897,7 @@ attribute_hidden SEXP R::substituteList(SEXP el, SEXP rho)
 
 
 /* This is a primitive SPECIALSXP */
-attribute_hidden SEXP do_substitute(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_substitute(SEXP call, SEXP /*op*/, SEXP args, SEXP rho)
 {
     SEXP argList, env, s, t;
     static SEXP do_substitute_formals = NULL;
@@ -2931,7 +2931,7 @@ attribute_hidden SEXP do_substitute(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 /* This is a primitive SPECIALSXP */
-attribute_hidden SEXP do_quote(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_quote(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     check1arg(args, call, "expr");
@@ -3094,7 +3094,7 @@ static SEXP R_set_class(SEXP obj, SEXP value, SEXP call)
     return obj;
 }
 
-attribute_hidden SEXP R_do_set_class(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP R_do_set_class(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     check1arg(args, call, "x");
@@ -3108,7 +3108,7 @@ attribute_hidden SEXP R_do_set_class(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 /* primitive:  storage.mode(obj) <- value  */
-attribute_hidden SEXP do_storage_mode(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_storage_mode(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     check1arg(args, call, "x");

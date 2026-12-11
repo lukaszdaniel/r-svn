@@ -219,7 +219,7 @@ const char *R_ExpandFileName(const char *s)
  *  7) PLATFORM DEPENDENT FUNCTIONS
  */
 
-attribute_hidden SEXP do_machine(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_machine(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return mkString("Unix");
@@ -509,7 +509,7 @@ static pid_t timeout_wait(int *wstatus)
     return wres;
 }
 
-static void timeout_cend(void *data)
+static void timeout_cend(void * /*data*/)
 {
     if (tost.child_pid > 0) {
 	timeout_handler(tost.have_alarm ? SIGALRM : SIGQUIT);
@@ -902,7 +902,7 @@ NORET static void cmdError(const char *cmd, const char *format, ...)
 #ifndef HAVE_GETLINE
 #define INTERN_BUFSIZE 8096
 #endif
-attribute_hidden SEXP do_system(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_system(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP tlist = R_NilValue;
     int timeout = 0;
@@ -1117,7 +1117,7 @@ attribute_hidden SEXP do_system(SEXP call, SEXP op, SEXP args, SEXP rho)
 #  include <pwd.h>
 # endif
 
-attribute_hidden SEXP do_sysinfo(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_sysinfo(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP ans, ansnames;
     struct utsname name;

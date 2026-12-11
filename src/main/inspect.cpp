@@ -362,7 +362,7 @@ static void inspect_tree(int pre, SEXP v, int deep, int pvec) {
 /* internal API - takes one mandatory argument (object to inspect) and
    two optional arguments (deep and pvec - see above), positional argument
    matching only */
-attribute_hidden SEXP do_inspect(SEXP call, SEXP op, SEXP args, SEXP env) {
+attribute_hidden SEXP do_inspect(SEXP call, SEXP op, SEXP args, SEXP /*rho*/) {
     checkArity(op, args);
     SEXP obj = CAR(args);
     int deep = -1;
@@ -377,19 +377,19 @@ attribute_hidden SEXP do_inspect(SEXP call, SEXP op, SEXP args, SEXP env) {
     return obj;
 }
 
-attribute_hidden SEXP do_address(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_address(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return R_MakeExternalPtr((void *) CAR(args), R_NilValue, R_NilValue);
 }
 
-attribute_hidden SEXP do_named(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_named(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return ScalarInteger(NAMED(CAR(args)));
 }
 
-attribute_hidden SEXP do_refcnt(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_refcnt(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return ScalarInteger(REFCNT(CAR(args)));

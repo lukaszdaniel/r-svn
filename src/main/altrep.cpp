@@ -322,7 +322,7 @@ attribute_hidden SEXP R::ALTREP_SERIALIZED_CLASS(SEXP x)
 }
 
 static SEXP find_namespace(void *data) { return R_FindNamespace((SEXP) data); }
-static SEXP handle_namespace_error(SEXP cond, void *data) { return R_NilValue; }
+static SEXP handle_namespace_error(SEXP /*cond*/, void * /*data*/) { return R_NilValue; }
 
 static bool valid_altrep_serialized_type(int type)
 {
@@ -424,7 +424,7 @@ attribute_hidden SEXP R::ALTREP_UNSERIALIZE_EX(SEXP info, SEXP state, SEXP attr,
     return ALTREP_DISPATCH(Length, x);
 }
 
-attribute_hidden R_xlen_t R::ALTREP_TRUELENGTH(SEXP x) { return 0; }
+attribute_hidden R_xlen_t R::ALTREP_TRUELENGTH(SEXP /*x*/) { return 0; }
 
 
 /*
@@ -733,7 +733,7 @@ attribute_hidden void R::ALTRAW_SET_ELT(SEXP x, R_xlen_t i, Rbyte v)
  **/
 
 static SEXP altrep_UnserializeEX_default(SEXP class_, SEXP state, SEXP attr,
-					 int objf, int levs)
+					 int /*objf*/, int levs)
 {
     altrep_methods_t *m = (altrep_methods_t *) CLASS_METHODS_TABLE(class_);
     SEXP val = m->Unserialize(class_, state);
@@ -743,17 +743,17 @@ static SEXP altrep_UnserializeEX_default(SEXP class_, SEXP state, SEXP attr,
     return val;
 }
 
-static SEXP altrep_Serialized_state_default(SEXP x) { return NULL; }
+static SEXP altrep_Serialized_state_default(SEXP /*x*/) { return NULL; }
 
-static SEXP altrep_Unserialize_default(SEXP class_, SEXP state)
+static SEXP altrep_Unserialize_default(SEXP /*class_*/, SEXP /*state*/)
 {
     error("%s", _("cannot unserialize this ALTREP object yet"));
     return R_NilValue;
 }
 
-static SEXP altrep_Coerce_default(SEXP x, int type) { return NULL; }
+static SEXP altrep_Coerce_default(SEXP /*x*/, int /*type*/) { return NULL; }
 
-static SEXP altrep_Duplicate_default(SEXP x, Rboolean deep)
+static SEXP altrep_Duplicate_default(SEXP /*x*/, Rboolean /*deep*/)
 {
     return NULL;
 }
@@ -780,8 +780,9 @@ static SEXP altrep_DuplicateEX_default(SEXP x, Rboolean deep)
     return ans;
 }
 
-static Rboolean altrep_Inspect_default(SEXP x, int pre, int deep, int pvec,
-				void (*inspect_subtree)(SEXP, int, int, int))
+static Rboolean altrep_Inspect_default(SEXP /*x*/, int /*pre*/, int /*deep*/,
+				int /*pvec*/,
+				void (* /*inspect_subtree*/)(SEXP, int, int, int))
 {
     return FALSE;
 }
@@ -792,18 +793,18 @@ static R_xlen_t altrep_Length_default(SEXP x)
     return 0;
 }
 
-static void *altvec_Dataptr_default(SEXP x, Rboolean writable)
+static void *altvec_Dataptr_default(SEXP x, Rboolean /*writable*/)
 {
     ALTREP_ERROR_IN_CLASS("cannot access data pointer for this ALTVEC object", x);
     return NULL;
 }
 
-static const void *altvec_Dataptr_or_null_default(SEXP x)
+static const void *altvec_Dataptr_or_null_default(SEXP /*x*/)
 {
     return NULL;
 }
 
-static SEXP altvec_Extract_subset_default(SEXP x, SEXP indx, SEXP call)
+static SEXP altvec_Extract_subset_default(SEXP /*x*/, SEXP /*indx*/, SEXP /*call*/)
 {
     return NULL;
 }
@@ -818,12 +819,12 @@ static R_xlen_t altinteger_Get_region_default(SEXP sx, R_xlen_t i, R_xlen_t n, i
     return ncopy;
 }
 
-static int altinteger_Is_sorted_default(SEXP x) { return UNKNOWN_SORTEDNESS; }
-static int altinteger_No_NA_default(SEXP x) { return 0; }
+static int altinteger_Is_sorted_default(SEXP /*x*/) { return UNKNOWN_SORTEDNESS; }
+static int altinteger_No_NA_default(SEXP /*x*/) { return 0; }
 
-static SEXP altinteger_Sum_default(SEXP x, Rboolean narm) { return NULL; }
-static SEXP altinteger_Min_default(SEXP x, Rboolean narm) { return NULL; }
-static SEXP altinteger_Max_default(SEXP x, Rboolean narm) { return NULL; }
+static SEXP altinteger_Sum_default(SEXP /*x*/, Rboolean /*narm*/) { return NULL; }
+static SEXP altinteger_Min_default(SEXP /*x*/, Rboolean /*narm*/) { return NULL; }
+static SEXP altinteger_Max_default(SEXP /*x*/, Rboolean /*narm*/) { return NULL; }
 
 static double altreal_Elt_default(SEXP x, R_xlen_t i) { return REAL(x)[i]; }
 
@@ -835,12 +836,12 @@ static R_xlen_t altreal_Get_region_default(SEXP sx, R_xlen_t i, R_xlen_t n, doub
     return ncopy;
 }
 
-static int altreal_Is_sorted_default(SEXP x) { return UNKNOWN_SORTEDNESS; }
-static int altreal_No_NA_default(SEXP x) { return 0; }
+static int altreal_Is_sorted_default(SEXP /*x*/) { return UNKNOWN_SORTEDNESS; }
+static int altreal_No_NA_default(SEXP /*x*/) { return 0; }
 
-static SEXP altreal_Sum_default(SEXP x, Rboolean narm) { return NULL; }
-static SEXP altreal_Min_default(SEXP x, Rboolean narm) { return NULL; }
-static SEXP altreal_Max_default(SEXP x, Rboolean narm) { return NULL; }
+static SEXP altreal_Sum_default(SEXP /*x*/, Rboolean /*narm*/) { return NULL; }
+static SEXP altreal_Min_default(SEXP /*x*/, Rboolean /*narm*/) { return NULL; }
+static SEXP altreal_Max_default(SEXP /*x*/, Rboolean /*narm*/) { return NULL; }
 
 static int altlogical_Elt_default(SEXP x, R_xlen_t i) { return LOGICAL(x)[i]; }
 
@@ -852,10 +853,10 @@ static R_xlen_t altlogical_Get_region_default(SEXP sx, R_xlen_t i, R_xlen_t n, i
     return ncopy;
 }
 
-static int altlogical_Is_sorted_default(SEXP x) { return UNKNOWN_SORTEDNESS; }
-static int altlogical_No_NA_default(SEXP x) { return 0; }
+static int altlogical_Is_sorted_default(SEXP /*x*/) { return UNKNOWN_SORTEDNESS; }
+static int altlogical_No_NA_default(SEXP /*x*/) { return 0; }
 
-static SEXP altlogical_Sum_default(SEXP x, Rboolean narm) { return NULL; }
+static SEXP altlogical_Sum_default(SEXP /*x*/, Rboolean /*narm*/) { return NULL; }
 
 
 static Rbyte altraw_Elt_default(SEXP x, R_xlen_t i) { return RAW(x)[i]; }
@@ -882,36 +883,36 @@ static R_xlen_t altcomplex_Get_region_default(SEXP sx, R_xlen_t i, R_xlen_t n, R
     return ncopy;
 }
 
-static SEXP altstring_Elt_default(SEXP x, R_xlen_t i)
+static SEXP altstring_Elt_default(SEXP x, R_xlen_t /*i*/)
 {
     ALTREP_ERROR_IN_CLASS("No Elt method found for ALTSTRING class", x);
     return R_NilValue;
 }
 
-static void altstring_Set_elt_default(SEXP x, R_xlen_t i, SEXP v)
+static void altstring_Set_elt_default(SEXP x, R_xlen_t /*i*/, SEXP /*v*/)
 {
     ALTREP_ERROR_IN_CLASS("No Set_elt found for ALTSTRING class", x);
 }
 
-static int altstring_Is_sorted_default(SEXP x) { return UNKNOWN_SORTEDNESS; }
-static int altstring_No_NA_default(SEXP x) { return 0; }
+static int altstring_Is_sorted_default(SEXP /*x*/) { return UNKNOWN_SORTEDNESS; }
+static int altstring_No_NA_default(SEXP /*x*/) { return 0; }
 
-static SEXP altlist_Elt_default(SEXP x, R_xlen_t i)
+static SEXP altlist_Elt_default(SEXP x, R_xlen_t /*i*/)
 {
     ALTREP_ERROR_IN_CLASS("ALTLIST classes must provide an Elt method", x);
 }
 
-static void altlist_Set_elt_default(SEXP x, R_xlen_t i, SEXP v)
+static void altlist_Set_elt_default(SEXP x, R_xlen_t /*i*/, SEXP /*v*/)
 {
     ALTREP_ERROR_IN_CLASS("ALTLIST classes must provide a Set_elt method", x);
 }
 
-static void *altlist_Dataptr_default(SEXP x, Rboolean writable)
+static void *altlist_Dataptr_default(SEXP x, Rboolean /*writable*/)
 {
     ALTREP_ERROR_IN_CLASS("No Dataptr method found for ALTLIST class", x);
 }
 
-static const void *altlist_Dataptr_or_null_default(SEXP x)
+static const void *altlist_Dataptr_or_null_default(SEXP /*x*/)
 {
     return NULL;
 }
@@ -1171,7 +1172,7 @@ SEXP R_altrep_class_package(SEXP x)
     return ALTREP(x) ? CADR(ATTRIB(ALTREP_CLASS(x))) : R_NilValue;
 }
 
-attribute_hidden SEXP do_altrep_class(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_altrep_class(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP x = CAR(args);

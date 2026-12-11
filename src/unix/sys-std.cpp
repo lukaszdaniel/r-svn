@@ -121,7 +121,7 @@ static void (*oldSigintHandler)(int) = SIG_DFL;
 
 typedef void (*sel_intr_handler_t)(void);
 
-NORET static void handleSelectInterrupt(int dummy)
+NORET static void handleSelectInterrupt(int /*dummy*/)
 {
     signal(SIGINT, oldSigintHandler);
     throw SIGINT;
@@ -207,7 +207,7 @@ int R_SelectEx(int  n,  fd_set  *readfds,  fd_set  *writefds,
    value is reset by setSelectwblplotMask() each time to ensure that it points
    to the correct value of stdin.
  */
-static InputHandler BasicInputHandler = {StdinActivity, -1, NULL};
+static InputHandler BasicInputHandler = {StdinActivity, -1, NULL, NULL, 0, NULL};
 
 /*
    This can be reset by the initialization routines which
@@ -588,12 +588,12 @@ static struct {
   int current;
   int max;
   rl_vcpfunc_t *fun[MAX_READLINE_NESTING];
-} ReadlineStack = {-1, MAX_READLINE_NESTING - 1};
+} ReadlineStack = {-1, MAX_READLINE_NESTING - 1, {}};
 
 #ifdef NEED_INT_HANDLER
 static volatile bool caught_sigwinch = FALSE;
 
-static void R_readline_sigwinch_handler(int sig)
+static void R_readline_sigwinch_handler(int /*sig*/)
 {
     caught_sigwinch = TRUE;
 }
@@ -1171,7 +1171,7 @@ attribute_hidden int Rstd_ReadConsole(const char *prompt, unsigned char *buf, in
 	/* Write a text buffer to the console. */
 	/* All system output is filtered through this routine (unless R_Consolefile is used). */
 
-attribute_hidden void Rstd_WriteConsole(const char *buf, int len)
+attribute_hidden void Rstd_WriteConsole(const char *buf, int /*len*/)
 {
     printf("%s", buf);
     fflush(stdout);
@@ -1210,7 +1210,7 @@ attribute_hidden void Rstd_ClearerrConsole(void)
  *  3) ACTIONS DURING (LONG) COMPUTATIONS
  */
 
-attribute_hidden void Rstd_Busy(int which)
+attribute_hidden void Rstd_Busy(int /*which*/)
 {
 }
 
@@ -1312,7 +1312,7 @@ attribute_hidden int Rstd_ShowFiles(int nfile,		/* number of files */
 	       const char **file,		/* array of filenames */
 	       const char **headers,	/* the `headers' args of file.show.
 					   Printed before each file. */
-	       const char *wtitle,	/* title for window
+	       const char * /*wtitle*/,	/* title for window
 					   = `title' arg of file.show */
 	       Rboolean del,	/* should files be deleted after use? */
 	       const char *pager)		/* pager to be used */
@@ -1376,7 +1376,7 @@ attribute_hidden int Rstd_ShowFiles(int nfile,		/* number of files */
 
 #include <cctype>  /* for isspace */
 
-attribute_hidden int Rstd_ChooseFile(int _new, char *buf, int len)
+attribute_hidden int Rstd_ChooseFile(int /*_new*/, char *buf, int len)
 {
     if (!R_ReadConsole("Enter file name: ", (unsigned char *)buf, len, 0))
 	return 0;
@@ -1405,7 +1405,7 @@ attribute_hidden void Rstd_read_history(const char *s)
 #endif
 }
 
-attribute_hidden void Rstd_loadhistory(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden void Rstd_loadhistory(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP sfile;
     char file[R_PATH_MAX];
@@ -1429,7 +1429,7 @@ attribute_hidden void Rstd_loadhistory(SEXP call, SEXP op, SEXP args, SEXP env)
 #endif
 }
 
-attribute_hidden void Rstd_savehistory(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden void Rstd_savehistory(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP sfile;
     char file[R_PATH_MAX];
@@ -1461,7 +1461,7 @@ attribute_hidden void Rstd_savehistory(SEXP call, SEXP op, SEXP args, SEXP env)
 #endif
 }
 
-attribute_hidden void Rstd_addhistory(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden void Rstd_addhistory(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP stamp;
     int i;

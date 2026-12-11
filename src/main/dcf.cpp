@@ -155,7 +155,7 @@ static char *Rconn_getline2(Rconnection con, char *buf, int bufsize)
     return buf;
 }
 
-attribute_hidden SEXP do_readDCF(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_readDCF(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int nwhat, nret, nc, nr, m, k, lastm, need, i, n_eblanklines = 0;
     bool blank_skip, field_skip = false;
@@ -171,6 +171,8 @@ attribute_hidden SEXP do_readDCF(SEXP call, SEXP op, SEXP args, SEXP env)
     Rconnection con = NULL;
     bool is_eblankline;
     dcf_info di = {
+	.con = NULL,
+	.wasopen = false,
 	.buf = &buf,
 	.regex = { &blankline, &trailblank, &contline, &regline, &eblankline },
 	.nregex = 0

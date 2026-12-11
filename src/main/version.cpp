@@ -64,7 +64,7 @@ Type 'contributors()' for more information and\n\
 Type 'q()' to quit R.\n\n"));
 }
 
-attribute_hidden SEXP do_version(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_version(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<ListVector> value;
     GCStackRoot<StringVector> names;
@@ -187,7 +187,7 @@ attribute_hidden void R::PrintVersion_part_1(char *s, size_t len)
     strcat(s, "\n");
 }
 
-attribute_hidden SEXP do_internalsID(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_internalsID(SEXP /*call*/, SEXP /*op*/, SEXP /*args*/, SEXP /*rho*/)
 {
     return mkString(R_INTERNALS_UUID);
 }

@@ -83,7 +83,7 @@ void R_set_command_line_arguments(int argc, char **argv)
   in global variables.
  */
 attribute_hidden
-SEXP do_commandArgs(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP do_commandArgs(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     /* need protection as mkChar allocates */

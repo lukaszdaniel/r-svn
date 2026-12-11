@@ -1135,7 +1135,7 @@ static SEXP  /* 'const' globals */
 // We assume time zone names/abbreviations are ASCII, as all known ones are.
 
 // .Internal(as.POSIXlt(x, tz)) -- called only from  as.POSIXlt.POSIXct()
-attribute_hidden SEXP do_asPOSIXlt(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_asPOSIXlt(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP x = PROTECT(coerceVector(CAR(args), REALSXP));
@@ -1207,7 +1207,7 @@ attribute_hidden SEXP do_asPOSIXlt(SEXP call, SEXP op, SEXP args, SEXP env)
     error(_("zero-length component [[%d]] in non-empty \"POSIXlt\" structure"), (_i_)+1)
 
 // .Internal(as.POSIXct(x, tz)) -- called only from  as.POSIXct.POSIXlt()
-attribute_hidden SEXP do_asPOSIXct(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_asPOSIXct(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 
@@ -1293,7 +1293,7 @@ attribute_hidden SEXP do_asPOSIXct(SEXP call, SEXP op, SEXP args, SEXP env)
 } // as.POSIXct()
 
 // .Internal(format.POSIXlt(x, format, usetz)) aka strftime
-attribute_hidden SEXP do_formatPOSIXlt(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_formatPOSIXlt(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     CXXR::RAllocStack::Scope rscope;
@@ -1529,7 +1529,7 @@ attribute_hidden SEXP do_formatPOSIXlt(SEXP call, SEXP op, SEXP args, SEXP env)
 
 
 // .Internal(strptime(as.character(x), format, tz))
-attribute_hidden SEXP do_strptime(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_strptime(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     CXXR::RAllocStack::Scope rscope;
@@ -1670,7 +1670,7 @@ attribute_hidden SEXP do_strptime(SEXP call, SEXP op, SEXP args, SEXP env)
 
 // .Internal(Date2POSIXlt(x)) called from as.POSIXlt.Date
 // currently always returns a date-time in UTC (even when tz (=stz) is not !)
-attribute_hidden SEXP do_D2POSIXlt(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_D2POSIXlt(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP x = PROTECT(coerceVector(CAR(args), REALSXP));
@@ -1739,7 +1739,7 @@ attribute_hidden SEXP do_D2POSIXlt(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 // .Internal(POSIXlt2Date(x)), called from as.Date.POSIXlt(x)
-attribute_hidden SEXP do_POSIXlt2D(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_POSIXlt2D(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP x = PROTECT(duplicate(CAR(args)));
@@ -2015,7 +2015,7 @@ static SEXP balancePOSIXlt(SEXP x, bool fill_only, bool do_class)
 
 // .Internal(balancePOSIXlt(x, fill.only, classed)) called from R's balancePOSIXlt()
 // or primitive  unCfillPOSIXlt(x)
-attribute_hidden SEXP do_balancePOSIXlt(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_balancePOSIXlt(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     /*
        This may be called on objects generated on other versions of R

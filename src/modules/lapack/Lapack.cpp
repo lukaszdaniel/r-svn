@@ -1549,7 +1549,7 @@ static SEXP det_ge_real(SEXP Ain, SEXP logarithm)
     return val;
 }
 
-static SEXP mod_do_lapack(SEXP call, SEXP op, SEXP args, SEXP env)
+static SEXP mod_do_lapack(SEXP /*call*/, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP ans = R_NilValue;
 
@@ -1664,7 +1664,7 @@ static SEXP mod_do_lapack(SEXP call, SEXP op, SEXP args, SEXP env)
 #ifdef __cplusplus
 extern "C"
 #endif
-void R_init_lapack(DllInfo *info)
+void R_init_lapack(DllInfo * /*info*/)
 {
     R_LapackRoutines *tmp;
     tmp = R_Calloc(1, R_LapackRoutines);

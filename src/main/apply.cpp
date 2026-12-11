@@ -426,7 +426,7 @@ static int islistfactor(SEXP X)
 
 /* is this a tree with only factor leaves? */
 // currently only called from unlist()
-attribute_hidden SEXP do_islistfactor(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_islistfactor(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP X = CAR(args);

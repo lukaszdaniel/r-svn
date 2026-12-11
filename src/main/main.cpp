@@ -498,7 +498,7 @@ int R_ReplDLLdo1(void)
 /* We can now print a greeting, run the .First function and then enter */
 /* the read-eval-print loop. */
 
-static void handleInterrupt(int dummy)
+static void handleInterrupt(int /*dummy*/)
 {
     Evaluator::setInterruptsPending(TRUE);
     signal(SIGINT, handleInterrupt);
@@ -514,7 +514,7 @@ static void handleInterrupt(int dummy)
 // controlled by the internal http server in the internet module
 int R_ignore_SIGPIPE = 0;
 
-static void handlePipe(int dummy)
+static void handlePipe(int /*dummy*/)
 {
     signal(SIGPIPE, handlePipe);
     if (!R_ignore_SIGPIPE) error("%s", _("ignoring 'SIGPIPE' signal"));
@@ -549,7 +549,7 @@ static void win32_segv(int signum)
 
 static unsigned char ConsoleBuf[CONSOLE_BUFFER_SIZE];
 
-static void sigactionSegv(int signum, siginfo_t *ip, void *context)
+static void sigactionSegv(int signum, siginfo_t *ip, void * /*context*/)
 {
     /* ensure R terminates if the handler segfaults (PR#18551) */
     signal(signum, SIG_DFL);
@@ -1420,7 +1420,7 @@ static void R_browserRepl(SEXP rho)
 
 /* browser(text = "", condition = NULL, expr = TRUE, skipCalls = 0L)
  * ------- but also called from ./eval.c */
-attribute_hidden SEXP do_browser(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_browser(SEXP call, SEXP /*op*/, SEXP args, SEXP rho)
 {
     size_t savestack;
     GCStackRoot<> ap;
@@ -1601,7 +1601,7 @@ void R_dot_Last(void)
     }
 }
 
-attribute_hidden SEXP do_quit(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_quit(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     const char *tmp;
     SA_TYPE ask=SA_DEFAULT;

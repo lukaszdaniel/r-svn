@@ -91,7 +91,7 @@ namespace CXXR
             bool m_na_last;
         };
 
-        String *clone(Duplication depth) const override
+        String *clone(Duplication /*depth*/) const override
         {
             return const_cast<String *>(this);
         }
@@ -135,7 +135,7 @@ namespace CXXR
          *
          * @note For CXXR internal use only.
          */
-        const char operator[](size_type index) const
+        char operator[](size_type index) const
         {
             return m_data[index];
         }

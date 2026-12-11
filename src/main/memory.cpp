@@ -374,7 +374,7 @@ attribute_hidden void R::R_SetPPSize(R_size_t size)
     R_PPStackSize = size;
 }
 
-attribute_hidden SEXP do_maxVSize(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_maxVSize(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     double newval = asReal(CAR(args));
 
@@ -396,7 +396,7 @@ attribute_hidden SEXP do_maxVSize(SEXP call, SEXP op, SEXP args, SEXP rho)
 	return ScalarReal(GCManager::R_GetMaxVSize() / Mega);
 }
 
-attribute_hidden SEXP do_maxNSize(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_maxNSize(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     double newval = asReal(CAR(args));
 
@@ -772,7 +772,7 @@ void R_RegisterCFinalizer(SEXP s, R_CFinalizer_t fun)
 
 /* R interface function */
 
-attribute_hidden SEXP do_regFinaliz(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_regFinaliz(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 
@@ -944,7 +944,7 @@ void GCNode::gc(unsigned int num_old_gens_to_collect /* either 0, 1, or 2 */)
 /* public interface for controlling GC torture settings */
 /* maybe, but in no header, and now hidden */
 attribute_hidden
-void R_gc_torture(int gap, int wait, Rboolean inhibit)
+void R_gc_torture(int gap, int wait, Rboolean /*inhibit*/)
 {
     if (gap != NA_INTEGER && gap >= 0)
 	GCManager::setTortureParameters(gap, gap, false);
@@ -961,7 +961,7 @@ void R_gc_torture(int gap, int wait, Rboolean inhibit)
 #endif
 }
 
-attribute_hidden SEXP do_gctorture(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_gctorture(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     bool gap;
@@ -977,7 +977,7 @@ attribute_hidden SEXP do_gctorture(SEXP call, SEXP op, SEXP args, SEXP rho)
     return old;
 }
 
-attribute_hidden SEXP do_gctorture2(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_gctorture2(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     int old = GCManager::gc_force_gap();
@@ -1014,7 +1014,7 @@ void GCManager::init_gctorture(void)
     }
 }
 
-attribute_hidden SEXP do_gcinfo(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_gcinfo(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     std::ostream *old_report_os = GCManager::setReporting(nullptr);
     checkArity(op, args);
@@ -1038,7 +1038,7 @@ attribute_hidden void R::get_current_mem(size_t *smallvsize,
     return;
 }
 
-attribute_hidden SEXP do_gc(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_gc(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<RealVector> value;
 
@@ -1088,7 +1088,7 @@ static double gctimes[5], gcstarttimes[5];
 static bool s_gctime_enabled = false;
 
 /* this is primitive */
-attribute_hidden SEXP do_gctime(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_gctime(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     if (args == R_NilValue)
 	s_gctime_enabled = true;
@@ -1608,7 +1608,7 @@ attribute_hidden void R::R_check_thread(const char *s) {}
 #endif
 
 
-attribute_hidden SEXP do_memoryprofile(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_memoryprofile(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     GCStackRoot<IntVector> ans;
@@ -2061,6 +2061,8 @@ void (R::SET_OBJECT)(SEXP x, int v) { CR_ASSERT(x); SET_OBJECT(CHK(x), v); }
 //attribute_hidden
 void (R::SET_NAMED)(SEXP x, int v)
 {
+    (void) x;
+    (void) v;
     CR_ASSERT(x);
 #ifndef SWITCH_TO_REFCNT
     SET_NAMED(CHK(x), v);
@@ -2149,12 +2151,12 @@ void (R::SET_TYPEOF)(SEXP x, SEXPTYPE v)
 attribute_hidden
 void (R::ALTREP_SET_TYPEOF)(SEXP x, SEXPTYPE v) { CR_ASSERT(x); SET_TYPEOF(CHK(x), v); }
 
-void (R::ENSURE_NAMEDMAX)(SEXP x) { ENSURE_NAMEDMAX(CHK(x)); }
-attribute_hidden void (R::ENSURE_NAMED)(SEXP x) { ENSURE_NAMED(CHK(x)); }
+void (R::ENSURE_NAMEDMAX)(SEXP x) { (void ) x; ENSURE_NAMEDMAX(CHK(x)); }
+attribute_hidden void (R::ENSURE_NAMED)(SEXP x) { (void ) x; ENSURE_NAMED(CHK(x)); }
 attribute_hidden
-void (R::SETTER_CLEAR_NAMED)(SEXP x) { SETTER_CLEAR_NAMED(CHK(x)); }
+void (R::SETTER_CLEAR_NAMED)(SEXP x) { (void ) x; SETTER_CLEAR_NAMED(CHK(x)); }
 attribute_hidden
-void (R::RAISE_NAMED)(SEXP x, int n) { RAISE_NAMED(CHK(x), n); }
+void (R::RAISE_NAMED)(SEXP x, int n) { (void ) x; (void ) n; RAISE_NAMED(CHK(x), n); }
 
 /* S4 object testing */
 //attribute_hidden
@@ -2581,7 +2583,7 @@ void (R::SET_BNDCELL_LVAL)(SEXP cell, int v) { CR_ASSERT(cell); CR_CONSCELL_ASSE
 attribute_hidden
 void (R::INIT_BNDCELL)(SEXP cell, SEXPTYPE type) { CR_ASSERT(cell); CR_CONSCELL_ASSERT(cell); INIT_BNDCELL(cell, type); }
 attribute_hidden
-SEXPTYPE (R::PROMISE_TAG)(SEXP cell) { CR_ASSERT(cell); return PROMISE_TAG(cell); }
+SEXPTYPE (R::PROMISE_TAG)(SEXP cell) { (void ) cell; CR_ASSERT(cell); return PROMISE_TAG(cell); }
 attribute_hidden
 void (R::SET_PROMISE_TAG)(SEXP cell, SEXPTYPE val) { CR_ASSERT(cell); SET_PROMISE_TAG(cell, val); }
 
@@ -2889,7 +2891,7 @@ void (SET_PRIMOFFSET)(SEXP x, int v) { CR_ASSERT(x); CR_BUILTIN_ASSERT(x); SET_P
 	error(_("%s: argument of type %s is not a symbol or NULL"), \
 	      __func__, sexptype2char(TYPEOF(x)))
 SEXP (PRINTNAME)(SEXP x) { CHKSYMSXP(x); CR_SYMBOL_ASSERT(x); return CHK(PRINTNAME(CHK(x))); }
-SEXP (R::SYMVALUE)(SEXP x) { 
+SEXP (R::SYMVALUE)(SEXP x) {
     CR_ASSERT(x);
     CR_SYMBOL_ASSERT(x);
     CHKSYMSXP(x);
@@ -3093,8 +3095,8 @@ attribute_hidden void (SET_LATIN1)(SEXP x) { CR_ASSERT(x); SET_LATIN1(CHK(x)); }
 attribute_hidden void (SET_UTF8)(SEXP x) { CR_ASSERT(x); SET_UTF8(CHK(x)); }
 attribute_hidden void (SET_ASCII)(SEXP x) { CR_ASSERT(x); SET_ASCII(CHK(x)); }
 /*attribute_hidden*/ int (ENC_KNOWN)(SEXP x) { CR_ASSERT(x); return ENC_KNOWN(CHK(x)); }
-attribute_hidden void (SET_CACHED)(SEXP x) { CR_ASSERT(x); SET_CACHED(CHK(x)); }
-/*attribute_hidden*/ bool (IS_CACHED)(SEXP x) { CR_ASSERT(x); return IS_CACHED(CHK(x)); }
+attribute_hidden void (SET_CACHED)(SEXP x) { (void ) x; CR_ASSERT(x); SET_CACHED(CHK(x)); }
+/*attribute_hidden*/ bool (IS_CACHED)(SEXP x) { (void ) x; CR_ASSERT(x); return IS_CACHED(CHK(x)); }
 } // namespace R
 /*********************************************/
 /* Non-sampling memory use profiler
@@ -3259,7 +3261,7 @@ bool R::Seql(SEXP a, SEXP b)
 
 
 #ifdef LONG_VECTOR_SUPPORT
-NORET R_len_t R::R_BadLongVector(SEXP x, const char *file, int line)
+NORET R_len_t R::R_BadLongVector(SEXP /*x*/, const char *file, int line)
 {
     error(_("long vectors not supported yet: %s:%d"), file, line);
 }

@@ -213,19 +213,19 @@ static SEXP DataLoad(FILE*, int startup, InputRoutines *m, int version, SaveLoad
 
 /* ----- D u m m y -- P l a c e h o l d e r -- R o u t i n e s ----- */
 
-static void DummyInit(FILE *fp, SaveLoadData *d)
+static void DummyInit(FILE * /*fp*/, SaveLoadData * /*d*/)
 {
 }
 
-static void DummyOutSpace(FILE *fp, int nspace, SaveLoadData *d)
+static void DummyOutSpace(FILE * /*fp*/, int /*nspace*/, SaveLoadData * /*d*/)
 {
 }
 
-static void DummyOutNewline(FILE *fp, SaveLoadData *d)
+static void DummyOutNewline(FILE * /*fp*/, SaveLoadData * /*d*/)
 {
 }
 
-static void DummyTerm(FILE *fp, SaveLoadData *d)
+static void DummyTerm(FILE * /*fp*/, SaveLoadData * /*d*/)
 {
 }
 
@@ -362,12 +362,12 @@ static void XdrInInit(FILE *fp, SaveLoadData *d)
     xdrstdio_create(&(d->xdrs), fp, XDR_DECODE);
 }
 
-static void XdrInTerm(FILE *fp, SaveLoadData *d)
+static void XdrInTerm(FILE * /*fp*/, SaveLoadData *d)
 {
     xdr_destroy(&(d->xdrs));
 }
 
-static int XdrInInteger(FILE * fp, SaveLoadData *d)
+static int XdrInInteger(FILE * /*fp*/, SaveLoadData *d)
 {
     int i;
     if (!xdr_int(&(d->xdrs), &i)) {
@@ -377,7 +377,7 @@ static int XdrInInteger(FILE * fp, SaveLoadData *d)
     return i;
 }
 
-static double XdrInReal(FILE * fp, SaveLoadData *d)
+static double XdrInReal(FILE * /*fp*/, SaveLoadData *d)
 {
     double x;
     if (!xdr_double(&(d->xdrs), &x)) {
@@ -387,7 +387,7 @@ static double XdrInReal(FILE * fp, SaveLoadData *d)
     return x;
 }
 
-static Complex XdrInComplex(FILE * fp, SaveLoadData *d)
+static Complex XdrInComplex(FILE * /*fp*/, SaveLoadData *d)
 {
     Complex x;
     if (!xdr_double(&(d->xdrs), &(x.r)) || !xdr_double(&(d->xdrs), &(x.i))) {
@@ -397,7 +397,7 @@ static Complex XdrInComplex(FILE * fp, SaveLoadData *d)
     return x;
 }
 
-static char *XdrInString(FILE *fp, SaveLoadData *d)
+static char *XdrInString(FILE * /*fp*/, SaveLoadData *d)
 {
     char *bufp = d->buffer.data;
     if (!xdr_string(&(d->xdrs), &bufp, (unsigned int)d->buffer.bufsize)) {
@@ -423,7 +423,7 @@ static SEXP XdrLoad(FILE *fp, int startup, SaveLoadData *d)
 
 /* ----- L o w l e v e l -- B i n a r y -- I / O ----- */
 
-static int BinaryInInteger(FILE * fp, SaveLoadData *unused)
+static int BinaryInInteger(FILE *fp, SaveLoadData * /*unused*/)
 {
     int i;
     if (fread(&i, sizeof(int), 1, fp) != 1)
@@ -431,7 +431,7 @@ static int BinaryInInteger(FILE * fp, SaveLoadData *unused)
     return i;
 }
 
-static double BinaryInReal(FILE * fp, SaveLoadData *unused)
+static double BinaryInReal(FILE *fp, SaveLoadData * /*unused*/)
 {
     double x;
     if (fread(&x, sizeof(double), 1, fp) != 1)
@@ -439,7 +439,7 @@ static double BinaryInReal(FILE * fp, SaveLoadData *unused)
     return x;
 }
 
-static Complex BinaryInComplex(FILE * fp, SaveLoadData *unused)
+static Complex BinaryInComplex(FILE *fp, SaveLoadData * /*unused*/)
 {
     Complex x;
     if (fread(&x, sizeof(Complex), 1, fp) != 1)
@@ -1438,23 +1438,23 @@ static SEXP NewDataLoad(FILE *fp, InputRoutines *m, SaveLoadData *d)
 
 /* ----- L o w l e v e l -- A s c i i -- I / O ------ */
 
-static void OutSpaceAscii(FILE *fp, int nspace, SaveLoadData *unused)
+static void OutSpaceAscii(FILE *fp, int nspace, SaveLoadData * /*unused*/)
 {
     while(--nspace >= 0)
 	fputc(' ', fp);
 }
-static void OutNewlineAscii(FILE *fp, SaveLoadData *unused)
+static void OutNewlineAscii(FILE *fp, SaveLoadData * /*unused*/)
 {
     fputc('\n', fp);
 }
 
-static void OutIntegerAscii(FILE *fp, int x, SaveLoadData *unused)
+static void OutIntegerAscii(FILE *fp, int x, SaveLoadData * /*unused*/)
 {
     if (x == NA_INTEGER) fprintf(fp, "NA");
     else fprintf(fp, "%d", x);
 }
 
-static int InIntegerAscii(FILE *fp, SaveLoadData *unused)
+static int InIntegerAscii(FILE *fp, SaveLoadData * /*unused*/)
 {
     char buf[128];
     int x, res;
@@ -1469,7 +1469,7 @@ static int InIntegerAscii(FILE *fp, SaveLoadData *unused)
     return x;
 }
 
-static void OutStringAscii(FILE *fp, const char *x, SaveLoadData *unused)
+static void OutStringAscii(FILE *fp, const char *x, SaveLoadData * /*unused*/)
 {
     size_t nbytes = strlen(x);
     fprintf(fp, "%d ", (int) nbytes);
@@ -1517,7 +1517,7 @@ static void OutStringAscii(FILE *fp, const char *x, SaveLoadData *unused)
 	(void) fwrite(x + plain_start, 1, nbytes - plain_start, fp);
 }
 
-static char *InStringAscii(FILE *fp, SaveLoadData *unused)
+static char *InStringAscii(FILE *fp, SaveLoadData * /*unused*/)
 {
     static char *buf = NULL;
     static int buflen = 0;
@@ -1575,7 +1575,7 @@ static char *InStringAscii(FILE *fp, SaveLoadData *unused)
     return buf;
 }
 
-static void OutDoubleAscii(FILE *fp, double x, SaveLoadData *unused)
+static void OutDoubleAscii(FILE *fp, double x, SaveLoadData * /*unused*/)
 {
     if (!R_FINITE(x)) {
 	if (ISNAN(x)) fprintf(fp, "NA");
@@ -1586,7 +1586,7 @@ static void OutDoubleAscii(FILE *fp, double x, SaveLoadData *unused)
     else fprintf(fp, "%.16g", x);
 }
 
-static double InDoubleAscii(FILE *fp, SaveLoadData *unused)
+static double InDoubleAscii(FILE *fp, SaveLoadData * /*unused*/)
 {
     char buf[128];
     double x;
@@ -1655,7 +1655,7 @@ static SEXP NewAsciiLoad(FILE *fp, SaveLoadData *d)
 
 /* ----- L o w l e v e l -- B i n a r y -- I / O ----- */
 
-static int InIntegerBinary(FILE *fp, SaveLoadData *unused)
+static int InIntegerBinary(FILE *fp, SaveLoadData * /*unused*/)
 {
     int i;
     if (fread(&i, sizeof(int), 1, fp) != 1)
@@ -1684,7 +1684,7 @@ static char *InStringBinary(FILE *fp, SaveLoadData *unused)
     return buf;
 }
 
-static double InRealBinary(FILE *fp, SaveLoadData *unused)
+static double InRealBinary(FILE *fp, SaveLoadData * /*unused*/)
 {
     double x;
     if (fread(&x, sizeof(double), 1, fp) != 1)
@@ -1692,7 +1692,7 @@ static double InRealBinary(FILE *fp, SaveLoadData *unused)
     return x;
 }
 
-static Complex InComplexBinary(FILE *fp, SaveLoadData *unused)
+static Complex InComplexBinary(FILE *fp, SaveLoadData * /*unused*/)
 {
     Complex x;
     if (fread(&x, sizeof(Complex), 1, fp) != 1)
@@ -1726,23 +1726,23 @@ static void OutInitXdr(FILE *fp, SaveLoadData *d)
     xdrstdio_create(&(d->xdrs), fp, XDR_ENCODE);
 }
 
-static void InTermXdr(FILE *fp, SaveLoadData *d)
+static void InTermXdr(FILE * /*fp*/, SaveLoadData *d)
 {
     xdr_destroy(&(d->xdrs));
 }
 
-static void OutTermXdr(FILE *fp, SaveLoadData *d)
+static void OutTermXdr(FILE * /*fp*/, SaveLoadData *d)
 {
     xdr_destroy(&(d->xdrs));
 }
 
-static void OutIntegerXdr(FILE *fp, int i, SaveLoadData *d)
+static void OutIntegerXdr(FILE * /*fp*/, int i, SaveLoadData *d)
 {
     if (!xdr_int(&(d->xdrs), &i))
 	error("%s", _("an xdr integer data write error occurred"));
 }
 
-static int InIntegerXdr(FILE *fp, SaveLoadData *d)
+static int InIntegerXdr(FILE * /*fp*/, SaveLoadData *d)
 {
     int i;
     if (!xdr_int(&(d->xdrs), &i))
@@ -1785,13 +1785,13 @@ static char *InStringXdr(FILE *fp, SaveLoadData *d)
     return buf;
 }
 
-static void OutRealXdr(FILE *fp, double x, SaveLoadData *d)
+static void OutRealXdr(FILE * /*fp*/, double x, SaveLoadData *d)
 {
     if (!xdr_double(&(d->xdrs), &x))
 	error("%s", _("an xdr real data write error occurred"));
 }
 
-static double InRealXdr(FILE * fp, SaveLoadData *d)
+static double InRealXdr(FILE * /*fp*/, SaveLoadData *d)
 {
     double x;
     if (!xdr_double(&(d->xdrs), &x))
@@ -1799,13 +1799,13 @@ static double InRealXdr(FILE * fp, SaveLoadData *d)
     return x;
 }
 
-static void OutComplexXdr(FILE *fp, Rcomplex x, SaveLoadData *d)
+static void OutComplexXdr(FILE * /*fp*/, Rcomplex x, SaveLoadData *d)
 {
     if (!xdr_double(&(d->xdrs), &(x.r)) || !xdr_double(&(d->xdrs), &(x.i)))
 	error("%s", _("an xdr complex data write error occurred"));
 }
 
-static Complex InComplexXdr(FILE *fp, SaveLoadData *d)
+static Complex InComplexXdr(FILE * /*fp*/, SaveLoadData *d)
 {
     Complex x;
     if (!xdr_double(&(d->xdrs), &(x.r)) || !xdr_double(&(d->xdrs), &(x.i)))
@@ -2055,7 +2055,7 @@ attribute_hidden SEXP R::R_LoadFromFile(FILE *fp, int startup)
     }
 }
 
-attribute_hidden SEXP do_loadfile(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_loadfile(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP file, s;
     FILE *fp;
@@ -2077,7 +2077,7 @@ attribute_hidden SEXP do_loadfile(SEXP call, SEXP op, SEXP args, SEXP env)
     return s;
 }
 
-attribute_hidden SEXP do_savefile(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_savefile(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     FILE *fp;
     int version;
@@ -2106,7 +2106,7 @@ attribute_hidden SEXP do_savefile(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 /* Only used for version 1 saves */
-attribute_hidden SEXP do_save(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_save(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     /* save(list, file, ascii, version, environment) */
 
@@ -2230,7 +2230,7 @@ static SEXP R_LoadSavedData(FILE *fp, SEXP aenv)
 }
 
 /* This is only used for version 1 or earlier formats */
-attribute_hidden SEXP do_load(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_load(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP fname, aenv; GCStackRoot<> val;
     FILE *fp;
@@ -2384,7 +2384,7 @@ void R_RestoreGlobalEnvFromFile(const char *name, bool quiet)
    with either a pairlist or list.
 */
 
-attribute_hidden SEXP do_saveToConn(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_saveToConn(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     /* saveToConn(list, conn, ascii, version, environment) */
 
@@ -2487,7 +2487,7 @@ attribute_hidden SEXP do_saveToConn(SEXP call, SEXP op, SEXP args, SEXP env)
 
 /* Read and checks the magic number, open the connection if needed */
 
-attribute_hidden SEXP do_loadFromConn2(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_loadFromConn2(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     /* 0 .. loadFromConn2(conn, environment, verbose) */
     /* 1 .. loadInfoFromConn2(conn) */

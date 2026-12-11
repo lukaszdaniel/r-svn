@@ -33,6 +33,7 @@
 #define RALLOCSTACK_HPP
 
 #include <cstddef>
+#include <cstdint>
 #include <exception>
 #include <stack>
 #include <utility>
@@ -362,7 +363,7 @@ extern "C"
      */
     inline void vmaxset(const void *stack_sizep)
     {
-        size_t stack_size = size_t(static_cast<const char *>(stack_sizep) - static_cast<const char *>(nullptr));
+        size_t stack_size = static_cast<size_t>(reinterpret_cast<std::uintptr_t>(stack_sizep));
         CXXR::RAllocStack::restoreSize(stack_size);
     }
 } // extern "C"

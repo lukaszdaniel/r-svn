@@ -253,13 +253,13 @@ char *R_HomeDir(void)
 }
 
 /* This is a primitive (with no arguments) */
-attribute_hidden SEXP do_interactive(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_interactive(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return ScalarLogical(R_Interactive);
 }
 
-attribute_hidden SEXP do_tempdir(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_tempdir(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     bool check = asBool2(CAR(args), call);
@@ -271,7 +271,7 @@ attribute_hidden SEXP do_tempdir(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 
-attribute_hidden SEXP do_tempfile(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_tempfile(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     CXXR::RAllocStack::Scope rscope; // translateCharFP
     SEXP  ans, pattern, fileext, tempdir;
@@ -390,7 +390,7 @@ int R::R_system(const char *command)
 #endif
 
 // .Internal(Sys.getenv(x, unset))
-attribute_hidden SEXP do_getenv(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_getenv(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int i, j;
     SEXP ans;
@@ -488,7 +488,7 @@ static bool Rputenv(const char *nm, const char *val)
 
 
 // .Internal(Sys.setenv(nm, val)) : (nm_1=val_1, nm_2=val_2, ..., nm_<n>=val_<n>)
-attribute_hidden SEXP do_setenv(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_setenv(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
 #if defined(HAVE_PUTENV) || defined(HAVE_SETENV)
 
@@ -529,7 +529,7 @@ attribute_hidden SEXP do_setenv(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 // .Internal(Sys.unsetenv(nm))
-attribute_hidden SEXP do_unsetenv(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_unsetenv(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 
@@ -622,7 +622,7 @@ int static R_strieql(const char *a, const char *b)
 #include "RBufferUtils.h"
 
 /* iconv(x, from, to, sub, mark) */
-attribute_hidden SEXP do_iconv(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_iconv(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     CXXR::RAllocStack::Scope rscope; // translateChar
     SEXP ans, x = CAR(args), si;
@@ -2559,7 +2559,7 @@ size_t R::ucstomb(char *s, const unsigned int wc)
 }
 
 /* used in engine.c for non-UTF-8 MBCS */
-attribute_hidden size_t R::mbtoucs(unsigned int *wc, const char *s, size_t n)
+attribute_hidden size_t R::mbtoucs(unsigned int *wc, const char *s, size_t /*n*/)
 {
     unsigned int  wcs[2];
     char     buf[16];
@@ -2863,7 +2863,7 @@ void R_free_tmpnam(char *name)
     if (name) free(name);
 }
 
-attribute_hidden SEXP do_proctime(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_proctime(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP ans, nm;
 
@@ -2901,7 +2901,7 @@ attribute_hidden void R::resetTimeLimits(void)
 	cpuLimit = cpuLimit2;
 }
 
-attribute_hidden SEXP do_setTimeLimit(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_setTimeLimit(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     double cpu, elapsed, old_cpu = cpuLimitValue,
 	old_elapsed = elapsedLimitValue;
@@ -2926,7 +2926,7 @@ attribute_hidden SEXP do_setTimeLimit(SEXP call, SEXP op, SEXP args, SEXP rho)
     return R_NilValue;
 }
 
-attribute_hidden SEXP do_setSessionTimeLimit(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_setSessionTimeLimit(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     double cpu, elapsed, data[5];
 
@@ -3015,7 +3015,7 @@ attribute_hidden void R::R_CheckTimeLimits(void)
 #  define GLOB_QUOTE 0
 # endif
 #endif
-attribute_hidden SEXP do_glob(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_glob(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP x, ans;
     R_xlen_t i, n;

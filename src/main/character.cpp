@@ -134,7 +134,7 @@ static int int_max = INT_MAX;
 /* primitive, nzchar(x, keepNA = FALSE) where the second argument is optional.
    Encoding of x is immaterial.
 */
-attribute_hidden SEXP do_nzchar(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_nzchar(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int nargs = length(args);
 
@@ -446,7 +446,7 @@ static void substr(const char *str, int len, int ienc, int sa, int so,
     }
 }
 
-attribute_hidden SEXP do_substr(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_substr(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP x = CAR(args);
@@ -512,7 +512,7 @@ attribute_hidden SEXP do_substr(SEXP call, SEXP op, SEXP args, SEXP env)
 
 // .Internal( startsWith(x, prefix) )  and
 // .Internal( endsWith  (x, suffix) )
-attribute_hidden SEXP do_startsWith(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_startsWith(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 
@@ -664,7 +664,7 @@ static void substrset(char *buf, const char *const str, cetype_t ienc, int sa, i
     }
 }
 
-attribute_hidden SEXP do_substrgets(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_substrgets(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP x = CAR(args);
@@ -952,7 +952,7 @@ donewsc:
 }
 
 
-attribute_hidden SEXP do_abbrev(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_abbrev(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op,args);
     SEXP x = CAR(args);
@@ -1000,7 +1000,7 @@ attribute_hidden SEXP do_abbrev(SEXP call, SEXP op, SEXP args, SEXP env)
     return ans;
 }
 
-attribute_hidden SEXP do_makenames(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_makenames(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP arg, ans;
     R_xlen_t i, n;
@@ -1088,7 +1088,7 @@ attribute_hidden SEXP do_makenames(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 
-attribute_hidden SEXP do_tolower(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_tolower(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP x, y;
     R_xlen_t i, n;
@@ -1443,7 +1443,7 @@ namespace
     }
 } // anonymous namespace
 
-attribute_hidden SEXP do_chartr(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_chartr(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP old, _new, x, y;
     char *cbuf;
@@ -1696,7 +1696,7 @@ attribute_hidden SEXP do_chartr(SEXP call, SEXP op, SEXP args, SEXP env)
     return y;
 }
 
-attribute_hidden SEXP do_strtrim(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_strtrim(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP s, x, width;
     R_xlen_t i, len;
@@ -1776,7 +1776,7 @@ static int strtoi(SEXP s, int base)
 	: (int) res;
 }
 
-attribute_hidden SEXP do_strtoi(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_strtoi(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP ans, x, b;
     R_xlen_t n;
@@ -1818,7 +1818,7 @@ attribute_hidden SEXP R::stringSuffix(SEXP string, int fromIndex) {
     return res;
 }
 
-attribute_hidden SEXP do_strrep(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_strrep(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP d, s, x, n, el;
     R_xlen_t is, ix, in, ns, nx, nn;

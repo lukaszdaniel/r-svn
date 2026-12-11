@@ -97,7 +97,7 @@ static SEXP compact_intseq_Serialized_state(SEXP x)
 static SEXP new_compact_intseq(R_xlen_t, int, int);
 static SEXP new_compact_realseq(R_xlen_t, double, double);
 
-static SEXP compact_intseq_Unserialize(SEXP class_, SEXP state)
+static SEXP compact_intseq_Unserialize(SEXP /*class_*/, SEXP state)
 {
     if ((TYPEOF(state) != REALSXP && TYPEOF(state) != INTSXP) ||
 	XLENGTH(state) < 3)
@@ -137,7 +137,7 @@ static SEXP compact_intseq_Coerce(SEXP x, int type)
     else return NULL;
 }
 
-static SEXP compact_intseq_Duplicate(SEXP x, Rboolean deep)
+static SEXP compact_intseq_Duplicate(SEXP x, Rboolean /*deep*/)
 {
     R_xlen_t n = XLENGTH(x);
     IntVector *val = IntVector::create(n);
@@ -145,8 +145,10 @@ static SEXP compact_intseq_Duplicate(SEXP x, Rboolean deep)
     return val;
 }
 
-static Rboolean compact_intseq_Inspect(SEXP x, int pre, int deep, int pvec,
-				void (*inspect_subtree)(SEXP, int, int, int))
+static Rboolean compact_intseq_Inspect(
+    SEXP x, [[maybe_unused]] int pre, [[maybe_unused]] int deep,
+    [[maybe_unused]] int pvec,
+    [[maybe_unused]] void (*inspect_subtree)(SEXP, int, int, int))
 {
     int inc = COMPACT_INTSEQ_INFO_INCR(COMPACT_SEQ_INFO(x));
     if (inc != 1 && inc != -1)
@@ -175,7 +177,7 @@ static R_INLINE R_xlen_t compact_intseq_Length(SEXP x)
     return COMPACT_INTSEQ_INFO_LENGTH(info);
 }
 
-static void *compact_intseq_Dataptr(SEXP x, Rboolean writeable)
+static void *compact_intseq_Dataptr(SEXP x, Rboolean /*writeable*/)
 {
     if (COMPACT_SEQ_EXPANDED(x) == R_NilValue) {
 	/* no need to re-run if expanded data exists */
@@ -265,7 +267,7 @@ static int compact_intseq_Is_sorted(SEXP x)
     return inc < 0 ? SORTED_DECR : SORTED_INCR;
 }
 
-static int compact_intseq_No_NA(SEXP x)
+static int compact_intseq_No_NA([[maybe_unused]] SEXP x)
 {
 #ifdef COMPACT_INTSEQ_MUTABLE
     /* If the vector has been expanded it may have been modified. */
@@ -275,7 +277,7 @@ static int compact_intseq_No_NA(SEXP x)
     return TRUE;
 }
 
-static SEXP compact_intseq_Sum(SEXP x, Rboolean narm)
+static SEXP compact_intseq_Sum(SEXP x, Rboolean /*narm*/)
 {
 #ifdef COMPACT_INTSEQ_MUTABLE
     /* If the vector has been expanded it may have been modified. */
@@ -376,7 +378,7 @@ static SEXP compact_realseq_Serialized_state(SEXP x)
     return COMPACT_SEQ_INFO(x);
 }
 
-static SEXP compact_realseq_Unserialize(SEXP class_, SEXP state)
+static SEXP compact_realseq_Unserialize(SEXP /*class_*/, SEXP state)
 {
     if (TYPEOF(state) != REALSXP || XLENGTH(state) < 3)
 	error("%s", _("invalid compact_realseq serialized state"));
@@ -393,7 +395,7 @@ static SEXP compact_realseq_Unserialize(SEXP class_, SEXP state)
 	error(_("compact sequences with increment %f not supported yet"), inc);
 }
 
-static SEXP compact_realseq_Duplicate(SEXP x, Rboolean deep)
+static SEXP compact_realseq_Duplicate(SEXP x, Rboolean /*deep*/)
 {
     R_xlen_t n = XLENGTH(x);
     RealVector *val = RealVector::create(n);
@@ -401,8 +403,9 @@ static SEXP compact_realseq_Duplicate(SEXP x, Rboolean deep)
     return val;
 }
 
-static Rboolean compact_realseq_Inspect(SEXP x, int pre, int deep, int pvec,
-				 void (*inspect_subtree)(SEXP, int, int, int))
+static Rboolean compact_realseq_Inspect(
+    SEXP x, int /*pre*/, int /*deep*/, int /*pvec*/,
+    void (* /*inspect_subtree*/)(SEXP, int, int, int))
 {
     double inc = COMPACT_REALSEQ_INFO_INCR(COMPACT_SEQ_INFO(x));
     if (inc != 1 && inc != -1)
@@ -422,7 +425,7 @@ static R_INLINE R_xlen_t compact_realseq_Length(SEXP x)
     return (R_xlen_t) REAL0(COMPACT_SEQ_INFO(x))[0];
 }
 
-static void *compact_realseq_Dataptr(SEXP x, Rboolean writeable)
+static void *compact_realseq_Dataptr(SEXP x, Rboolean /*writeable*/)
 {
     if (COMPACT_SEQ_EXPANDED(x) == R_NilValue) {
 	PROTECT(x);
@@ -508,7 +511,7 @@ static int compact_realseq_Is_sorted(SEXP x)
     return inc < 0 ? SORTED_DECR : SORTED_INCR;
 }
 
-static int compact_realseq_No_NA(SEXP x)
+static int compact_realseq_No_NA([[maybe_unused]] SEXP x)
 {
 #ifdef COMPACT_REALSEQ_MUTABLE
     /* If the vector has been expanded it may have been modified. */
@@ -518,7 +521,7 @@ static int compact_realseq_No_NA(SEXP x)
     return TRUE;
 }
 
-static SEXP compact_realseq_Sum(SEXP x, Rboolean narm)
+static SEXP compact_realseq_Sum(SEXP x, Rboolean /*narm*/)
 {
 #ifdef COMPACT_INTSEQ_MUTABLE
     /* If the vector has been expanded it may have been modified. */
@@ -670,7 +673,7 @@ static SEXP deferred_string_Serialized_state(SEXP x)
     return state != R_NilValue ? state : NULL;
 }
 
-static SEXP deferred_string_Unserialize(SEXP class_, SEXP state)
+static SEXP deferred_string_Unserialize(SEXP /*class_*/, SEXP state)
 {
     if (TYPEOF(state) != LISTSXP ||
 	TYPEOF(DEFERRED_STRING_STATE_INFO(state)) != INTSXP ||
@@ -783,7 +786,7 @@ static R_INLINE void expand_deferred_string(SEXP x)
     }
 }
 
-static void *deferred_string_Dataptr(SEXP x, Rboolean writeable)
+static void *deferred_string_Dataptr(SEXP x, Rboolean /*writeable*/)
 {
     expand_deferred_string(x);
     return DATAPTR_RW(DEFERRED_STRING_EXPANDED(x));
@@ -816,7 +819,7 @@ static void deferred_string_Set_elt(SEXP x, R_xlen_t i, SEXP v)
     SET_STRING_ELT(DEFERRED_STRING_EXPANDED(x), i, v);
 }
 
-static int deferred_string_Is_sorted(SEXP x)
+static int deferred_string_Is_sorted(SEXP /*x*/)
 {
     /* same as the default method; sortedness of the numeric is not relevant  */
     return UNKNOWN_SORTEDNESS;
@@ -1128,7 +1131,7 @@ static SEXP mmap_Serialized_state(SEXP x)
 
 static SEXP mmap_file(SEXP, SEXPTYPE, bool, bool, bool, bool);
 
-static SEXP mmap_Unserialize(SEXP class_, SEXP state)
+static SEXP mmap_Unserialize(SEXP /*class_*/, SEXP state)
 {
     if (TYPEOF(state) != LISTSXP ||
 	TYPEOF(CDR(state)) != LISTSXP ||
@@ -1157,8 +1160,8 @@ static SEXP mmap_Unserialize(SEXP class_, SEXP state)
     return val;
 }
 
-static Rboolean mmap_Inspect(SEXP x, int pre, int deep, int pvec,
-			     void (*inspect_subtree)(SEXP, int, int, int))
+static Rboolean mmap_Inspect(SEXP x, int /*pre*/, int /*deep*/, int /*pvec*/,
+			     void (* /*inspect_subtree*/)(SEXP, int, int, int))
 {
     bool ptrOK = MMAP_PTROK(x);
     bool wrtOK = MMAP_WRTOK(x);
@@ -1178,7 +1181,7 @@ static R_xlen_t mmap_Length(SEXP x)
     return MMAP_LENGTH(x);
 }
 
-static void *mmap_Dataptr(SEXP x, Rboolean writeable)
+static void *mmap_Dataptr(SEXP x, Rboolean /*writeable*/)
 {
     /* get addr first to get error if the object has been unmapped */
     void *addr = MMAP_ADDR(x);
@@ -1383,7 +1386,8 @@ SEXP do_mmap_file(SEXP args)
 {
     args = CDR(args);
 #else
-attribute_hidden SEXP do_mmap_file(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_mmap_file(SEXP /*call*/, SEXP /*op*/, SEXP args,
+                                   SEXP /*rho*/)
 {
 #endif
     SEXP file = CAR(args);
@@ -1419,7 +1423,8 @@ static SEXP do_munmap_file(SEXP args)
 {
     args = CDR(args);
 #else
-attribute_hidden SEXP do_munmap_file(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_munmap_file(SEXP /*call*/, SEXP /*op*/, SEXP args,
+                                     SEXP /*rho*/)
 {
 #endif
     SEXP x = CAR(args);
@@ -1547,7 +1552,7 @@ static SEXP wrapper_Serialized_state(SEXP x)
 
 static SEXP make_wrapper(SEXP, SEXP);
 
-static SEXP wrapper_Unserialize(SEXP class_, SEXP state)
+static SEXP wrapper_Unserialize(SEXP /*class_*/, SEXP state)
 {
     if (TYPEOF(state) != LISTSXP || TYPEOF(CDR(state)) != INTSXP ||
 	XLENGTH(CDR(state)) < NMETA)
@@ -2079,7 +2084,7 @@ static SEXP wrap_meta(SEXP x, int srt, int no_na)
     return make_wrapper(x, meta);
 }
 
-attribute_hidden SEXP do_wrap_meta(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_wrap_meta(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP x = CAR(args);
@@ -2093,7 +2098,7 @@ attribute_hidden SEXP do_wrap_meta(SEXP call, SEXP op, SEXP args, SEXP env)
     return wrap_meta(x, UNKNOWN_SORTEDNESS, FALSE);
 }
 
-attribute_hidden SEXP do_tryWrap(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_tryWrap(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP x = CAR(args);

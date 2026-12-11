@@ -78,7 +78,7 @@ static SEXP growList(SEXP oldlist) {
  */
 static
 int addContourLines(double *x, int nx, double *y, int ny,
-		     double *z, double zc, double atom,
+		     double * /*z*/, double zc, double /*atom*/,
 		     SEGP* segmentDB, int nlines, SEXP container)
 {
     double xend, yend;
@@ -278,7 +278,7 @@ SEXP GEcontourLines(double *x, int nx, double *y, int ny,
 }
 
 /* This is for contourLines() in package grDevices */
-SEXP do_contourLines(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP do_contourLines(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<> c, x, y, z;
     int nx, ny, nc;

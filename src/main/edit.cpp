@@ -101,7 +101,7 @@ void CleanEd(void)
     if (EdFileUsed) unlink(DefaultFileName);
 }
 
-SEXP do_edit(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP do_edit(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int   rc = 0;
     char *filename, *editcmd;

@@ -465,7 +465,7 @@ void Rf_revsort(double *a, int *ib, int n)
 }
 
 
-attribute_hidden SEXP do_sort(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_sort(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP ans;
 
@@ -560,7 +560,7 @@ static int makeSortEnum(int decr, int nalast) {
 }
 
 /* .Internal(sorted_fpass(x, decr, nalast)) */
-attribute_hidden SEXP do_sorted_fpass(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_sorted_fpass(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 
@@ -840,7 +840,7 @@ static void Psort0(SEXP x, R_xlen_t lo, R_xlen_t hi, R_xlen_t *ind, int nind)
 
 
 /* FUNCTION psort(x, indices) */
-attribute_hidden SEXP do_psort(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_psort(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP x = CAR(args), p = CADR(args);
@@ -1504,7 +1504,7 @@ static void orderVector1l(R_xlen_t *indx, R_xlen_t n, SEXP key, bool nalast,
 #endif
 
 /* FUNCTION order(...) */
-attribute_hidden SEXP do_order(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_order(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP ap, ans = R_NilValue /* -Wall */;
     int narg = 0;

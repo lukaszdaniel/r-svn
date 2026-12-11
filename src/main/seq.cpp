@@ -158,7 +158,7 @@ static SEXP seq_colon(double n1, double n2, SEXP call)
     return ans;
 }
 
-attribute_hidden SEXP do_colon(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_colon(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP s1 = CAR(args),
@@ -1150,7 +1150,7 @@ attribute_hidden SEXP do_seq_along(SEXP call, SEXP op, SEXP args, SEXP rho)
 	return R_compact_intrange(1, len);
 }
 
-attribute_hidden SEXP do_seq_len(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_seq_len(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     R_xlen_t len;
 
@@ -1179,7 +1179,7 @@ attribute_hidden SEXP do_seq_len(SEXP call, SEXP op, SEXP args, SEXP rho)
 	return R_compact_intrange(1, len);
 }
 
-attribute_hidden SEXP do_sequence(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_sequence(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 

@@ -109,7 +109,7 @@ static bool s_tracing_state = TRUE, s_debugging_state = TRUE;
 #define SET_TRACE_STATE(value) s_tracing_state = value
 #define SET_DEBUG_STATE(value) s_debugging_state = value
 
-attribute_hidden SEXP do_traceOnOff(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_traceOnOff(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP onOff = CAR(args);
@@ -140,7 +140,7 @@ bool R::R_current_trace_state(void) { return GET_TRACE_STATE; }
 
 #ifdef R_MEMORY_PROFILING
 
-attribute_hidden SEXP do_tracemem(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_tracemem(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     char buffer[21];
 
@@ -166,7 +166,7 @@ attribute_hidden SEXP do_tracemem(SEXP call, SEXP op, SEXP args, SEXP rho)
     return mkString(buffer);
 }
 
-attribute_hidden SEXP do_untracemem(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_untracemem(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     check1arg(args, call, "x");
@@ -254,7 +254,7 @@ void RObject::traceMemory(const RObject *src1, const RObject *src2,
 
 #endif /* R_MEMORY_PROFILING */
 
-attribute_hidden SEXP do_retracemem(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_retracemem(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
 #ifdef R_MEMORY_PROFILING
     SEXP ans;

@@ -668,7 +668,7 @@ static bool cmath1(std::complex<double> (*f)(std::complex<double>),
     return naflag;
 }
 
-attribute_hidden SEXP complex_math1(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP complex_math1(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<> x, y;
     R_xlen_t n;
@@ -756,7 +756,7 @@ static void z_atan2(Rcomplex *r, Rcomplex *csn, Rcomplex *ccs)
 	/* Complex Functions of Two Arguments */
 
 typedef void (*cm2_fun)(Rcomplex *, Rcomplex *, Rcomplex *);
-attribute_hidden SEXP complex_math2(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP complex_math2(SEXP /*call*/, SEXP op, SEXP args, SEXP /*rho*/)
 {
     cm2_fun f;
     switch (PRIMVAL(op)) {
@@ -814,7 +814,7 @@ attribute_hidden SEXP complex_math2(SEXP call, SEXP op, SEXP args, SEXP env)
     return sy;
 }
 
-attribute_hidden SEXP do_complex(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_complex(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     /* complex(length, real, imaginary) */
     SEXP ans, re, im;
@@ -855,7 +855,7 @@ attribute_hidden SEXP do_complex(SEXP call, SEXP op, SEXP args, SEXP rho)
 static void R_cpolyroot(double *opr, double *opi, int *degree,
 			double *zeror, double *zeroi, bool *fail);
 
-attribute_hidden SEXP do_polyroot(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_polyroot(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     GCStackRoot<> z;

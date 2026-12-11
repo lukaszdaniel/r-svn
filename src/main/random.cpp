@@ -54,7 +54,7 @@
 using namespace R;
 using namespace CXXR;
 
-NORET static void invalid(SEXP call)
+NORET static void invalid(SEXP /*call*/)
 {
     error("%s", _("invalid arguments"));
 }
@@ -82,7 +82,7 @@ static bool random1(double (*f) (double), double *a, R_xlen_t na, double *x, R_x
 /* "do_random1" - random sampling from 1 parameter families. */
 /* See switch below for distributions. */
 
-attribute_hidden SEXP do_random1(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_random1(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP x, a;
     R_xlen_t i, n, na;
@@ -162,7 +162,7 @@ static bool random2(double (*f) (double, double),
 /* "do_random2" - random sampling from 2 parameter families. */
 /* See switch below for distributions. */
 
-attribute_hidden SEXP do_random2(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_random2(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP x, a, b;
     R_xlen_t i, n, na, nb;
@@ -256,7 +256,7 @@ static bool random3(double (*f) (double, double, double), double *a,
 /* "do_random3" - random sampling from 3 parameter families. */
 /* See switch below for distributions. */
 
-attribute_hidden SEXP do_random3(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_random3(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP x, a, b, c;
     R_xlen_t i, n, na, nb, nc;
@@ -475,7 +475,7 @@ static void FixupProb(double *p, int n, int require_k, bool replace)
 /* do_sample - probability sampling with/without replacement.
    .Internal(sample(n, size, replace, prob))
 */
-attribute_hidden SEXP do_sample(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_sample(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     CXXR::RAllocStack::Scope rscope;

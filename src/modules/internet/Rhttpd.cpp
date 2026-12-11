@@ -1401,7 +1401,7 @@ static HANDLE server_thread = NULL;
 static InputHandler *srv_handler;
 #endif
 
-static void srv_input_handler(void *data)
+static void srv_input_handler(void * /*data*/)
 {
     httpd_conn_t *c;
     SAIN peer_sa;

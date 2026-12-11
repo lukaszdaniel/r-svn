@@ -147,7 +147,7 @@ double R::currentTime(void)
     return ans;
 }
 
-attribute_hidden SEXP do_systime(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_systime(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return ScalarReal(currentTime());

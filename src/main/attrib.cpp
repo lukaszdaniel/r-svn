@@ -235,7 +235,7 @@ SEXP Rf_getAttrib(SEXP vec, SEXP name)
 
 // R's .row_names_info(x, type = 1L) := .Internal(shortRowNames(x, type)) :
 attribute_hidden
-SEXP do_shortRowNames(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP do_shortRowNames(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     /* return  n if the data frame 'vec' has c(NA, n) rownames;
      *	       nrow(.) otherwise;  note that data frames with nrow(.) == 0
@@ -259,7 +259,7 @@ SEXP do_shortRowNames(SEXP call, SEXP op, SEXP args, SEXP env)
 
 // .Internal(copyDFattr(in, out)) --  is allowed to change 'out' (!!)
 attribute_hidden
-SEXP do_copyDFattr(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP do_copyDFattr(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP in = CAR(args), out = CADR(args);
@@ -509,7 +509,7 @@ static SEXP commentgets(SEXP vec, SEXP comment)
     return R_NilValue;/*- just for -Wall */
 }
 
-attribute_hidden SEXP do_commentgets(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_commentgets(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     if (MAYBE_SHARED(CAR(args))) SETCAR(args, duplicate(CAR(args)));
@@ -519,7 +519,7 @@ attribute_hidden SEXP do_commentgets(SEXP call, SEXP op, SEXP args, SEXP env)
     return CAR(args);
 }
 
-attribute_hidden SEXP do_comment(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_comment(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return getAttrib(CAR(args), R_CommentSymbol);
@@ -593,7 +593,7 @@ SEXP Rf_classgets(SEXP vec, SEXP klass)
 }
 
 /* oldClass<-(), primitive */
-attribute_hidden SEXP do_classgets(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_classgets(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     // have 2 args: check1arg(args, call, "x");
@@ -610,7 +610,7 @@ attribute_hidden SEXP do_classgets(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 // oldClass, primitive --  NB: class() |=> R_do_data_class() |=> R_data_class()
-attribute_hidden SEXP do_class(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_class(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     check1arg(args, call, "x");
@@ -896,7 +896,7 @@ attribute_hidden SEXP R::R_data_class2(SEXP obj)
 }
 
 // class(x)  &  .cache_class(classname, extendsForS3(.)) {called from methods}  & .class2() :
-attribute_hidden SEXP R_do_data_class(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP R_do_data_class(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
   CXXR::RAllocStack::Scope rscope;
   checkArity(op, args);
@@ -1303,7 +1303,7 @@ SEXP R_getAttributes(SEXP x)
     return value;
 }
 
-attribute_hidden SEXP do_attributes(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_attributes(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     check1arg(args, call, "x");
@@ -1335,7 +1335,7 @@ attribute_hidden SEXP do_levelsgets(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 /* attributes(object) <- attrs */
-attribute_hidden SEXP do_attributesgets(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_attributesgets(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
 /* NOTE: The following code ensures that when an attribute list */
 /* is attached to an object, that the "dim" attribute is always */
@@ -1442,7 +1442,7 @@ benchmarks.  There is still some inefficiency since using getAttrib
 means the attributes list will be searched twice, but this seems
 fairly minor.  LT */
 
-attribute_hidden SEXP do_attr(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_attr(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP argList, s, t, tag = R_NilValue, alist, ans;
     const char *str;

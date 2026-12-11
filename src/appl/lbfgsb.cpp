@@ -2710,7 +2710,7 @@ static void subsm(int n, int m, int *nsub, int *ind,
 		  double *l, double *u, int *nbd, double *x,
 		  double *d, double *ws, double *wy, double *theta,
 		  int *col, int *head, int *iword, double *wv,
-		  double *wn, int iprint, int *info)
+		  double *wn, int /*iprint*/, int *info)
 {
 /*	************
 
@@ -3528,9 +3528,9 @@ static void prn1lb(int n, int m, double *l, double *u, double *x,
 
 
 static void prn2lb(int n, double *x, double *f, double *g, int iprint,
-		   int iter, int nfgv, int nact, double sbgnrm,
-		   int nint, char *word, int iword, int iback,
-		   double stp, double xstep)
+		   int iter, int /*nfgv*/, int /*nact*/, double sbgnrm,
+		   int /*nint*/, char * /*word*/, int /*iword*/, int iback,
+		   double /*stp*/, double xstep)
 {
     if (iprint >=  99) {
 	Rprintf("LINE SEARCH %d times; norm of step = %g\n", iback, xstep);
@@ -3546,8 +3546,8 @@ static void prn2lb(int n, double *x, double *f, double *g, int iprint,
 
 static void prn3lb(int n, double *x, double *f, char *task, int iprint,
 		   int info, int iter, int nfgv, int nintol, int nskip,
-		   int nact, double sbgnrm, int nint,
-		   char *word, int iback, double stp, double xstep,
+		   int nact, double sbgnrm, int /*nint*/,
+		   char * /*word*/, int /*iback*/, double /*stp*/, double /*xstep*/,
 		   int k)
 {
     if (streqln(task, "CONV", 4)) {

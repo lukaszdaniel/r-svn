@@ -1105,7 +1105,7 @@ attribute_hidden SEXP R::R_Primitive(const char *primname)
     return R_NilValue;
 }
 
-attribute_hidden SEXP do_primitive(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_primitive(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP name, prim;
     checkArity(op, args);
@@ -1444,7 +1444,7 @@ attribute_hidden SEXP do_internal(SEXP call, SEXP op, SEXP args, SEXP env)
 
 	/* Internal code for the ~ operator */
 
-attribute_hidden SEXP do_tilde(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_tilde(SEXP call, SEXP /*op*/, SEXP /*args*/, SEXP rho)
 {
     if (isObject(call))
 	return duplicate(call);

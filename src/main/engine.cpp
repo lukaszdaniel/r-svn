@@ -703,7 +703,7 @@ static int clipcode(double x, double y, cliprect *cr)
 
 static bool CSclipline(double *x1, double *y1, double *x2, double *y2,
 	   cliprect *cr, int *clipped1, int *clipped2,
-	   pGEDevDesc dd)
+	   pGEDevDesc /*dd*/)
 {
     int c, c1, c2;
     double x, y, xl, xr, yb, yt;
@@ -3149,14 +3149,14 @@ void GEplaySnapshot(SEXP snapshot, pGEDevDesc dd)
 }
 
 /* recordPlot() */
-SEXP do_getSnapshot(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP do_getSnapshot(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return GEcreateSnapshot(GEcurrentDevice());
 }
 
 /* replayPlot() */
-SEXP do_playSnapshot(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP do_playSnapshot(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     GEplaySnapshot(CAR(args), GEcurrentDevice());
@@ -3171,7 +3171,7 @@ SEXP do_playSnapshot(SEXP call, SEXP op, SEXP args, SEXP env)
  ****************************************************************
  */
 
-attribute_hidden SEXP do_recordGraphics(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_recordGraphics(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP x, evalenv, retval;
     pGEDevDesc dd = GEcurrentDevice();

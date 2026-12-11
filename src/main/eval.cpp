@@ -669,7 +669,7 @@ static void *ProfileThread(void *pinfo)
 #endif
     return NULL;
 }
-static void doprof_null(int sig)
+static void doprof_null(int /*sig*/)
 {
     signal(SIGPROF, doprof_null);
 }
@@ -725,7 +725,7 @@ static void R_EndProfiling(void)
 static void R_InitProfiling(SEXP filename, bool append, double dinterval,
 			    bool mem_profiling, bool gc_profiling,
 			    bool line_profiling, bool filter_callframes,
-			    size_t numfiles, int bufsize, rpe_type event)
+			    size_t numfiles, rpe_type event)
 {
 #ifndef Win32
     CXXR::RAllocStack::Scope rscope;
@@ -939,7 +939,7 @@ constexpr double min_interval = 0.001;
     if (LENGTH(filename))
 	R_InitProfiling(filename, append_mode, dinterval, mem_profiling,
 			gc_profiling, line_profiling, filter_callframes,
-			numfiles, bufsize, event);
+			numfiles, event);
     else
 	R_EndProfiling();
     return R_NilValue;
@@ -1863,7 +1863,7 @@ static bool R_compileAndExecute(SEXP call, SEXP rho)
     return ans;
 }
 
-attribute_hidden SEXP do_enablejit(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_enablejit(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int old = R_jit_enabled;
     checkArity(op, args);
@@ -1878,7 +1878,7 @@ attribute_hidden SEXP do_enablejit(SEXP call, SEXP op, SEXP args, SEXP rho)
     return ScalarInteger(old);
 }
 
-attribute_hidden SEXP do_compilepkgs(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_compilepkgs(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int old = R_compile_pkgs, new_;
     checkArity(op, args);
@@ -2018,7 +2018,7 @@ static R_INLINE void cleanupEnvDots(SEXP d)
     }
 }
 
-static R_INLINE void cleanupEnvVector(SEXP v)
+static R_INLINE void cleanupEnvVector(SEXP /*v*/)
 {
     /* This is mainly for handling results of list(...) stored as a
        local variable. It would be cheaper to just use
@@ -2404,7 +2404,7 @@ SEXP R_forceAndCall(SEXP expr, int n, SEXP rho)
     return tmp;
 }
 
-attribute_hidden SEXP do_forceAndCall(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_forceAndCall(SEXP call, SEXP /*op*/, SEXP /*args*/, SEXP rho)
 {
     int n = asInteger(eval(CADR(call), rho));
     GCStackRoot<> e;
@@ -2933,7 +2933,7 @@ NORET attribute_hidden SEXP do_break(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 
-attribute_hidden SEXP do_paren(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_paren(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return CAR(args);
@@ -2961,7 +2961,7 @@ attribute_hidden SEXP do_begin(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 
-NORET attribute_hidden SEXP do_return(SEXP call, SEXP op, SEXP args, SEXP rho)
+NORET attribute_hidden SEXP do_return(SEXP call, SEXP /*op*/, SEXP args, SEXP rho)
 {
     SEXP v;
 
@@ -3081,7 +3081,7 @@ attribute_hidden SEXP do_tailcall(SEXP call, SEXP op, SEXP args_, SEXP rho)
 }
 
 /* Declared with a variable number of args in names.c */
-attribute_hidden SEXP do_function(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_function(SEXP /*call*/, SEXP op, SEXP args, SEXP rho)
 {
     SEXP rval, srcref;
 
@@ -3962,7 +3962,7 @@ attribute_hidden SEXP do_withVisible(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 /* This is a special .Internal */
-attribute_hidden SEXP do_recall(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_recall(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP rho)
 {
     GCStackRoot<> s;
     SEXP ans;
@@ -4968,7 +4968,7 @@ static R_INLINE SEXP getPrimitive(SEXP symbol, SEXPTYPE type)
     return value;
 }
 
-static SEXP cmp_relop(SEXP call, RELOP_TYPE opval, SEXP opsym, SEXP x, SEXP y,
+static SEXP cmp_relop(SEXP call, RELOP_TYPE /*opval*/, SEXP opsym, SEXP x, SEXP y,
 		      SEXP rho)
 {
     SEXP op = getPrimitive(opsym, BUILTINSXP);
@@ -4997,7 +4997,7 @@ static SEXP cmp_arith1(SEXP call, SEXP opsym, SEXP x, SEXP rho)
     return R_unary(call, op, x);
 }
 
-static SEXP cmp_arith2(SEXP call, ARITHOP_TYPE opval, SEXP opsym, SEXP x, SEXP y,
+static SEXP cmp_arith2(SEXP call, ARITHOP_TYPE /*opval*/, SEXP opsym, SEXP x, SEXP y,
 		       SEXP rho)
 {
     SEXP op = getPrimitive(opsym, BUILTINSXP);
@@ -5667,7 +5667,7 @@ NORET static void UNBOUND_VARIABLE_ERROR(SEXP symbol, SEXP rho)
     R_ObjectNotFoundError(symbol, getLexicalCall(rho), NULL);
 }
 
-static R_INLINE SEXP FIND_VAR_NO_CACHE(SEXP symbol, SEXP rho, SEXP cell)
+static R_INLINE SEXP FIND_VAR_NO_CACHE(SEXP symbol, SEXP rho, SEXP  /*cell*/)
 {
     R_varloc_t loc =  R_findVarLoc(symbol, rho);
     if (loc.cell && IS_ACTIVE_BINDING(loc.cell)) {
@@ -6813,7 +6813,7 @@ static R_INLINE SEXP SymbolValue(SEXP sym)
 /* rho only needed for _R_CHECK_LENGTH_1_CONDITION_=package:name */
 static R_INLINE bool GETSTACK_LOGICAL_NO_NA_PTR(R_bcstack_t *s, int callidx,
 						    R_bcconsts_t constants,
-						    SEXP rho)
+						    SEXP /*rho*/)
 {
     if (s->tag == LGLSXP && s->u.lval != NA_LOGICAL)
 	return s->u.lval;
@@ -7133,6 +7133,7 @@ struct CXXR::bcEval_locals {
     R_binding_cache_t vcache;
     bool smallcache;
     BCODE *pc;
+    bcEval_locals() : body(R_NilValue), rho(R_NilValue), vcache(nullptr), smallcache(false), pc(nullptr) {}
 };
 
 struct bcEval_loop_context {
@@ -7416,7 +7417,7 @@ SEXP ByteCode::interpret(SEXP body, SEXP rho)
 
 SEXP ByteCode::bcEval_loop(struct bcEval_locals *ploc)
 {
-  struct bcEval_locals locals = { 0 };
+  struct bcEval_locals locals;
   SEXP body = R_NilValue, rho = R_NilValue;
   R_bcconsts_t constants = CXXR_NilValue;
   BCODE *pc = nullptr;
@@ -8927,7 +8928,7 @@ attribute_hidden bool R::R_checkConstants(bool abortOnError)
     return constsOK;
 }
 
-attribute_hidden SEXP do_mkcode(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_mkcode(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP bytes = CAR(args);
@@ -8941,7 +8942,7 @@ attribute_hidden SEXP do_mkcode(SEXP call, SEXP op, SEXP args, SEXP rho)
     return ans;
 }
 
-attribute_hidden SEXP do_bcclose(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_bcclose(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP forms = CAR(args);
@@ -8963,7 +8964,7 @@ attribute_hidden SEXP do_bcclose(SEXP call, SEXP op, SEXP args, SEXP rho)
     return mkCLOSXP(forms, body, env);
 }
 
-attribute_hidden SEXP do_is_builtin_internal(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_is_builtin_internal(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP symbol, i;
 
@@ -9007,7 +9008,7 @@ static SEXP disassemble(SEXP bc)
   return ans;
 }
 
-attribute_hidden SEXP do_disassemble(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_disassemble(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
   checkArity(op, args);
   SEXP code = CAR(args);
@@ -9016,7 +9017,7 @@ attribute_hidden SEXP do_disassemble(SEXP call, SEXP op, SEXP args, SEXP rho)
   return disassemble(code);
 }
 
-attribute_hidden SEXP do_bcversion(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_bcversion(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
   checkArity(op, args);
   IntVector *ans = IntVector::createScalar(R_bcVersion);
@@ -9072,7 +9073,7 @@ FILE *R_OpenCompiledFile(const char *fname, char *buf, size_t bsize)
 }
 #endif
 
-attribute_hidden SEXP do_growconst(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_growconst(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP constBuf = CAR(args);
@@ -9087,7 +9088,7 @@ attribute_hidden SEXP do_growconst(SEXP call, SEXP op, SEXP args, SEXP env)
     return ans;
 }
 
-attribute_hidden SEXP do_putconst(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_putconst(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 
@@ -9117,7 +9118,7 @@ attribute_hidden SEXP do_putconst(SEXP call, SEXP op, SEXP args, SEXP env)
     return ScalarInteger(constCount);
 }
 
-attribute_hidden SEXP do_getconst(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_getconst(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP constBuf, ans;
 
@@ -9139,7 +9140,7 @@ attribute_hidden SEXP do_getconst(SEXP call, SEXP op, SEXP args, SEXP env)
 
 #ifdef BC_PROFILING
 attribute_hidden
-SEXP do_bcprofcounts(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP do_bcprofcounts(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP val = IntVector::create(OPCOUNT);
@@ -9156,7 +9157,7 @@ static void dobcprof(int sig)
 }
 
 attribute_hidden
-SEXP do_bcprofstart(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP do_bcprofstart(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     struct itimerval itv;
     int interval;
@@ -9193,13 +9194,13 @@ SEXP do_bcprofstart(SEXP call, SEXP op, SEXP args, SEXP env)
     return R_NilValue;
 }
 
-static void dobcprof_null(int sig)
+static void dobcprof_null(int /*sig*/)
 {
     signal(SIGPROF, dobcprof_null);
 }
 
 attribute_hidden
-SEXP do_bcprofstop(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP do_bcprofstop(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     struct itimerval itv;
 
@@ -9220,17 +9221,17 @@ SEXP do_bcprofstop(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 #else
 NORET attribute_hidden
-SEXP do_bcprofcounts(SEXP call, SEXP op, SEXP args, SEXP env) {
+SEXP do_bcprofcounts(SEXP call, SEXP op, SEXP args, SEXP /*rho*/) {
     checkArity(op, args);
     error("%s", _("byte code profiling is not supported in this build"));
 }
 NORET attribute_hidden
-SEXP do_bcprofstart(SEXP call, SEXP op, SEXP args, SEXP env) {
+SEXP do_bcprofstart(SEXP call, SEXP op, SEXP args, SEXP /*rho*/) {
     checkArity(op, args);
     error("%s", _("byte code profiling is not supported in this build"));
 }
 NORET attribute_hidden
-SEXP do_bcprofstop(SEXP call, SEXP op, SEXP args, SEXP env) {
+SEXP do_bcprofstop(SEXP call, SEXP op, SEXP args, SEXP /*rho*/) {
     checkArity(op, args);
     error("%s", _("byte code profiling is not supported in this build"));
 }
@@ -9238,7 +9239,7 @@ SEXP do_bcprofstop(SEXP call, SEXP op, SEXP args, SEXP env) {
 
 /* end of byte code section */
 
-attribute_hidden SEXP do_setnumthreads(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_setnumthreads(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int old = R_num_math_threads;
     checkArity(op, args);
@@ -9248,7 +9249,7 @@ attribute_hidden SEXP do_setnumthreads(SEXP call, SEXP op, SEXP args, SEXP rho)
     return ScalarInteger(old);
 }
 
-attribute_hidden SEXP do_setmaxnumthreads(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_setmaxnumthreads(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int old = R_max_num_math_threads, new_;
     checkArity(op, args);
@@ -9261,7 +9262,7 @@ attribute_hidden SEXP do_setmaxnumthreads(SEXP call, SEXP op, SEXP args, SEXP rh
     return ScalarInteger(old);
 }
 
-attribute_hidden SEXP do_returnValue(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_returnValue(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP val = R_ExitContext ? STACKVAL_TO_SEXP(R_ExitContext->returnValue) : nullptr;
@@ -9298,7 +9299,7 @@ SEXP R_ParseString(const char *str)
 }
 
 /* declare() SPECIALSXP */
-attribute_hidden SEXP do_declare(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_declare(SEXP /*call*/, SEXP /*op*/, SEXP /*args*/, SEXP /*rho*/)
 {
     return R_NilValue;
 }

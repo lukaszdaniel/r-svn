@@ -1972,7 +1972,7 @@ attribute_hidden SEXP do_log_builtin(SEXP call, SEXP op, SEXP args_, SEXP env)
     UNPROTECT(4)
 
 static SEXP math3_1(SEXP sa, SEXP sb, SEXP sc, SEXP sI,
-		    double (*f)(double, double, double, int), SEXP lcall)
+		    double (*f)(double, double, double, int), SEXP /*lcall*/)
 {
     SEXP sy;
     R_xlen_t i, ia, ib, ic, n, na, nb, nc;
@@ -1998,7 +1998,7 @@ static SEXP math3_1(SEXP sa, SEXP sb, SEXP sc, SEXP sI,
 } /* math3_1 */
 
 static SEXP math3_2(SEXP sa, SEXP sb, SEXP sc, SEXP sI, SEXP sJ,
-		    double (*f)(double, double, double, int, int), SEXP lcall)
+		    double (*f)(double, double, double, int, int), SEXP /*lcall*/)
 {
     SEXP sy;
     R_xlen_t i, ia, ib, ic, n, na, nb, nc;
@@ -2027,7 +2027,7 @@ static SEXP math3_2(SEXP sa, SEXP sb, SEXP sc, SEXP sI, SEXP sJ,
 /* This is only used directly by .Internal for Bessel functions,
    so managing R_alloc stack is only prudence */
 static SEXP math3B(SEXP sa, SEXP sb, SEXP sc,
-		   double (*f)(double, double, double, double *), SEXP lcall)
+		   double (*f)(double, double, double, double *), SEXP /*lcall*/)
 {
     SEXP sy;
     R_xlen_t i, ia, ib, ic, n, na, nb, nc;
@@ -2070,7 +2070,7 @@ static SEXP math3B(SEXP sa, SEXP sb, SEXP sc,
 #define Math3_2(A, FUN) math3_2(CAR(A), CADR(A), CADDR(A), CADDDR(A), CAD4R(A), FUN, call)
 #define Math3B(A, FUN)  math3B (CAR(A), CADR(A), CADDR(A), FUN, call);
 
-attribute_hidden SEXP do_math3(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_math3(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 
@@ -2155,7 +2155,7 @@ attribute_hidden SEXP do_math3(SEXP call, SEXP op, SEXP args, SEXP env)
 	else if (ISNAN(a)|| ISNAN(b)|| ISNAN(c)|| ISNAN(d)) y = R_NaN;
 
 static SEXP math4(SEXP sa, SEXP sb, SEXP sc, SEXP sd,
-		  double (*f)(double, double, double, double), SEXP lcall)
+		  double (*f)(double, double, double, double), SEXP /*lcall*/)
 {
     SEXP sy;
     R_xlen_t i, ia, ib, ic, id, n, na, nb, nc, nd;
@@ -2221,7 +2221,7 @@ static SEXP math4(SEXP sa, SEXP sb, SEXP sc, SEXP sd,
     return sy;
 } /* math4() */
 
-static SEXP math4_1(SEXP sa, SEXP sb, SEXP sc, SEXP sd, SEXP sI, double (*f)(double, double, double, double, int), SEXP lcall)
+static SEXP math4_1(SEXP sa, SEXP sb, SEXP sc, SEXP sd, SEXP sI, double (*f)(double, double, double, double, int), SEXP /*lcall*/)
 {
     SEXP sy;
     R_xlen_t i, ia, ib, ic, id, n, na, nb, nc, nd;
@@ -2247,7 +2247,7 @@ static SEXP math4_1(SEXP sa, SEXP sb, SEXP sc, SEXP sd, SEXP sI, double (*f)(dou
 } /* math4_1() */
 
 static SEXP math4_2(SEXP sa, SEXP sb, SEXP sc, SEXP sd, SEXP sI, SEXP sJ,
-		    double (*f)(double, double, double, double, int, int), SEXP lcall)
+		    double (*f)(double, double, double, double, int, int), SEXP /*lcall*/)
 {
     SEXP sy;
     R_xlen_t i, ia, ib, ic, id, n, na, nb, nc, nd;
@@ -2281,7 +2281,7 @@ static SEXP math4_2(SEXP sa, SEXP sb, SEXP sc, SEXP sd, SEXP sI, SEXP sJ,
 				CAD5R(A), FUN, call)
 
 
-attribute_hidden SEXP do_math4(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_math4(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 

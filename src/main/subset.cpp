@@ -461,9 +461,9 @@ static SEXP MatrixSubset(SEXP x, SEXP s, SEXP call, int drop)
 }
 
 static R_INLINE R_xlen_t findASubIndex(R_xlen_t k, const int * const *subs,
-				       const int *indx, const int *pxdims,
+				       const int *indx, const int * /*pxdims*/,
 				       const R_xlen_t *offset,
-				       SEXP call)
+				       SEXP /*call*/)
 {
     R_xlen_t ii = 0;
     for (int j = 0; j < k; j++) {
@@ -775,7 +775,7 @@ static R_INLINE R_xlen_t scalarIndex(SEXP s)
 }
 
 // called from (R `[` => ) do_subset, but also from R .subset() :
-attribute_hidden SEXP do_subset_dflt(SEXP call, SEXP op, SEXP args_, SEXP rho)
+attribute_hidden SEXP do_subset_dflt(SEXP call, SEXP /*op*/, SEXP args_, SEXP /*rho*/)
 {
     /* By default we drop extents of length 1 */
 
@@ -1000,7 +1000,7 @@ attribute_hidden SEXP do_subset2(SEXP call, SEXP op, SEXP args, SEXP rho)
     return do_subset2_dflt(call, op, ans, rho);
 }
 
-attribute_hidden SEXP do_subset2_dflt(SEXP call, SEXP op, SEXP args_, SEXP rho)
+attribute_hidden SEXP do_subset2_dflt(SEXP call, SEXP /*op*/, SEXP args_, SEXP /*rho*/)
 {
     GCStackRoot<> args(args_);
     SEXP ans, dims, dimnames, indx, subs, x;

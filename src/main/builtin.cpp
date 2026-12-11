@@ -91,7 +91,7 @@ R_xlen_t R::asVecSize(SEXP x)
     return -999;  /* which gives error in the caller */
 }
 
-attribute_hidden SEXP do_delayed(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_delayed(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP name = R_NilValue /* -Wall */, expr;
     checkArity(op, args);
@@ -118,7 +118,7 @@ attribute_hidden SEXP do_delayed(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 /* makeLazy(names, values, expr, eenv, aenv) */
-attribute_hidden SEXP do_makelazy(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_makelazy(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP names, values, val, expr, eenv, aenv, expr0;
 
@@ -246,7 +246,7 @@ attribute_hidden SEXP do_args(SEXP call, SEXP op, SEXP args, SEXP rho)
     return R_NilValue;
 }
 
-attribute_hidden SEXP do_formals(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_formals(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     if (TYPEOF(CAR(args)) == CLOSXP) {
@@ -260,7 +260,7 @@ attribute_hidden SEXP do_formals(SEXP call, SEXP op, SEXP args, SEXP rho)
     }
 }
 
-attribute_hidden SEXP do_body(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_body(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     if (TYPEOF(CAR(args)) == CLOSXP) {
@@ -274,7 +274,7 @@ attribute_hidden SEXP do_body(SEXP call, SEXP op, SEXP args, SEXP rho)
     }
 }
 
-attribute_hidden SEXP do_bodyCode(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_bodyCode(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     if (TYPEOF(CAR(args)) == CLOSXP) {
@@ -285,7 +285,7 @@ attribute_hidden SEXP do_bodyCode(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 // environment(fun)
-attribute_hidden SEXP do_envir(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_envir(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     if (TYPEOF(CAR(args)) == CLOSXP)
@@ -296,7 +296,7 @@ attribute_hidden SEXP do_envir(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 // environment(fun) <-  <env>
-attribute_hidden SEXP do_envirgets(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_envirgets(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     /* check1arg(args, call, "x"); as it had no effect: should be "fun" */
@@ -336,7 +336,7 @@ attribute_hidden SEXP do_envirgets(SEXP call, SEXP op, SEXP args, SEXP rho)
  *
  * @return a newly created environment()
  */
-attribute_hidden SEXP do_newenv(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_newenv(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int hash, size = 0;
 
@@ -357,7 +357,7 @@ attribute_hidden SEXP do_newenv(SEXP call, SEXP op, SEXP args, SEXP rho)
     return R_NewEnv(enclos, hash, size);
 }
 
-attribute_hidden SEXP do_parentenv(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_parentenv(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     Environment *arg = simple_as_environment(CAR(args), true);
@@ -383,7 +383,7 @@ static bool R_IsImportsEnv(SEXP env)
     return streqln(name_string, imports_prefix, strlen(imports_prefix));
 }
 
-attribute_hidden SEXP do_parentenvgets(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_parentenvgets(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 
@@ -406,7 +406,7 @@ attribute_hidden SEXP do_parentenvgets(SEXP call, SEXP op, SEXP args, SEXP rho)
     return env;
 }
 
-attribute_hidden SEXP do_envirName(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_envirName(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP env = CAR(args), ans=mkString(""), res;
 
@@ -522,7 +522,7 @@ static void cat_cleanup(void *data)
 #endif
 }
 
-attribute_hidden SEXP do_cat(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_cat(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     cat_info ci;
     SEXP objs, file, fill, sepr, labs, s;
@@ -683,7 +683,7 @@ attribute_hidden SEXP do_cat(SEXP call, SEXP op, SEXP args, SEXP rho)
     return R_NilValue;
 }
 
-attribute_hidden SEXP do_makelist(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_makelist(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     int n = 0;
     bool havenames = false;
@@ -718,7 +718,7 @@ attribute_hidden SEXP do_makelist(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 /* This is a primitive SPECIALSXP */
-attribute_hidden SEXP do_expression(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_expression(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<ExpressionVector> ans;
     GCStackRoot<StringVector> nms;
@@ -751,7 +751,7 @@ attribute_hidden SEXP do_expression(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 /* vector(mode="logical", length=0) */
-attribute_hidden SEXP do_makevector(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_makevector(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     CXXR::RAllocStack::Scope rscope;
     checkArity(op, args);
@@ -1016,7 +1016,7 @@ static SEXP setDflt(SEXP arg, SEXP dflt)
 */
 
 
-attribute_hidden SEXP do_switch(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_switch(SEXP call, SEXP /*op*/, SEXP args, SEXP rho)
 {
     int argval, nargs = length(args);
     SEXP x, y, z, w, ans, dflt = NULL;

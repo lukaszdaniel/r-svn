@@ -184,7 +184,7 @@ static void linebreak(bool *lbreak, LocalParseData *);
 static void deparse2(SEXP, SEXP, LocalParseData *);
 
 // .Internal(deparse(expr, width.cutoff, backtick, .deparseOpts(control), nlines))
-attribute_hidden SEXP do_deparse(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_deparse(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 
@@ -392,7 +392,7 @@ attribute_hidden SEXP R::deparse1s(SEXP call)
 #include <Rconnections.h>
 
 // .Internal(dput(x, file, .deparseOpts(control)))
-attribute_hidden SEXP do_dput(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_dput(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     GCStackRoot<> tval; /* against Rconn_printf */
@@ -447,7 +447,7 @@ attribute_hidden SEXP do_dput(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 // .Internal(dump(list, file, envir, opts, evaluate))
-attribute_hidden SEXP do_dump(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_dump(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     CXXR::RAllocStack::Scope rscope; // translateChar
@@ -1935,7 +1935,7 @@ static void vec2buff(SEXP v, LocalParseData *d,
     UNPROTECT(1); /* nv */
 }
 
-static void args2buff(SEXP arglist, int lineb, int formals, LocalParseData *d)
+static void args2buff(SEXP arglist, int /*lineb*/, int formals, LocalParseData *d)
 {
     bool lbreak = false;
 

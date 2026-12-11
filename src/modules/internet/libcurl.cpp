@@ -112,7 +112,7 @@ R_curl_multi_wait(CURLM *multi_handle,
 }
 #endif
 
-attribute_hidden SEXP in_do_curlVersion(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP in_do_curlVersion(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     GCStackRoot<StringVector> ans;
@@ -346,7 +346,7 @@ static void curlCommon(CURL *hnd, bool redirect, bool verify)
 static char headers[500][2049]; // allow for terminator
 static int used;
 
-static size_t rcvHeaders(void *buffer, size_t size, size_t nmemb, void *userp)
+static size_t rcvHeaders(void *buffer, size_t size, size_t nmemb, void * /*userp*/)
 {
     char *d = (char*)buffer;
     size_t result = size * nmemb, res = result > 2048 ? 2048 : result;
@@ -358,7 +358,7 @@ static size_t rcvHeaders(void *buffer, size_t size, size_t nmemb, void *userp)
     return result;
 }
 
-static size_t rcvBody(void *buffer, size_t size, size_t nmemb, void *userp)
+static size_t rcvBody(void * /*buffer*/, size_t size, size_t nmemb, void * /*userp*/)
 {
     // needed to discard spurious ftp 'body' otherwise written to stdout
     return size * nmemb;
@@ -366,7 +366,7 @@ static size_t rcvBody(void *buffer, size_t size, size_t nmemb, void *userp)
 #endif /* HAVE_LIBCURL */
 
 attribute_hidden
-SEXP in_do_curlGetHeaders(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP in_do_curlGetHeaders(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 #ifndef HAVE_LIBCURL
@@ -496,7 +496,7 @@ static winprogressbar pbar = {NULL, NULL, NULL};
 /* display a progress bar (used when downloading a single file) */
 static
 int progress(void *clientp, CURL_LEN dltotal, CURL_LEN dlnow,
-	     CURL_LEN ultotal, CURL_LEN ulnow)
+	     CURL_LEN /*ultotal*/, CURL_LEN /*ulnow*/)
 {
     CURL *hnd = (CURL *) clientp;
     long status;
@@ -559,7 +559,7 @@ int progress(void *clientp, CURL_LEN dltotal, CURL_LEN dlnow,
    used when downloading multiple files */
 static
 int progress_multi(void *clientp, CURL_LEN dltotal, CURL_LEN dlnow,
-	     CURL_LEN ultotal, CURL_LEN ulnow)
+	     CURL_LEN /*ultotal*/, CURL_LEN /*ulnow*/)
 {
     double *tstart = (double *) clientp;
     if (tstart) {
@@ -578,8 +578,8 @@ int progress_multi(void *clientp, CURL_LEN dltotal, CURL_LEN dlnow,
    receiving the first byte of the file, or information about file length,
    is protected by a timeout. */
 static
-int prereq_multi(void *clientp, char *conn_primary_ip, char *conn_local_ip,
-                 int conn_primary_port, int conn_local_port)
+int prereq_multi(void *clientp, char * /*conn_primary_ip*/, char * /*conn_local_ip*/,
+                 int /*conn_primary_port*/, int /*conn_local_port*/)
 {
     double *tstart = (double *) clientp;
     *tstart = current_time;
@@ -866,7 +866,7 @@ static void download_close_finished(download_cleanup_info *c)
 #define errs c.m_errs
 #define tstart c.tstart
 attribute_hidden
-SEXP in_do_curlDownload(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP in_do_curlDownload(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 #ifndef HAVE_LIBCURL
@@ -1354,7 +1354,7 @@ static int Curl_fgetc_internal(Rconnection con)
 
 // 'type' is unused.
 Rconnection in_newCurlUrl(const char *description, const char * const mode,
-	      SEXP headers, int type)
+	      SEXP headers, int /*type*/)
 {
 #ifdef HAVE_LIBCURL
     Rconnection new_ = (Rconnection) malloc(sizeof(struct Rconn));

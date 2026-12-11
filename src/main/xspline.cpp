@@ -360,7 +360,7 @@ static void spline_segment_computing(double step, int k,
  * WITHOUT end control points repeated
  * (i.e., can't just connect to last control point)
  */
-static void spline_last_segment_computing(double step, int k,
+static void spline_last_segment_computing(double /*step*/, int k,
 			      double *px, double *py,
 			      double s1, double s2,
 			      pGEDevDesc dd)

@@ -93,6 +93,7 @@
 #define USE_BASE_R_SUPPORT
 
 #include <Localization.h>
+#include <bit>
 #include <memory>
 #include <cstring>
 #include <cstdlib>
@@ -319,10 +320,10 @@ static void R_addCRoutine(DllInfo *info, const R_CMethodDef * const croutine,
 static void R_addCallRoutine(DllInfo *info,
 		 const R_CallMethodDef * const croutine,
 		 Rf_DotCallSymbol *sym);
-static void R_addFortranRoutine(DllInfo *info,
+static void R_addFortranRoutine(DllInfo * /*info*/,
 		    const R_FortranMethodDef * const croutine,
 		    Rf_DotFortranSymbol *sym);
-static void R_addExternalRoutine(DllInfo *info,
+static void R_addExternalRoutine(DllInfo * /*info*/,
 		     const R_ExternalMethodDef * const croutine,
 		     Rf_DotExternalSymbol *sym);
 
@@ -601,7 +602,7 @@ static void R_setPrimitiveArgTypes(const R_FortranMethodDef * const croutine,
 
 }
 
-static void R_addFortranRoutine(DllInfo *info,
+static void R_addFortranRoutine(DllInfo * /*info*/,
 		    const R_FortranMethodDef * const croutine,
 		    Rf_DotFortranSymbol *sym)
 {
@@ -612,7 +613,7 @@ static void R_addFortranRoutine(DllInfo *info,
 	R_setPrimitiveArgTypes(croutine, sym);
 }
 
-static void R_addExternalRoutine(DllInfo *info,
+static void R_addExternalRoutine(DllInfo * /*info*/,
 		     const R_ExternalMethodDef * const croutine,
 		     Rf_DotExternalSymbol *sym)
 {
@@ -621,7 +622,7 @@ static void R_addExternalRoutine(DllInfo *info,
     sym->numArgs = croutine->numArgs > -1 ? croutine->numArgs : -1;
 }
 
-static void R_addCRoutine(DllInfo *info, const R_CMethodDef * const croutine,
+static void R_addCRoutine(DllInfo * /*info*/, const R_CMethodDef * const croutine,
 	      Rf_DotCSymbol *sym)
 {
     sym->name = Rstrdup(croutine->name);
@@ -631,7 +632,7 @@ static void R_addCRoutine(DllInfo *info, const R_CMethodDef * const croutine,
 	R_setPrimitiveArgTypes(croutine, sym);
 }
 
-static void R_addCallRoutine(DllInfo *info, const R_CallMethodDef * const croutine,
+static void R_addCallRoutine(DllInfo * /*info*/, const R_CallMethodDef * const croutine,
 		 Rf_DotCallSymbol *sym)
 {
     sym->name = Rstrdup(croutine->name);
@@ -700,7 +701,7 @@ static void R_callDLLUnload(DllInfo *dllInfo)
     symbol.type = R_ANY_SYM;
 
     snprintf(buf, 1024, "R_unload_%s", dllInfo->name);
-    f = (DllInfoUnloadCall) R_dlsym(dllInfo, buf, &symbol);
+    f = std::bit_cast<DllInfoUnloadCall>(R_dlsym(dllInfo, buf, &symbol));
     if(f) f(dllInfo);
 }
 
@@ -761,7 +762,10 @@ static bool DeleteDLL(const char *path)
 }
 
 attribute_hidden
-DL_FUNC Rf_lookupCachedSymbol(const char *name, const char *pkg, int all, DllInfo **dll)
+DL_FUNC Rf_lookupCachedSymbol([[maybe_unused]] const char *name,
+                              [[maybe_unused]] const char *pkg,
+                              [[maybe_unused]] int all,
+                              [[maybe_unused]] DllInfo **dll)
 {
 #ifdef CACHE_DLL_SYM
     for (int i = 0; i < nCPFun; i++)
@@ -783,7 +787,7 @@ DL_FUNC Rf_lookupCachedSymbol(const char *name, const char *pkg, int all, DllInf
    This is called as the initial action of DeleteDLL().
   */
 attribute_hidden
-void Rf_deleteCachedSymbols(DllInfo *dll)
+void Rf_deleteCachedSymbols([[maybe_unused]] DllInfo *dll)
 {
 #ifdef CACHE_DLL_SYM
     /* Wouldn't a linked list be easier here?
@@ -889,14 +893,14 @@ static DllInfo *AddDLL(const char *path, int asLocal, int now,
 #else
 	snprintf(tmp, len, "_%s%s","R_init_", info->name);
 #endif
-	f = (DllInfoInitCall) R_osDynSymbol->dlsym(info, tmp);
+	f = std::bit_cast<DllInfoInitCall>(R_osDynSymbol->dlsym(info, tmp));
 	/* If that failed, might have used the package name with
 	   . replaced by _ (as . it not valid in symbol names). */
 	if(!f) {
 	    /* This is potentially unsafe in MBCSs, as '.' might be
 	       part of a character: but is not in UTF-8 */
 	    for(char *p = tmp; *p; p++) if(*p == '.') *p = '_';
-	    f = (DllInfoInitCall) R_osDynSymbol->dlsym(info, tmp);
+	    f = std::bit_cast<DllInfoInitCall>(R_osDynSymbol->dlsym(info, tmp));
 	}
 	if(f) f(info);
     }
@@ -1223,7 +1227,7 @@ static void GetFullDLLPath(SEXP call, char *buf, size_t bufsize, const char *con
   call routines from "incomplete" DLLs.
  */
 
-attribute_hidden SEXP do_dynload(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_dynload(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     char buf[2 * R_PATH_MAX];
     DllInfo *info;
@@ -1242,7 +1246,7 @@ attribute_hidden SEXP do_dynload(SEXP call, SEXP op, SEXP args, SEXP env)
     return Rf_MakeDLLInfo(info);
 }
 
-attribute_hidden SEXP do_dynunload(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_dynunload(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     char buf[2 * R_PATH_MAX];
     CXXR::RAllocStack::Scope rscope;
@@ -1663,20 +1667,20 @@ attribute_hidden SEXP R_getRegisteredRoutines(SEXP dll)
     return ans;
 }
 
-attribute_hidden SEXP do_getSymbolInfo(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_getSymbolInfo(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return R_getSymbolInfo(CAR(args), CADR(args), CADDR(args));
 }
 
 /* .Internal(getLoadedDLLs()) */
-attribute_hidden SEXP do_getDllTable(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_getDllTable(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return R_getDllTable();
 }
 
-attribute_hidden SEXP do_getRegisteredRoutines(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_getRegisteredRoutines(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return R_getRegisteredRoutines(CAR(args));

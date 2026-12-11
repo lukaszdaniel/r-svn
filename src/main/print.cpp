@@ -138,7 +138,7 @@ void R::PrintDefaults(void)
     PrintInit(&R_print, R_GlobalEnv);
 }
 
-attribute_hidden SEXP do_invisible(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_invisible(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     switch (length(args)) {
     case 0:
@@ -153,7 +153,7 @@ attribute_hidden SEXP do_invisible(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 /* This is *only* called via outdated R_level prmatrix() : */
-attribute_hidden SEXP do_prmatrix(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_prmatrix(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP a, x, rowlab, collab, naprint;
     char *rowname = NULL, *colname = NULL;
@@ -1157,7 +1157,7 @@ extern "C" {
 attribute_hidden
 #ifdef FC_LEN_T
 void F77_SUB(dblep0) (const char *label, int *nchar, double *data, int *ndata,
-		       const FC_LEN_T label_len)
+		       const FC_LEN_T /*label_len*/)
 #else
 void F77_SUB(dblep0) (const char *label, int *nchar, double *data, int *ndata)
 #endif
@@ -1177,7 +1177,7 @@ void F77_SUB(dblep0) (const char *label, int *nchar, double *data, int *ndata)
 attribute_hidden
 #ifdef FC_LEN_T
 void F77_SUB(intpr0) (const char *label, int *nchar, int *data, int *ndata,
-		       const FC_LEN_T label_len)
+		       const FC_LEN_T /*label_len*/)
 #else
 void F77_SUB(intpr0) (const char *label, int *nchar, int *data, int *ndata)
 #endif
@@ -1198,7 +1198,7 @@ void F77_SUB(intpr0) (const char *label, int *nchar, int *data, int *ndata)
 attribute_hidden
 #ifdef FC_LEN_T
 void F77_SUB(realp0) (const char *label, int *nchar, float *data, int *ndata,
-		      const FC_LEN_T label_len)
+		      const FC_LEN_T /*label_len*/)
 #else
 void F77_SUB(realp0) (const char *label, int *nchar, float *data, int *ndata)
 #endif

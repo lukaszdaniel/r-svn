@@ -594,23 +594,23 @@ static size_t unz_read(void *ptr, size_t size, size_t nitems,
     return unzReadCurrentFile(uf, ptr, (unsigned int)(size*nitems))/size;
 }
 
-NORET static int null_vfprintf(Rconnection con, const char *format, va_list ap)
+NORET static int null_vfprintf(Rconnection /*con*/, const char * /*format*/, va_list /*ap*/)
 {
     error("%s", _("printing not enabled for this connection"));
 }
 
-NORET static size_t null_write(const void *ptr, size_t size, size_t nitems,
-			 Rconnection con)
+NORET static size_t null_write(const void * /*ptr*/, size_t /*size*/, size_t /*nitems*/,
+			 Rconnection /*con*/)
 {
     error("%s", _("write not enabled for this connection"));
 }
 
-NORET static double null_seek(Rconnection con, double where, int origin, int rw)
+NORET static double null_seek(Rconnection /*con*/, double /*where*/, int /*origin*/, int /*rw*/)
 {
     error("%s", _("seek not enabled for this connection"));
 }
 
-static int null_fflush(Rconnection con)
+static int null_fflush(Rconnection /*con*/)
 {
     return 0;
 }

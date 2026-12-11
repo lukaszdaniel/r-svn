@@ -867,7 +867,7 @@ attribute_hidden SEXP do_c(SEXP call, SEXP op, SEXP args, SEXP env)
     return do_c_dflt(call, op, dgroup.second, env);
 }
 
-attribute_hidden SEXP do_c_dflt(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_c_dflt(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     /* Method dispatch has failed; run the default code. */
     /* By default we do not recurse, but this can be over-ridden */
@@ -1279,7 +1279,7 @@ static void SetColNames(SEXP dimnames, SEXP x)
  * unless the result has zero rows, hence is of length zero and no
  * copying will be done.
  */
-static SEXP cbind(SEXP call, SEXP args, SEXPTYPE mode, SEXP rho,
+static SEXP cbind(SEXP /*call*/, SEXP args, SEXPTYPE mode, SEXP /*rho*/,
 		  int deparse_level)
 {
     bool have_rnames = false, have_cnames = false, warned = false;
@@ -1562,7 +1562,7 @@ static SEXP cbind(SEXP call, SEXP args, SEXPTYPE mode, SEXP rho,
     return result;
 } /* cbind */
 
-static SEXP rbind(SEXP call, SEXP args, SEXPTYPE mode, SEXP rho,
+static SEXP rbind(SEXP /*call*/, SEXP args, SEXPTYPE mode, SEXP /*rho*/,
 		  int deparse_level)
 {
     bool have_rnames = false, have_cnames = false, warned = false;

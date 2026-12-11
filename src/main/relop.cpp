@@ -897,7 +897,7 @@ static SEXP bitwiseShiftR(SEXP a_, SEXP b_)
     return ans;
 }
 
-attribute_hidden SEXP do_bitwise(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_bitwise(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP ans = R_NilValue; /* -Wall */

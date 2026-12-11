@@ -26,6 +26,7 @@
 #include <config.h>
 #endif
 
+#include <bit>
 #include <Localization.h>
 #include <CXXR/ProtectStack.hpp>
 #include <CXXR/GCStackRoot.hpp>
@@ -320,7 +321,7 @@ static void RNG_Init(RNGtype kind, Int32 seed)
     case USER_UNIF:
 	User_unif_fun = R_FindSymbol("user_unif_rand", "", NULL);
 	if (!User_unif_fun) error("%s", _("'user_unif_rand' not in load table"));
-	User_unif_init = (UnifInitFun) R_FindSymbol("user_unif_init", "", NULL);
+	User_unif_init = std::bit_cast<UnifInitFun>(R_FindSymbol("user_unif_init", "", NULL));
 	if (User_unif_init) (void) User_unif_init(seed);
 	User_unif_nseed = R_FindSymbol("user_unif_nseed", "", NULL);
 	User_unif_seedloc = R_FindSymbol("user_unif_seedloc", "",  NULL);
@@ -582,7 +583,7 @@ static void Bin_kind(Binomtype kind)
 
 /*------ .Internal interface ------------------------*/
 
-attribute_hidden SEXP do_RNGkind(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_RNGkind(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op,args);
     GetRNGstate(); /* might not be initialized */
@@ -614,7 +615,7 @@ attribute_hidden SEXP do_RNGkind(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 
-attribute_hidden SEXP do_setseed(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_setseed(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     int seed;
@@ -646,13 +647,13 @@ attribute_hidden SEXP do_setseed(SEXP call, SEXP op, SEXP args, SEXP env)
 /* These entry points are now hidden */
 
 attribute_hidden
-void seed_in(long *ignored)
+void seed_in(long * /*ignored*/)
 {
     GetRNGstate();
 }
 
 attribute_hidden
-void seed_out(long *ignored)
+void seed_out(long * /*ignored*/)
 {
     PutRNGstate();
 }

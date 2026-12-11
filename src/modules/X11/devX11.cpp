@@ -862,7 +862,7 @@ static void handleEvent(XEvent event)
     }
 }
 
-static void R_ProcessX11Events(void *data)
+static void R_ProcessX11Events(void * /*data*/)
 {
     XEvent event;
 
@@ -1287,14 +1287,14 @@ static int R_X11Err(Display *dsp, XErrorEvent *event)
     return 0;
 }
 
-NORET static int R_X11IOErrSimple(Display *dsp)
+NORET static int R_X11IOErrSimple(Display * /*dsp*/)
 {
     char *dn = XDisplayName(dspname);
     strcpy(dspname, "");
     error(_("X11 I/O error while opening X11 connection to '%s'"), dn);
 }
 
-NORET static int R_X11IOErr(Display *dsp)
+NORET static int R_X11IOErr(Display * /*dsp*/)
 {
     int fd = ConnectionNumber(display);
     /*
@@ -2247,10 +2247,10 @@ static void X11_Rect(double x0, double y0, double x1, double y1,
     }
 }
 
-static void X11_Path(double *x, double *y,
-                     int npoly, int *nper,
-                     Rboolean winding,
-                     const pGEcontext gc, pDevDesc dd)
+static void X11_Path(double * /*x*/, double * /*y*/,
+                     int /*npoly*/, int * /*nper*/,
+                     Rboolean /*winding*/,
+                     const pGEcontext /*gc*/, pDevDesc /*dd*/)
 {
     warning("%s", _("Path drawing is not available for this device"));
 }
@@ -2559,7 +2559,7 @@ static void X11_Polygon(int n, double *x, double *y,
 
 
 static void X11_Text(double x, double y,
-		     const char *str, double rot, double hadj,
+		     const char *str, double rot, double /*hadj*/,
 		     const pGEcontext gc, pDevDesc dd)
 {
     pX11Desc xd = (pX11Desc) dd->deviceSpecific;
@@ -2953,23 +2953,23 @@ static void X11_Mode(int mode, pDevDesc dd)
     }
 }
 
-static SEXP X11_setPattern(SEXP pattern, pDevDesc dd) {
+static SEXP X11_setPattern(SEXP /*pattern*/, pDevDesc /*dd*/) {
     return R_NilValue;
 }
 
-static void X11_releasePattern(SEXP ref, pDevDesc dd) {} 
+static void X11_releasePattern(SEXP /*ref*/, pDevDesc /*dd*/) {} 
 
-static SEXP X11_setClipPath(SEXP path, SEXP ref, pDevDesc dd) {
+static SEXP X11_setClipPath(SEXP /*path*/, SEXP /*ref*/, pDevDesc /*dd*/) {
     return R_NilValue;
 }
 
-static void X11_releaseClipPath(SEXP ref, pDevDesc dd) {}
+static void X11_releaseClipPath(SEXP /*ref*/, pDevDesc /*dd*/) {}
 
-static SEXP X11_setMask(SEXP path, SEXP ref, pDevDesc dd) {
+static SEXP X11_setMask(SEXP /*path*/, SEXP /*ref*/, pDevDesc /*dd*/) {
     return R_NilValue;
 }
 
-static void X11_releaseMask(SEXP ref, pDevDesc dd) {}
+static void X11_releaseMask(SEXP /*ref*/, pDevDesc /*dd*/) {}
 
 
 	/*  X11 Device Driver Arguments	:	*/
@@ -2997,7 +2997,7 @@ bool X11DeviceDriver(pDevDesc dd,
 			 int xpos, int ypos,
 			 const char *title,
 			 int useCairo,
-			 int antialias,
+			 int /*antialias*/,
 			 const char *family,
 			 const char *symbolfamily,
 			 bool usePUA)
@@ -3417,7 +3417,7 @@ static void Rf_addX11Device(const char *display, double width, double height, do
     } END_SUSPEND_INTERRUPTS;
 }
 
-static SEXP in_do_X11(SEXP call, SEXP op, SEXP args, SEXP env)
+static SEXP in_do_X11(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     const char *display, *cname, *devname, *title, *family, *symbolfamily;
     double height, width, ps, gamma;
@@ -3582,7 +3582,7 @@ static SEXP in_do_saveplot(SEXP call, SEXP op, SEXP args, SEXP env)
     return R_NilValue;
 }
 #else
-static SEXP in_do_saveplot(SEXP call, SEXP op, SEXP args, SEXP env)
+static SEXP in_do_saveplot(SEXP /*call*/, SEXP /*op*/, SEXP /*args*/, SEXP /*rho*/)
 {
     error("%s", _("savePlot() is not supported on this build"));
     return R_NilValue;
@@ -3707,7 +3707,7 @@ extern const char *in_R_tiffVersion(void);
 #ifdef __cplusplus
 extern "C"
 #endif
-void R_init_R_X11(DllInfo *info)
+void R_init_R_X11(DllInfo * /*info*/)
 {
     R_X11Routines *tmp;
     tmp = (R_X11Routines*) malloc(sizeof(R_X11Routines));

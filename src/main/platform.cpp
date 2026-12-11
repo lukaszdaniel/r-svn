@@ -335,7 +335,7 @@ static char *R_Date(void)
     return s;
 }
 
-attribute_hidden SEXP do_date(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_date(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return mkString(R_Date());
@@ -349,7 +349,7 @@ attribute_hidden SEXP do_date(SEXP call, SEXP op, SEXP args, SEXP rho)
  */
 
 // .Internal so manages R_alloc stack used by acopy_string
-attribute_hidden SEXP do_fileshow(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_fileshow(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     const char *t, *pager = NULL /* -Wall */;
     CXXR::RAllocStack::Scope rscope; // translateCharFP
@@ -461,7 +461,7 @@ static int R_AppendFile(SEXP file1, SEXP file2)
     return status;
 }
 
-attribute_hidden SEXP do_fileappend(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_fileappend(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<LogicalVector> ans;
     SEXP f1, f2;
@@ -531,7 +531,7 @@ attribute_hidden SEXP do_fileappend(SEXP call, SEXP op, SEXP args, SEXP rho)
     return ans;
 }
 
-attribute_hidden SEXP do_filecreate(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_filecreate(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     CXXR::RAllocStack::Scope rscope; // translateChar
@@ -559,7 +559,7 @@ attribute_hidden SEXP do_filecreate(SEXP call, SEXP op, SEXP args, SEXP rho)
     return ans;
 }
 
-attribute_hidden SEXP do_fileremove(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_fileremove(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     CXXR::RAllocStack::Scope rscope; // translateChar
@@ -595,7 +595,7 @@ attribute_hidden SEXP do_fileremove(SEXP call, SEXP op, SEXP args, SEXP rho)
    have, and which many people report granting in the Policy Editor
    fails to work.
 */
-attribute_hidden SEXP do_filesymlink(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_filesymlink(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP f1, f2;
     int n, n1, n2;
@@ -673,7 +673,7 @@ attribute_hidden SEXP do_filesymlink(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 
-attribute_hidden SEXP do_filelink(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_filelink(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP f1, f2;
     int n, n1, n2;
@@ -750,7 +750,7 @@ int Rwin_rename(const char *from, const char *to);  /* in src/gnuwin32/extra.cpp
 int Rwin_wrename(const wchar_t *from, const wchar_t *to);
 #endif
 
-attribute_hidden SEXP do_filerename(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_filerename(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<LogicalVector> ans;
     CXXR::RAllocStack::Scope rscope;
@@ -844,7 +844,7 @@ attribute_hidden SEXP do_filerename(SEXP call, SEXP op, SEXP args, SEXP rho)
 # define STAT_TIMESPEC_NS(st, st_xtim) ((st).st_xtim.st__tim.tv_nsec)
 #endif
 
-attribute_hidden SEXP do_fileinfo(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_fileinfo(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP fn, fsize, mtime, ctime, atime, isdir,
 	mode, uname = R_NilValue;
@@ -1136,7 +1136,7 @@ attribute_hidden SEXP do_fileinfo(SEXP call, SEXP op, SEXP args, SEXP rho)
     return ans;
 }
 
-attribute_hidden SEXP do_direxists(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_direxists(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
 #ifdef Win32
     struct _stati64 sb;
@@ -1596,7 +1596,7 @@ static void list_files(R_StringBuffer *pb, size_t offset, size_t len, int *count
 /* .Internal(list.files(path, pattern, all.files, full.names, recursive,
                         ignore.case, include.dirs, no..))
 */
-attribute_hidden SEXP do_listfiles(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_listfiles(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int countmax = 128;
     CXXR::RAllocStack::Scope rscope; // translateChar
@@ -1682,7 +1682,7 @@ static void list_dirs(R_StringBuffer *pb, size_t offset, size_t len,
     }
 }
 
-attribute_hidden SEXP do_listdirs(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_listdirs(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int countmax = 128;
 
@@ -1744,7 +1744,7 @@ attribute_hidden SEXP do_listdirs(SEXP call, SEXP op, SEXP args, SEXP rho)
     return ans;
 }
 
-attribute_hidden SEXP do_Rhome(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_Rhome(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     char *path;
     checkArity(op, args);
@@ -1761,7 +1761,7 @@ static /*attribute_hidden*/ bool R_WFileExists(const wchar_t *path)
 }
 #endif
 
-attribute_hidden SEXP do_fileexists(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_fileexists(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     CXXR::RAllocStack::Scope rscope; // translateCharFP2
     SEXP file;
@@ -1809,7 +1809,7 @@ attribute_hidden SEXP do_fileexists(SEXP call, SEXP op, SEXP args, SEXP rho)
 #define CHOOSEBUFSIZE 1024
 
 #ifndef Win32
-attribute_hidden SEXP do_filechoose(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_filechoose(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int len;
     char buf[CHOOSEBUFSIZE];
@@ -1833,7 +1833,7 @@ extern int winAccessW(const wchar_t *path, int mode);
 #endif
 
 /* we require 'access' as from 2.12.0 */
-attribute_hidden SEXP do_fileaccess(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_fileaccess(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int i, n, mode, modemask;
 
@@ -2150,7 +2150,7 @@ attribute_hidden SEXP do_unlink(SEXP call, SEXP op, SEXP args, SEXP env)
 #  include <glob.h>
 # endif
 
-attribute_hidden SEXP do_unlink(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_unlink(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     CXXR::RAllocStack::Scope rscope; // translateChar
     int failures = 0;
@@ -2206,7 +2206,7 @@ attribute_hidden SEXP do_unlink(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 #endif
 
-attribute_hidden SEXP do_getlocale(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_getlocale(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int cat;
     char *p = NULL;
@@ -2240,7 +2240,7 @@ attribute_hidden SEXP do_getlocale(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 /* Locale specs are always ASCII */
-attribute_hidden SEXP do_setlocale(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_setlocale(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP locale = CADR(args);
     GCStackRoot<StringVector> ans;
@@ -2368,7 +2368,7 @@ attribute_hidden SEXP do_setlocale(SEXP call, SEXP op, SEXP args, SEXP rho)
 
 
 
-attribute_hidden SEXP do_localeconv(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_localeconv(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<StringVector> ans, ansnames;
     struct lconv *lc = localeconv();
@@ -2428,7 +2428,7 @@ attribute_hidden SEXP do_localeconv(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 /* .Internal function for path.expand */
-attribute_hidden SEXP do_pathexpand(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_pathexpand(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP fn;
     CXXR::RAllocStack::Scope rscope; // translateCharFP2
@@ -2492,7 +2492,7 @@ static bool R_can_use_X11(void)
 #endif
 
 /* only actually used on Unix */
-attribute_hidden SEXP do_capabilitiesX11(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_capabilitiesX11(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 #ifdef Unix
@@ -2502,7 +2502,7 @@ attribute_hidden SEXP do_capabilitiesX11(SEXP call, SEXP op, SEXP args, SEXP rho
 #endif
 }
 
-attribute_hidden SEXP do_capabilities(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_capabilities(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<LogicalVector> ans;
     GCStackRoot<StringVector> ansnames;
@@ -2690,7 +2690,7 @@ attribute_hidden SEXP do_capabilities(SEXP call, SEXP op, SEXP args, SEXP rho)
     return ans;
 }
 
-attribute_hidden SEXP do_sysgetpid(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_sysgetpid(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return ScalarInteger(getpid());
@@ -2705,7 +2705,7 @@ attribute_hidden SEXP do_sysgetpid(SEXP call, SEXP op, SEXP args, SEXP rho)
 */
 #ifndef Win32
 /* mkdir is defined in <sys/stat.h> */
-attribute_hidden SEXP do_dircreate(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_dircreate(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     CXXR::RAllocStack::Scope rscope; // translateCharFP
     SEXP path;
@@ -3224,7 +3224,7 @@ copy_error:
 
 /* file.copy(from, to, overwrite, recursive, copy.mode, copy.date)
  * --------- Unix-alike */
-attribute_hidden SEXP do_filecopy(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_filecopy(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP fn = CAR(args);
@@ -3288,7 +3288,7 @@ attribute_hidden SEXP do_filecopy(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 #endif
 
-attribute_hidden SEXP do_l10n_info(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_l10n_info(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
 #ifdef Win32
     int len = 5;
@@ -3323,7 +3323,7 @@ attribute_hidden SEXP do_l10n_info(SEXP call, SEXP op, SEXP args, SEXP env)
 
 /* do_normalizepath moved to util.c in R 2.13.0 */
 
-attribute_hidden SEXP do_syschmod(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_syschmod(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     CXXR::RAllocStack::Scope rscope; // translateCharFP
 #ifdef HAVE_CHMOD
@@ -3386,7 +3386,7 @@ attribute_hidden SEXP do_syschmod(SEXP call, SEXP op, SEXP args, SEXP env)
 #endif
 }
 
-attribute_hidden SEXP do_sysumask(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_sysumask(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<IntVector> ans;
     int mode;
@@ -3415,7 +3415,7 @@ attribute_hidden SEXP do_sysumask(SEXP call, SEXP op, SEXP args, SEXP env)
     return ans;
 }
 
-attribute_hidden SEXP do_readlink(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_readlink(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     CXXR::RAllocStack::Scope rscope; // translateCharFP2
@@ -3446,7 +3446,7 @@ attribute_hidden SEXP do_readlink(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 
-attribute_hidden SEXP do_Cstack_info(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_Cstack_info(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<IntVector> ans;
     GCStackRoot<StringVector> nms;
@@ -3501,7 +3501,7 @@ static int winSetFileTime(const char *fn, double ftime)
 }
 #endif
 
-attribute_hidden SEXP do_setFileTime(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_setFileTime(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     const char *fn;
@@ -3684,7 +3684,7 @@ extern void *dlsym(void *handle, const char *symbol);
    treated individually (libcurlVersion(), La_version(), etc)
 */
 #define nr_softVersion 11
-attribute_hidden SEXP do_eSoftVersion(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_eSoftVersion(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     GCStackRoot<StringVector> ans;
@@ -3919,7 +3919,7 @@ attribute_hidden SEXP do_eSoftVersion(SEXP call, SEXP op, SEXP args, SEXP rho)
     return ans;
 }
 
-attribute_hidden SEXP do_compilerVersion(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_compilerVersion(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     GCStackRoot<StringVector> ans;
@@ -3947,7 +3947,7 @@ attribute_hidden SEXP do_compilerVersion(SEXP call, SEXP op, SEXP args, SEXP rho
 /* platform-specific */
 extern void Rsleep(double timeint);
 
-attribute_hidden SEXP do_syssleep(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_syssleep(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     double time = asReal(CAR(args));

@@ -87,7 +87,7 @@ namespace CXXR
         template <typename T>
         struct Duplicate
         {
-            T operator()(const T &value, Duplication depth) const
+            T operator()(const T &value, Duplication /*depth*/) const
             {
                 return value;
             }

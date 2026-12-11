@@ -138,7 +138,7 @@ static hlen scatter(unsigned int key, HashData *d)
     return 3141592653U * key >> (32 - d->K);
 }
 
-static hlen lhash(SEXP x, R_xlen_t indx, HashData *d)
+static hlen lhash(SEXP x, R_xlen_t indx, HashData * /*d*/)
 {
     int xi = LOGICAL_ELT(x, indx);
     if (xi == NA_LOGICAL) return 2U;
@@ -340,7 +340,7 @@ static R_INLINE bool sequal(SEXP x, R_xlen_t i, SEXP y, R_xlen_t j)
     return Seql(xi, yj);
 }
 
-static hlen rawhash(SEXP x, R_xlen_t indx, HashData *d)
+static hlen rawhash(SEXP x, R_xlen_t indx, HashData * /*d*/)
 {
     return (hlen) RAW_ELT(x, indx);
 }
@@ -764,7 +764,7 @@ attribute_hidden R_xlen_t sorted_real_count_NANs(SEXP x) {
 	v[ind] = FALSE;			\
     } while(0)
 
-static SEXP sorted_Duplicated(SEXP x, bool from_last, int nmax)
+static SEXP sorted_Duplicated(SEXP x, bool from_last, int /*nmax*/)
 {
     //  n guaranteed >= 2 from calling function (Duplicated)
     R_xlen_t n = XLENGTH(x), numnas, na_left = -1, startpos;
@@ -1142,7 +1142,7 @@ R_xlen_t Rf_any_duplicated3(SEXP x, SEXP incomp, Rboolean from_last)
    .Internal(       unique(x, incomparables, fromLast, nmax))  [op=1]
    .Internal(anyDuplicated(x, incomparables, fromLast      ))  [op=2]
 */
-attribute_hidden SEXP do_duplicated(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_duplicated(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP x = CAR(args);
@@ -1608,7 +1608,7 @@ attribute_hidden SEXP do_match(SEXP call, SEXP op, SEXP args, SEXP env)
  */
 
 // .Internal(pmatch(x, table, nomatch, duplicates.ok))
-attribute_hidden SEXP do_pmatch(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_pmatch(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP input  = CAR(args), // = x     in R
@@ -1754,7 +1754,7 @@ attribute_hidden SEXP do_pmatch(SEXP call, SEXP op, SEXP args, SEXP env)
 /* Partial Matching of Strings */
 /* Based on Therneau's charmatch. */
 
-attribute_hidden SEXP do_charmatch(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_charmatch(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP ans, input, target;
     const char *ss, *st;
@@ -1921,7 +1921,7 @@ static SEXP subDots(SEXP rho)
 }
 
 
-attribute_hidden SEXP do_matchcall(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_matchcall(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP formals, actuals, rlist;
     SEXP funcall, f, b, rval, sysp, t1, t2, tail;
@@ -2172,7 +2172,7 @@ static SEXP rowsum_df(SEXP x, SEXP g, SEXP uniqueg, SEXP snarm, SEXP rn)
     return ans;
 }
 
-attribute_hidden SEXP do_rowsum(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_rowsum(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     if(PRIMVAL(op) == 1)
@@ -2218,7 +2218,7 @@ static SEXP duplicated2(SEXP x, HashData *d)
     return ans;
 }
 
-attribute_hidden SEXP do_makeunique(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_makeunique(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP names, sep, ans, dup, newx;
     int i, cnt, *cnts, dp;
@@ -2324,7 +2324,7 @@ SEXP R::csduplicated(SEXP x)
 #include <R_ext/Random.h>
 
 // sample.int(.) --> .Internal(sample2(n, size)) :
-attribute_hidden SEXP do_sample2(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_sample2(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP ans;
@@ -2723,7 +2723,7 @@ int R_isHashtable(SEXP h)
 }
 
 /* This allows experimenting with creating hash tables at the R level. */
-attribute_hidden SEXP do_vhash(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_vhash(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP x = CAR(args);
     SEXP sK = CADR(args);

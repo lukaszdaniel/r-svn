@@ -55,7 +55,7 @@ static void checkHandler(const char * name, SEXP eventEnv)
 	warning(_("'%s' events not supported in this device"), name);
 }
 
-SEXP do_setGraphicsEventEnv(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP do_setGraphicsEventEnv(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP eventEnv;
     int devnum;
@@ -95,7 +95,7 @@ SEXP do_setGraphicsEventEnv(SEXP call, SEXP op, SEXP args, SEXP env)
     return R_NilValue;
 }
 
-SEXP do_getGraphicsEventEnv(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP do_getGraphicsEventEnv(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int devnum;
     pGEDevDesc gdd;
@@ -136,7 +136,7 @@ static bool haveListeningDev(void)
 }
 
 
-SEXP do_getGraphicsEvent(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP do_getGraphicsEvent(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP result = R_NilValue, prompt;
     pDevDesc dd;

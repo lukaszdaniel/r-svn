@@ -419,7 +419,7 @@ static long R_pcre_max_recursions()
 #endif
 
 #ifdef HAVE_PCRE2
-static void R_pcre2_prepare(const char *pattern, SEXP subject, bool use_UTF8,
+static void R_pcre2_prepare(const char *pattern, SEXP /*subject*/, bool use_UTF8,
                 bool caseless, const unsigned char **tables,
                 pcre2_code **re, pcre2_match_context **mcontext)
 {
@@ -659,7 +659,7 @@ static void regex_cleanup(void *data)
  * list is the collection of splits for the corresponding element of x.
 */
 
-attribute_hidden SEXP do_strsplit(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_strsplit(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP args0 = args, x;
     GCStackRoot<> ans, tok;
@@ -1417,7 +1417,7 @@ static int fgrep_one_bytes(const char *pat, size_t patlen, const char *target,
     return -1;
 }
 
-attribute_hidden SEXP do_grep(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_grep(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP pat, text;
     GCStackRoot<LogicalVector> ind;
@@ -1733,7 +1733,7 @@ static R_size_t fgrepraw1(SEXP pat, SEXP text, R_size_t offset) {
 
 /* grepRaw(pattern, text, offset, ignore.case, fixed, value, all, invert) */
 // FIXME:  allow long vectors.
-attribute_hidden SEXP do_grepraw(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_grepraw(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<> pat, text, ans, res_head, res_tail;
     regex_t reg;
@@ -2250,7 +2250,7 @@ static void wsub_buffer_expand(double needed, int *nns, wchar_t **cbuf, wchar_t 
  * either once or globally.
  * The functions are loosely patterned on the "sub" and "gsub" in "nawk". */
 
-attribute_hidden SEXP do_gsub(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_gsub(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP pat, rep, text;
     GCStackRoot<StringVector> ans;
@@ -2937,7 +2937,7 @@ static bool extract_match_and_groups(bool use_UTF8, int *ovector, int capture_co
 }
 
 #ifdef HAVE_PCRE2
-static SEXP R_pcre2_gregexpr(const char *pattern, const char *string,
+static SEXP R_pcre2_gregexpr(const char * /*pattern*/, const char *string,
 	         pcre2_code *re, bool useBytes, bool use_UTF8,
 	         pcre2_match_data *mdata, pcre2_match_context *mcontext,
                  int capture_count, SEXP capture_names, R_xlen_t n, SEXP itype)
@@ -3089,7 +3089,7 @@ static SEXP gregexpr_BadStringAns(void)
     return ans;
 }
 
-attribute_hidden SEXP do_regexpr(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_regexpr(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP pat, text;
     GCStackRoot<VectorBase> ans;
@@ -3447,7 +3447,7 @@ attribute_hidden SEXP do_regexpr(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 // .Internal(regexec(pattern, text, ignore.case, fixed, useBytes)) :
-attribute_hidden SEXP do_regexec(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_regexec(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP pat, text;
     GCStackRoot<> ans;
@@ -3622,7 +3622,7 @@ attribute_hidden SEXP do_regexec(SEXP call, SEXP op, SEXP args, SEXP env)
    the earliest version we allowed when coding this.
  */
 #ifdef HAVE_PCRE2
-attribute_hidden SEXP do_pcre_config(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_pcre_config(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     uint32_t res;
 

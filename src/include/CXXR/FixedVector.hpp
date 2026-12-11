@@ -323,7 +323,7 @@ namespace CXXR
 
         // Helper functions for visitReferents():
         void visitElements(const_visitor *v, std::true_type) const;
-        void visitElements(const_visitor *v, std::false_type) const {}
+        void visitElements(const_visitor * /*v*/, std::false_type) const {}
     };
 
     // VectorTypeFor<T>::type is the type of vector that can hold elements of

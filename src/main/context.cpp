@@ -598,7 +598,7 @@ attribute_hidden int R::countContexts(unsigned int /*Evaluator::RContext::Type*/
 /* functions to support looking up information about the browser */
 /* contexts that are in the evaluation stack */
 
-attribute_hidden SEXP do_sysbrowser(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_sysbrowser(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP rval = R_NilValue;
     RCNTXT *prevcptr = NULL;
@@ -684,7 +684,7 @@ attribute_hidden SEXP R::getLexicalCall(SEXP rho)
 	return R_NilValue;
 }
 
-attribute_hidden SEXP do_sys(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_sys(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     int i, n  = -1, nframe;
     GCStackRoot<> rval;
@@ -757,7 +757,7 @@ attribute_hidden SEXP do_sys(SEXP call, SEXP op, SEXP args, SEXP rho)
     }
 }
 
-attribute_hidden SEXP do_parentframe(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_parentframe(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
 

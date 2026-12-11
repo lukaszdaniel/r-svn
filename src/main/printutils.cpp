@@ -374,7 +374,7 @@ static const char *EncodeRealDrop0(double x, int w, int d, int e, const char *de
     return out;
 }
 
-attribute_hidden SEXP R::StringFromReal(double x, int *warn)
+attribute_hidden SEXP R::StringFromReal(double x, int * /*warn*/)
 {
     int w, d, e;
     formatReal(&x, 1, &w, &d, &e, 0);

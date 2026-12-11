@@ -479,7 +479,7 @@ attribute_hidden void R::InitOptions(void)
 }
 
 
-attribute_hidden SEXP do_getOption(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_getOption(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP x = CAR(args);
@@ -497,7 +497,7 @@ static void check_TRUE_FALSE(SEXP arg, const char *chname) {
 }
 
 /* This needs to manage Evaluator::resultPrinted() */
-attribute_hidden SEXP do_options(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_options(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP names, value, options;
     CXXR::RAllocStack::Scope rscope; // translateChar

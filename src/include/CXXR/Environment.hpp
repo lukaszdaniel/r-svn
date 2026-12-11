@@ -141,7 +141,7 @@ namespace CXXR
          *
          * @return const pointer to the Environment's Frame.
          */
-        const SEXP frame() const
+        SEXP frame() const
         {
             return m_frame;
         }

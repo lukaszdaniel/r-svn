@@ -75,7 +75,7 @@ static void getSystemError(char *buf, int len)
 }
 
 static void *loadLibrary(const char *path, int asLocal, int now,
-			 const char *search)
+			 const char * /*search*/)
 {
     void *handle;
     int openFlag = 0;

@@ -82,7 +82,7 @@
  *
  * @note Callable from R via .Call(.C_R_dummy, NULL, NULL, NULL, NULL)
  */
-attribute_hidden SEXP R_dummy(SEXP x, SEXP y, SEXP z, SEXP w)
+attribute_hidden SEXP R_dummy(SEXP /*x*/, SEXP /*y*/, SEXP /*z*/, SEXP /*w*/)
 {
     return R_NilValue;
 }
@@ -113,7 +113,7 @@ static R_FortranMethodDef fortranMethods[] = {
     FDEF(dqrxb, 7),
     FDEF(dtrco, 6), // .kappa_tri
 
-    {NULL, NULL, 0}
+    {NULL, NULL, 0, NULL}
 };
 
 

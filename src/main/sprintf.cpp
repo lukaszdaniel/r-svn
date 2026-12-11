@@ -138,7 +138,7 @@ static void boundspec(char *fmt)
     }
 }
 
-attribute_hidden SEXP do_sprintf(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_sprintf(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP env)
 {
     CXXR::RAllocStack::Scope rscope; // translateChar
     int nargs, cnt, v, thislen, nfmt;
