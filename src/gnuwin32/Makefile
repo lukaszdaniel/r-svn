@@ -350,7 +350,8 @@ vignettes:
 
 RVER-PAT = $(shell version=`cut -d' ' -f1 ../../VERSION | sed -n 1p`; if test "`cut -f2 -d' ' ../../VERSION`" = "Patched"; then version=`echo $${version} | sed 's/\.[0-9]*$$//'`; echo "$${version}-patched"; else echo "$${version}"; fi)
 
-CRANREC = cran.r-project.org::CRAN/src/contrib/$(RVER-PAT)/Recommended
+CRAN_RSYNC ?= cran.r-project.org::CRAN
+CRANREC = $(CRAN_RSYNC)/src/contrib/$(RVER-PAT)/Recommended
 
 ## Use -c here to avoid re-downloading the same versions of files
 ## A recent rsync seems to need -p
