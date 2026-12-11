@@ -221,8 +221,8 @@ static SEXP	UserMacroLookup(const char *);
 static SEXP	InstallKeywords(void);
 static SEXP	NewList(void);
 static SEXP     makeSrcref(YYLTYPE *, SEXP);
-static char	xxgetc(void);
-static char	xxungetc(char);
+static int	xxgetc(void);
+static int	xxungetc(int);
 
 /* Flags used to mark need for postprocessing in the dynamicFlag attribute */
 
@@ -292,7 +292,7 @@ static SEXP	xxnewcommand(SEXP, SEXP, SEXP, YYLTYPE *);
 static SEXP	xxusermacro(SEXP, SEXP, YYLTYPE *);
 static int	mkMarkup(int);
 static int      mkIfdef(int);
-static int	mkCode(char);
+static int	mkCode(int);
 static int	mkText(int);
 static int	mkVerb(int);
 static int 	mkComment(int);
@@ -3458,10 +3458,9 @@ static void FreeParseBuffers(void)
 }
 
 
-static char xxgetc(void)
+static int xxgetc(void)
 {
-    char c;
-    int oldpos;
+    int c, oldpos;
 
     do {
         if (npush) {
@@ -3515,7 +3514,7 @@ static char xxgetc(void)
     return c;
 }
 
-static char xxungetc(char c)
+static int xxungetc(int c)
 {
     /* this assumes that c was the result of xxgetc; if not, some edits will be needed */
     if (c == END_MACRO) macrolevel++;
@@ -4175,18 +4174,18 @@ static int mkComment(int c)
 	}					\
     } while (0)
 
-static char closingRawStringDelim(char c)
+static int closingRawStringDelim(int c)
 {
     switch(c) {
     case '(': return ')';
     case '{': return '}';
     case '[': return ']';
     case '|': return '|';
-    default:  return '\0';
+    default:  return 0;
     }
 }
 
-static int mkCode(char c)
+static int mkCode(int c)
 {
     std::string text;
 
@@ -4200,15 +4199,15 @@ static int mkCode(char c)
     	    int lookahead = xxgetc();
 	    if (lookahead == '"' || lookahead == '\'') {
 		TEXT_PUSH(c);
-		char quote = lookahead;
+		int quote = lookahead;
 		parseState.xxinRString = quote;
     	    	parseState.xxQuoteLine = parseState.xxlineno;
     	    	parseState.xxQuoteCol  = parseState.xxcolno;
 		TEXT_PUSH(quote);
 		int ndash = 0;
 		EAT_DASHES(ndash);
-		char delim = closingRawStringDelim(c);
-		if (delim != '\0') {
+		int delim = closingRawStringDelim(c);
+		if (delim != 0) {
 		    int done = FALSE;
 		    do {
 			EAT_CHARS_TO_DELIM_OR_EOF(delim);
@@ -4272,7 +4271,7 @@ static int mkCode(char c)
 		        int lookahead = xxgetc();
 		        if (lookahead == '\\' || lookahead == '%' || lookahead == LBRACE || lookahead == RBRACE) {
 		            c = lookahead;
-		            escaped = 1;
+		            escaped = true;
 		        } else xxungetc(lookahead);
     		    }
     	    	    if (c == LBRACE && !escaped) parseState.xxbraceDepth++;
