@@ -124,6 +124,39 @@ namespace CXXR
             m_truelength = new_val;
         }
 
+        /** @brief Create a vector from a range.
+         *
+         * @tparam An iterator type, at least a forward iterator.
+         *
+         * @param from Iterator designating the start of the range
+         *          from which the FixedVector is to be constructed.
+         *
+         * @param to Iterator designating 'one past the end' of the
+         *          range from which the FixedVector is to be
+         *          constructed.
+         */
+        template <typename FwdIter>
+        static FixedVector *create(FwdIter from, FwdIter to)
+        {
+            FixedVector *result = create(std::distance(from, to));
+            iterator out = result->begin();
+            for (FwdIter in = from; in != to; ++in, ++out)
+            {
+                *out = ElementTraits::duplicate_element(*in, CXXR::Duplication::DEEP);
+            }
+            return result;
+        }
+
+        /** @brief Create a vector from an initializer list.
+         *
+         * @param An initializer list containing the values to store in the
+         *          FixedVector.
+         */
+        static FixedVector *create(std::initializer_list<T> items)
+        {
+            return create(items.begin(), items.end());
+        }
+
         /** @brief Element access.
          *
          * @param index Index of required element (counting from
