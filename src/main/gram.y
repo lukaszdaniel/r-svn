@@ -2903,7 +2903,7 @@ static int skipBytesByChar(char *c, int min) {
 /* forSymbol is true when parsing backticked symbols */
 static int StringValue(int c, bool forSymbol)
 {
-    int quote = c;
+    char quote = c;
     char currtext[1010], *ct = currtext;
     char st0[MAXELTSIZE];
     unsigned int nstext = MAXELTSIZE;
@@ -3223,8 +3223,8 @@ static int StringValue(int c, bool forSymbol)
 
 static int RawStringValue(int c0, int c)
 {
-    int quote = c;
-    int delim = ')';
+    char quote = c;
+    char delim = ')';
     char currtext[1010], *ct = currtext;
     char st0[MAXELTSIZE];
     unsigned int nstext = MAXELTSIZE;

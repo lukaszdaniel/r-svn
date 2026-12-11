@@ -853,7 +853,7 @@ static void attr2(SEXP s, LocalParseData *d, bool not_names)
     print2buff(")", d);
 }
 
-static const char *quotify(SEXP name, int quote)
+static const char *quotify(SEXP name, char quote)
 {
     const char *s = CHAR(name);
 
@@ -862,7 +862,7 @@ static const char *quotify(SEXP name, int quote)
 
     if (isValidName(s) || *s == '\0') return s;
 
-    return EncodeString(name, 0, quote, Rprt_adj_none);
+    return EncodeStringWithQuote(name, 0, quote, Rprt_adj_none);
 }
 
 /* check for whether we need to parenthesize a caller.  The unevaluated ones

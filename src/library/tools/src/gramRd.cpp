@@ -221,8 +221,8 @@ static SEXP	UserMacroLookup(const char *);
 static SEXP	InstallKeywords(void);
 static SEXP	NewList(void);
 static SEXP     makeSrcref(YYLTYPE *, SEXP);
-static int	xxgetc(void);
-static int	xxungetc(int);
+static char	xxgetc(void);
+static char	xxungetc(char);
 
 /* Flags used to mark need for postprocessing in the dynamicFlag attribute */
 
@@ -292,7 +292,7 @@ static SEXP	xxnewcommand(SEXP, SEXP, SEXP, YYLTYPE *);
 static SEXP	xxusermacro(SEXP, SEXP, YYLTYPE *);
 static int	mkMarkup(int);
 static int      mkIfdef(int);
-static int	mkCode(int);
+static int	mkCode(char);
 static int	mkText(int);
 static int	mkVerb(int);
 static int 	mkComment(int);
@@ -3458,9 +3458,10 @@ static void FreeParseBuffers(void)
 }
 
 
-static int xxgetc(void)
+static char xxgetc(void)
 {
-    int c, oldpos;
+    char c;
+    int oldpos;
 
     do {
         if (npush) {
@@ -3514,7 +3515,7 @@ static int xxgetc(void)
     return c;
 }
 
-static int xxungetc(int c)
+static char xxungetc(char c)
 {
     /* this assumes that c was the result of xxgetc; if not, some edits will be needed */
     if (c == END_MACRO) macrolevel++;
@@ -4174,18 +4175,18 @@ static int mkComment(int c)
 	}					\
     } while (0)
 
-static int closingRawStringDelim(int c)
+static char closingRawStringDelim(char c)
 {
     switch(c) {
     case '(': return ')';
     case '{': return '}';
     case '[': return ']';
     case '|': return '|';
-    default:  return 0;
+    default:  return '\0';
     }
 }
 
-static int mkCode(int c)
+static int mkCode(char c)
 {
     std::string text;
 
@@ -4199,15 +4200,15 @@ static int mkCode(int c)
     	    int lookahead = xxgetc();
 	    if (lookahead == '"' || lookahead == '\'') {
 		TEXT_PUSH(c);
-		int quote = lookahead;
+		char quote = lookahead;
 		parseState.xxinRString = quote;
     	    	parseState.xxQuoteLine = parseState.xxlineno;
     	    	parseState.xxQuoteCol  = parseState.xxcolno;
 		TEXT_PUSH(quote);
 		int ndash = 0;
 		EAT_DASHES(ndash);
-		int delim = closingRawStringDelim(c);
-		if (delim != 0) {
+		char delim = closingRawStringDelim(c);
+		if (delim != '\0') {
 		    int done = FALSE;
 		    do {
 			EAT_CHARS_TO_DELIM_OR_EOF(delim);
@@ -4219,18 +4220,18 @@ static int mkCode(int c)
 				done = TRUE; // close quote is handled below
 			}
 			else done = TRUE; // EOF; move on
-		    } while (! done);
+		    } while (!done);
 		}
 	    }
 	    else xxungetc(lookahead);
 	}
 
-	int escaped = 0;
+	bool escaped = false;
     	if (c == '\\') {
     	    int lookahead = xxgetc();
     	    if (lookahead == '\\' || lookahead == '%') {
     	         c = lookahead;
-    	         escaped = 1;
+    	         escaped = true;
     	    } else xxungetc(lookahead);
     	}
     	if ((!escaped && c == '%') || c == R_EOF) break;
@@ -4244,7 +4245,7 @@ static int mkCode(int c)
     		    if (lookahead == parseState.xxinRString || lookahead == '\\') {	
     	    	    	TEXT_PUSH(c);
     	    	    	c = lookahead;
-    	    	    	escaped = 1;
+    	    	    	escaped = true;
     	    	    } else {
     	    	    	xxungetc(lookahead); /* put back the 4th char */
     	    	    	xxungetc('\\');	     /* and the 3rd */
@@ -4252,7 +4253,7 @@ static int mkCode(int c)
     	    	} else if (lookahead == parseState.xxinRString) { /* There could be one or two before this */
     	    	    TEXT_PUSH(c);
     	    	    c = lookahead;
-    	    	    escaped = 1;
+    	    	    escaped = true;
     	    	} else if (!escaped && (lookahead == 'l' || lookahead == 'v')) { 
     	    	    /* assume \link or \var; this breaks vertical tab, but does anyone ever use that? */
     	    	    xxungetc(lookahead);
@@ -4264,7 +4265,7 @@ static int mkCode(int c)
     	} else {
     	    if (c == '#') {
     	    	do {
-    	    	    int escaped = 0;
+    	    	    bool escaped = false;
     	    	    TEXT_PUSH(c);
     	    	    c = xxgetc();
     	    	    if (c == '\\') {

@@ -105,7 +105,7 @@ namespace CXXR
     {
         unsigned int width = R_print.na_width;
         if (string != NA_STRING)
-            width = Rstrlen(string, true) + 2;
+            width = Rstrlen(string, '"') + 2;
         return std::max(minwidth, width);
     }
 } // namespace CXXR

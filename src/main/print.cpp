@@ -900,7 +900,7 @@ attribute_hidden void R::PrintValueRec(SEXP s, R_PrintData *data)
 	break;
     case CHARSXP:
 	Rprintf("<CHARSXP: ");
-	Rprintf("%s", EncodeString(s, 0, '"', Rprt_adj_left));
+	Rprintf("%s", EncodeString(s, 0, true, Rprt_adj_left));
 	Rprintf(">\n");
 	/* skip attribute printing for CHARSXP; they are used */
 		   /* in managing the CHARSXP cache. */

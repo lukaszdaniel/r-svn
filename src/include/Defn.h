@@ -2063,10 +2063,11 @@ void R_try_clear_args_refcnt(SEXP);
 wchar_t *R_getFullPathNameW(const wchar_t *);
 char *R_getFullPathName(const char *);
 
-int Rstrwid(const char *str, int slen, cetype_t ienc, int quote);
-int Rstrlen(SEXP, int);
+int Rstrwid(const char *str, int slen, cetype_t ienc, char quote);
+int Rstrlen(SEXP, char);
 const char *EncodeRaw(Rbyte, const char *);
-const char *EncodeString(SEXP, int, int, Rprt_adj);
+const char *EncodeString(SEXP, int, bool, Rprt_adj);
+const char *EncodeStringWithQuote(SEXP, int, char, Rprt_adj);
 const char *EncodeReal2(double, int, int, int);
 const char *EncodeChar(SEXP);
 

@@ -471,7 +471,7 @@ const char *Rf_EncodeComplex(Rcomplex x, int wr, int dr, int er, int wi, int di,
    This supported embedded nuls when we had those.
  */
 attribute_hidden
-int R::Rstrwid(const char *str, int slen, cetype_t ienc, int quote)
+int R::Rstrwid(const char *str, int slen, cetype_t ienc, char quote)
 {
     const char *p = str;
     int len = 0, i;
@@ -603,7 +603,7 @@ int R::Rstrwid(const char *str, int slen, cetype_t ienc, int quote)
 
 /* Match what EncodeString does with encodings */
 attribute_hidden
-int R::Rstrlen(SEXP s, int quote)
+int R::Rstrlen(SEXP s, char quote)
 {
     cetype_t ienc = getCharCE(s);
     if (ienc == CE_UTF8 || ienc == CE_BYTES)
@@ -626,7 +626,13 @@ int R::Rstrlen(SEXP s, int quote)
  */
 
 attribute_hidden
-const char *R::EncodeString(SEXP s, int w, int quote, Rprt_adj justify)
+const char *R::EncodeString(SEXP s, int w, bool quote, Rprt_adj justify)
+{
+    return EncodeStringWithQuote(s, w, quote ? '"' : 0, justify);
+}
+
+attribute_hidden
+const char *R::EncodeStringWithQuote(SEXP s, int w, char quote, Rprt_adj justify)
 {
     int i, cnt;
     const char *p; char *q;

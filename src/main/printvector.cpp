@@ -345,10 +345,7 @@ attribute_hidden void R::printVector(SEXP x, int indx, bool quote)
 	    printRealVectorS(x, n_pr, indx);
 	    break;
 	case STRSXP:
-	    if (quote)
-		printStringVectorS(x, n_pr, true, indx);
-	    else
-		printStringVectorS(x, n_pr, false, indx);
+	    printStringVectorS(x, n_pr, quote, indx);
 	    break;
 	case CPLXSXP:
 	    printComplexVectorS(x, n_pr, indx);
@@ -483,7 +480,6 @@ static void printNamedRawVectorS(SEXP x, R_xlen_t n, SEXP names)
 attribute_hidden
 void R::printNamedVector(SEXP x, SEXP names, bool quote, const char *title)
 {
-
     if (title != NULL)
 	 Rprintf("%s\n", title);
 

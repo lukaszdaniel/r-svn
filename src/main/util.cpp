@@ -1212,7 +1212,8 @@ attribute_hidden SEXP do_encodeString(SEXP call, SEXP op, SEXP args, SEXP rho)
     GCStackRoot<> ans;
     SEXP x, s;
     R_xlen_t i, len;
-    int w, quote = 0, justify;
+    int w, justify;
+    char quote = 0;
     const char *cs;
     CXXR::RAllocStack::Scope rscope; // translateChar
 
@@ -1268,11 +1269,12 @@ attribute_hidden SEXP do_encodeString(SEXP call, SEXP op, SEXP args, SEXP rho)
 	if(na || s != NA_STRING) {
 	    cetype_t ienc = getCharCE(s);
 	    if(ienc == CE_UTF8) {
-		const char *ss = EncodeString(s, w-1000000, quote,
-					      (Rprt_adj) justify);
+		const char *ss = EncodeStringWithQuote(s, w-1000000, quote,
+						       (Rprt_adj) justify);
 		SET_STRING_ELT(ans, i, mkCharCE(ss, ienc));
 	    } else {
-		const char *ss = EncodeString(s, w, quote, (Rprt_adj) justify);
+		const char *ss = EncodeStringWithQuote(s, w, quote,
+						       (Rprt_adj) justify);
 		SET_STRING_ELT(ans, i, mkChar(ss));
 	    }
 	}

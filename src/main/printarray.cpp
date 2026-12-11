@@ -385,7 +385,6 @@ void R::printMatrix(SEXP x, int offset, SEXP dim, bool quote, int right,
 	printComplexMatrix(x, offset, r_pr, r, c_pr, rl, cl, rn, cn, true);
 	break;
     case STRSXP:
-	if (quote) quote = '"';
 	printStringMatrix(x, offset, r_pr, r, c_pr, quote, right, rl, cl, rn, cn, true);
 	break;
     case RAWSXP:
@@ -510,7 +509,6 @@ void R::printArray(SEXP x, SEXP dim, bool quote, int right, SEXP dimnames)
 		printComplexMatrix(x, i * b, use_nr, nr, use_nc, dn0, dn1, rn, cn, do_ij);
 		break;
 	    case STRSXP:
-		if (quote) quote = '"';
 		printStringMatrix (x, i * b, use_nr, nr, use_nc,
 				   quote, right, dn0, dn1, rn, cn, do_ij);
 		break;
