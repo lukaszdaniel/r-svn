@@ -96,7 +96,7 @@ SEXP msgWindow(SEXP sdev, SEXP stype)
 
 #include <R_ext/GraphicsEngine.h>
 
-SEXP devAskNewPage(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP devAskNewPage(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     pGEDevDesc gdd = GEcurrentDevice();
     bool oldask = gdd->ask;

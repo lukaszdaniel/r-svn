@@ -214,9 +214,11 @@ static Array subarray(Array a, int index)
 	case 4:
 	    offset *= DIM(a)[DIM_LENGTH(a) - 4 + 1];
 	    ARRAY3(b) = ARRAY3(a) + offset;
+	/* fall through */
 	case 3:
 	    offset *= DIM(a)[DIM_LENGTH(a) - 3 + 1];
 	    ARRAY2(b) = ARRAY2(a) + offset;
+	/* fall through */
 	case 2:
 	    offset *= DIM(a)[DIM_LENGTH(a) - 2 + 1];
 	    ARRAY1(b) = ARRAY1(a) + offset;

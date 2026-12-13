@@ -126,7 +126,7 @@ void xdrmem_create(XDR *xdrs, caddr_t addr, u_int size, enum xdr_op op)
 	xdrs->x_handy = size;
 }
 
-static void xdrmem_destroy(XDR *xdrs)
+static void xdrmem_destroy(XDR * /*xdrs*/)
 {
 }
 
@@ -192,7 +192,7 @@ static long *xdrmem_inline(register XDR *xdrs, u_int len)
 {
 	long *buf = 0;
 
-	if (xdrs->x_handy >= len) {
+	if (xdrs->x_handy >= (int) len) {
 		xdrs->x_handy -= len;
 		buf = (long *) xdrs->x_private;
 		xdrs->x_private += len;

@@ -2686,7 +2686,7 @@ SEXP L_segments(SEXP x0, SEXP y0, SEXP x1, SEXP y1, SEXP arrow)
     return R_NilValue;
 }
 
-static int getArrowN(SEXP x1, SEXP x2, SEXP xnm1, SEXP xn, 
+static int getArrowN(SEXP /*x1*/, SEXP x2, SEXP xnm1, SEXP xn, 
 		     SEXP y1, SEXP y2, SEXP ynm1, SEXP yn)
 {      
     int nx2, nxnm1, nxn, ny1, ny2, nynm1, nyn, maxn;
@@ -3865,7 +3865,7 @@ SEXP L_textBounds(SEXP label, SEXP x, SEXP y,
 		    REAL(theta)[0], false);
 }
 
-static SEXP symbolCoords(double *x, double *y, int n, pGEDevDesc dd)
+static SEXP symbolCoords(double *x, double *y, int n, pGEDevDesc /*dd*/)
 {
     SEXP result = PROTECT(ListVector::create(2));
     SEXP xs = PROTECT(RealVector::create(n));

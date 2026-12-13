@@ -146,16 +146,9 @@ static bool isnumber(std::string_view b, unsigned int i) noexcept
 
 static bool is_zero(std::string_view b, unsigned int i)
 {
-    char *stopstring;
-    double x;
-    unsigned int j = i;
-    char *charnum = (char*)calloc(sizeof(char),b.size()+1);
-    while(i<b.size()){
-        charnum[i-j] = b[i];
-        i++;
-    }
-    x = strtod(charnum, &stopstring);
-    free(charnum);
+    std::string charnum(b.substr(i));
+    double x = strtod(charnum.c_str(), nullptr);
+
     return (x < too_small);
 }
 

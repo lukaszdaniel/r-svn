@@ -64,8 +64,8 @@ static double DO_SEARCH_FUN(_dist_PARS_DECL_)
     R_DBG_printf(" do_search(y=%g, z=%15.10g %s p = %15.10g) --> search to %s",
 		 y, *z, (lower_tail ? ">=" : "<"), p, (left ? "left" : "right"));
     if(incr > 1)
-	 R_DBG_printf(", incr = %.0f\n", incr);
-    else R_DBG_printf("\n");
+	 {R_DBG_printf(", incr = %.0f\n", incr);}
+    else {R_DBG_printf("\n");}
 
     if(left) {	// (lower_tail, *z >= p)  or  (upper tail, *z < p): search to the __left__
 #if !defined(MATHLIB_STANDALONE) || defined(DEBUG_qbinom)
@@ -150,8 +150,8 @@ static double DO_SEARCH_FUN(_dist_PARS_DECL_)
       /*   if (p_n == 0) return 0;		*/			\
       /*  if (p_n == 1) return ML_POSINF;	*/			\
       /* end{_OLD_} */							\
-	if (p_n == 0) R_DBG_printf("** p_n == 0: _NO LONGER_ returning 0"); \
-	if (p_n == 1) R_DBG_printf("** p_n == 1: _NO LONGER_ returning +Inf"); \
+	if (p_n == 0) {R_DBG_printf("** p_n == 0: _NO LONGER_ returning 0");} \
+	if (p_n == 1) {R_DBG_printf("** p_n == 1: _NO LONGER_ returning +Inf");} \
     } else								\
 	p_n = p;							\
     /* temporary hack :  __New: On 2020-08-26,  only give message but do *NOT* early return: */	\

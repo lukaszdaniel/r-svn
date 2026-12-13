@@ -2997,13 +2997,14 @@ bool X11DeviceDriver(pDevDesc dd,
 			 int xpos, int ypos,
 			 const char *title,
 			 int useCairo,
-			 int /*antialias*/,
+			 int antialias,
 			 const char *family,
 			 const char *symbolfamily,
 			 bool usePUA)
 {
     pX11Desc xd;
     const char *fn;
+    (void) antialias; /* unused if !HAVE_WORKING_X11_CAIRO */
 
     xd = Rf_allocX11DeviceDesc(pointsize);
     if (!xd) return false;

@@ -80,7 +80,7 @@ static R_INLINE bool isOrdered_int(SEXP s)
 /* model.frame(terms, rownames, variables, varnames, */
 /*             dots, dotnames, subset, na.action) */
 
-SEXP modelframe(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP modelframe(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP rho)
 {
     SEXP terms, variables, varnames, dots, dotnames;
     GCStackRoot<> data, names, na_action;
@@ -270,7 +270,7 @@ static void checkCodes(SEXP var, int n, SEXP contrast, int ivar)
     }
 }
 
-static void firstfactor(double *x, int nrx, int ncx,
+static void firstfactor(double *x, int nrx, int /*ncx*/,
 			double *c, int nrc, int ncc, int *v, int adj)
 {
     double *cj, *xj;
@@ -301,7 +301,7 @@ static void addfactor(double *x, int nrx, int ncx,
     }
 }
 
-static void firstvar(double *x, int nrx, int ncx, double *c, int nrc, int ncc)
+static void firstvar(double *x, int nrx, int /*ncx*/, double *c, int nrc, int ncc)
 {
     double *cj, *xj;
 
@@ -355,7 +355,7 @@ static SEXP ColumnNames(SEXP x)
 }
 
 // called from R as  .Externals2(C_modelmatrix, t, data)
-SEXP modelmatrix(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP modelmatrix(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP rho)
 {
     SEXP terms, vars, vnames;
     GCStackRoot<> expr, factors, assign;

@@ -238,6 +238,7 @@ SEXP runmed(SEXP sx, SEXP stype, SEXP sk, SEXP end, SEXP naAct, SEXP printLev)
         case NA_BIG_alternate_M:
 	    NA_pos = false; // <<-- "M"inus: *not* positive
 	    // no break; --> continue
+        /* fall through */
         case NA_BIG_alternate_P: {
 	    xx = (double *) R_alloc(n, sizeof(double));
 	    for(R_xlen_t i=0; i < n; i++) {

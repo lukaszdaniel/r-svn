@@ -289,7 +289,7 @@ static SEXP R_find_method(SEXP mlist, const char *class_, SEXP fname)
     return value;
 }
 
-SEXP R_quick_method_check(SEXP args, SEXP mlist, SEXP fdef)
+SEXP R_quick_method_check(SEXP args, SEXP mlist, SEXP /*fdef*/)
 {
     /* Match the list of args to the methods list. */
     SEXP object, methods, value, retValue = R_NilValue;
@@ -320,7 +320,7 @@ SEXP R_quick_method_check(SEXP args, SEXP mlist, SEXP fdef)
     return(retValue);
 }
 
-SEXP R_quick_dispatch(SEXP args, SEXP genericEnv, SEXP fdef)
+SEXP R_quick_dispatch(SEXP args, SEXP genericEnv, SEXP /*fdef*/)
 {
     /* Match the list of (possibly promised) args to the methods table. */
     static SEXP  R_allmtable = NULL, R_siglength;
@@ -406,7 +406,7 @@ SEXP R_quick_dispatch(SEXP args, SEXP genericEnv, SEXP fdef)
 
 /* call some S language functions */
 
-static SEXP R_S_MethodsListSelectCleanup(SEXP err, void *data)
+static SEXP R_S_MethodsListSelectCleanup(SEXP /*err*/, void *data)
 {
     SEXP fname = (SEXP) data;
     error(_("S language method selection did not return normally when called from internal dispatch for function '%s'"),
@@ -732,7 +732,7 @@ SEXP R_M_setPrimitiveMethods(SEXP fname, SEXP op, SEXP code_vec,
     // -> ../../../main/objects.c
 }
 
-static SEXP R_nextMethodCallCleanup(SEXP err, void *data)
+static SEXP R_nextMethodCallCleanup(SEXP err, void * /*data*/)
 {
     Rf_error(_("error in evaluating a 'primitive' next method: %s"),
 	     CHAR(STRING_ELT(R_conditionMessage(err), 0)));

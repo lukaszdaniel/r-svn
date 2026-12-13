@@ -150,12 +150,9 @@ static int ConsoleGetchar(void)
 /* used by scan() */
 static int ConsoleGetcharWithPushBack(Rconnection con)
 {
-    char *curLine;
-    int c;
-
     if(con->nPushBack > 0) {
-	curLine = con->PushBack[con->nPushBack-1];
-	c = curLine[con->posPushBack++];
+	char *curLine = con->PushBack[con->nPushBack-1];
+	int c = curLine[con->posPushBack++];
 	if(con->posPushBack >= strlen(curLine)) {
 	    /* last character on a line, so pop the line */
 	    free(curLine);

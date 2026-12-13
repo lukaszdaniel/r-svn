@@ -1467,8 +1467,6 @@ String *CXXR::CXXR_allocCharsxp(const std::string &name, cetype_t encoding, bool
     size_t n_elem = name.length();
     if (n_elem > R_XLEN_T_MAX)
         error(_("cannot allocate vector of length %lld"), (long long)length);
-    else if (n_elem < 0)
-        error("%s", _("negative length vectors are not allowed"));
 
     return String::create(name, encoding, isAscii);
 }

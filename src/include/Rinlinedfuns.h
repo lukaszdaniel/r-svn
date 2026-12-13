@@ -928,6 +928,7 @@ INLINE_FUN Rboolean Rf_isNumeric(SEXP s)
     switch(TYPEOF(s)) {
     case INTSXP:
 	if (inherits(s,"factor")) return FALSE;
+	/* fall through */
     case LGLSXP:
     case REALSXP:
 	return TRUE;
@@ -942,6 +943,7 @@ INLINE_FUN Rboolean Rf_isNumber(SEXP s)
     switch(TYPEOF(s)) {
     case INTSXP:
 	if (inherits(s,"factor")) return FALSE;
+	/* fall through */
     case LGLSXP:
     case REALSXP:
     case CPLXSXP:

@@ -807,7 +807,7 @@ static bool shouldBuffer(int fd) {
 #ifdef HAVE_SYS_STAT_H
     struct stat sb;
     int err = fstat(fd, &sb);
-    return (err ? FALSE : S_ISREG(sb.st_mode));
+    return (err ? false : S_ISREG(sb.st_mode));
 #else
     return FALSE;
 #endif
@@ -819,7 +819,7 @@ static bool isDir(FILE *fd)
 #ifdef HAVE_SYS_STAT_H
     struct stat sb;
     int err = fstat(fileno(fd), &sb);
-    return (err ? FALSE : S_ISDIR(sb.st_mode));
+    return (err ? false : S_ISDIR(sb.st_mode));
 #else
     return FALSE;
 #endif
@@ -5346,7 +5346,7 @@ attribute_hidden SEXP do_readchar(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 	warning("%s", _("can only read in bytes in a non-UTF-8 MBCS locale" ));
     ans = StringVector::create(n);
     if(!isRaw && con->text &&
-       (con->buff || con->nPushBack >= 0 || con->inconv))
+       (con->buff /*|| con->nPushBack >= 0*/ || con->inconv))
 
 	/* could be turned into runtime error */
 	warning(_("text connection used with %s(), results may be incorrect"),

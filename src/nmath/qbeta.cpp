@@ -343,10 +343,14 @@ maybe_swap:
 	(!swap_tail && u >= -exp(4*log_q_cut) && pp / qq < 1000.) // ==> "swap now"
 	   )) {
 	if(swap_tail)
+	{
 	    R_ifDEBUG_printf("\"swap back\" as u = %g >= -exp(log_q_cut);", u);
+	}
 	else
+	{
 	    R_ifDEBUG_printf("\"swap now\" as u = %g >= -exp(4*log_q_cut) && pp/qq = %g < 1000;",
 			     u, pp/qq);
+	}
 	// reverse swap (and typically use_log_x)
 	swap_tail = !swap_tail;
 

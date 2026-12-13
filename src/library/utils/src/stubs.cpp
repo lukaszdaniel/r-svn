@@ -160,10 +160,8 @@ static void R_de_Init(void)
     }
     bool res = R_moduleCdynload("R_de", 1, 1);
     if (!res) error("%s", _("X11 dataentry cannot be loaded"));
-    de_ptr->de = (R_X11DataEntryRoutine) 
-	R_FindSymbol("in_RX11_dataentry", "R_de", NULL);
-    de_ptr->dv = (R_X11DataViewer) 
-	R_FindSymbol("in_R_X11_dataviewer", "R_de", NULL);
+    de_ptr->de = reinterpret_cast<R_X11DataEntryRoutine>(R_FindSymbol("in_RX11_dataentry", "R_de", NULL));
+    de_ptr->dv = reinterpret_cast<R_X11DataViewer>(R_FindSymbol("in_R_X11_dataviewer", "R_de", NULL));
     de_init = 1;
     return;
 }
@@ -234,7 +232,7 @@ SEXP processevents(void)
 }
 
 // formerly in src/main/platform.c
-SEXP fileedit(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP fileedit(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP fn, ti, ed;
     const char **f, **title, *editor;

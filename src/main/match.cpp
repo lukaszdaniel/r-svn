@@ -104,7 +104,7 @@ static R_INLINE SEXP charFromSexp(SEXP s)
     case STRSXP:
 	if (LENGTH(s) == 1)
 	    return STRING_ELT(s, 0);
-	/* fall back to error */
+	/* fall through */
     default:
 	error("%s", _("invalid partial string match"));
     }

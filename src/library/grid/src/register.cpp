@@ -24,6 +24,7 @@
 #include <R_ext/Rdynload.h>
 #include "grid.h"
 
+#define CALLDEF(name, n)  {#name, (DL_FUNC) &name, n}
 #define LCALLDEF(name, n)  {#name, (DL_FUNC) &L_##name, n}
 
 static const R_CallMethodDef callMethods[] = {
@@ -94,16 +95,16 @@ static const R_CallMethodDef callMethods[] = {
     LCALLDEF(fill, 2),
     LCALLDEF(fillStroke, 2),
     LCALLDEF(glyph, 4),
-    {"validUnits", (DL_FUNC) &validUnits, 1},
-    {"constructUnits", (DL_FUNC) &constructUnits, 3},
-    {"asUnit", (DL_FUNC) &asUnit, 1},
-    {"conformingUnits", (DL_FUNC) &conformingUnits, 1},
-    {"matchUnit", (DL_FUNC) &matchUnit, 2},
-    {"addUnits", (DL_FUNC) &addUnits, 2},
-    {"multUnits", (DL_FUNC) &multUnits, 2},
-    {"flipUnits", (DL_FUNC) &flipUnits, 1},
-    {"absoluteUnits", (DL_FUNC) &absoluteUnits, 1},
-    {"summaryUnits", (DL_FUNC) &summaryUnits, 2},
+    CALLDEF(validUnits, 1),
+    CALLDEF(constructUnits, 3),
+    CALLDEF(asUnit, 1),
+    CALLDEF(conformingUnits, 1),
+    CALLDEF(matchUnit, 2),
+    CALLDEF(addUnits, 2),
+    CALLDEF(multUnits, 2),
+    CALLDEF(flipUnits, 1),
+    CALLDEF(absoluteUnits, 1),
+    CALLDEF(summaryUnits, 2),
     { NULL, NULL, 0 }
 };
 

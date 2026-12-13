@@ -129,7 +129,7 @@ namespace CXXR
         return obtain(signature);
     }
 
-    Symbol *Symbol::obtainDotDotSymbol(unsigned int n)
+    Symbol *Symbol::obtainDotDotSymbol(int n)
     {
         if (n < 0)
             Rf_error("%s", _("..n symbol name for a negative n is not permitted"));

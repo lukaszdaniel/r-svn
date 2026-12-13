@@ -23,7 +23,7 @@
 #include <R_ext/Rdynload.h>
 #include <R_ext/Visibility.h>
 
-#define C_DEF(name, n)  {#name, (DL_FUNC) &name, n}
+#define C_DEF(name, n)  {#name, (DL_FUNC) &name, n, NULL}
 
 static const R_CMethodDef CEntries[] = {
 #ifdef Win32
@@ -33,7 +33,7 @@ static const R_CMethodDef CEntries[] = {
     C_DEF(tcltk_init, 1),
     C_DEF(RTcl_ActivateConsole, 0),
 #endif
-    {NULL, NULL, 0}
+    {NULL, NULL, 0, NULL}
 };
 
 #define EXTDEF(name, n)  {#name, (DL_FUNC) &name, n}

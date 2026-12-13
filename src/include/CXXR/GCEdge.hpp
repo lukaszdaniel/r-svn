@@ -108,7 +108,19 @@ namespace CXXR
          *
          * @param depth Indicator whether to perform deep or shallow copy.
          */
-        GCEdge(const GCEdge<T> &source, Duplication depth) : m_target(cloneOrSelf(source.m_target, depth))
+        GCEdge(const GCEdge<T> &source, Duplication depth): m_target(cloneOrSelf(source.m_target, depth))
+        {
+            check_complete_type();
+            GCNode::incRefCount(m_target);
+        }
+
+        /** @brief Shallow copy constructor.
+         *
+         * @param source GCEdge to be copied.  The constructed GCEdge
+         * will point to the same object (if any) as \a source.
+         */
+        GCEdge(const GCEdge<T> &source)
+            : m_target(source.m_target)
         {
             check_complete_type();
             GCNode::incRefCount(m_target);

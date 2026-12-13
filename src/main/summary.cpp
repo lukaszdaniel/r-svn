@@ -969,6 +969,7 @@ attribute_hidden SEXP do_summary(SEXP call, SEXP op, SEXP args, SEXP env)
 		    ans_type = STRSXP;
 		    break;
 		}
+		/* fall through */
 	    default:
 		errorcall(call, R_MSG_type, R_typeToChar(a));
 		return R_NilValue;

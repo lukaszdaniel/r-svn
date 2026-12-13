@@ -244,7 +244,7 @@ static double fcn1(double x, void *arg_info)
 /* Called from optimize() as
  * .External2(C_do_fmin,  function(arg) +/- f(arg, ...), lower, upper, tol)
  * fmin(f, xmin, xmax tol) */
-SEXP do_fmin(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP do_fmin(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP rho)
 {
     args = CDR(args);
     PrintDefaults();
@@ -333,7 +333,7 @@ static double fcn2(double x, void *arg_info)
 }
 
 /* zeroin2(f, ax, bx, f.ax, f.bx, tol, eps, maxiter) */
-SEXP zeroin2(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP zeroin2(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP rho)
 {
     args = CDR(args);
     PrintDefaults();
@@ -581,7 +581,7 @@ static void Cd1fcn(int n, double *x, double *g, void *arg_state)
 }
 
 
-static void Cd2fcn(int nr, int n, double *x, double *h, void *arg_state)
+static void Cd2fcn(int /*nr*/, int n, double *x, double *h, void *arg_state)
 {
     function_info *state = (function_info *) arg_state;
     int j, ind;
@@ -709,7 +709,7 @@ from above in some direction,\n"\
 
 /* NOTE: The actual Dennis-Schnabel algorithm `optif9' is in ../../../appl/uncmin.c */
 
-SEXP nlm(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP nlm(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP rho)
 {
     SEXP value, names, v, R_gradientSymbol, R_hessianSymbol;
 

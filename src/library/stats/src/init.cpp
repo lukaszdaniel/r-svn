@@ -26,7 +26,7 @@
 #include <R_ext/Rdynload.h>
 #include <R_ext/Visibility.h>
 
-#define C_DEF(name, n)  {#name, (DL_FUNC) &name, n}
+#define C_DEF(name, n)  {#name, (DL_FUNC) &name, n, NULL}
 
 static const R_CMethodDef CEntries[]  = {
     C_DEF(loess_raw, 24),
@@ -40,7 +40,7 @@ static const R_CMethodDef CEntries[]  = {
     C_DEF(kmeans_Lloyd, 9),
     C_DEF(kmeans_MacQueen, 9),
     C_DEF(rcont2,  8),
-    {NULL, NULL, 0}
+    {NULL, NULL, 0, NULL}
 };
 
 #define CALLDEF(name, n)  {#name, (DL_FUNC) &name, n}
@@ -255,8 +255,8 @@ static const R_CallMethodDef CallEntries[] = {
 };
 
 /* One could argue that these are calls and so should be F77_CALL */
-#define FDEF(name)  {#name, (DL_FUNC) &F77_NAME(name), sizeof(name ## _types)/sizeof(name ## _types[0]), name ##_types}
-
+#define FDEF_TYPES(name, n)  {#name, (DL_FUNC) &F77_NAME(name), n, name ##_types}
+#define FDEF(name, n)  {#name, (DL_FUNC) &F77_SUB(name), n, NULL}
 
 static R_NativePrimitiveArgType lowesw_types[] = {
     REALSXP, INTSXP, REALSXP, INTSXP};
@@ -265,21 +265,21 @@ static R_NativePrimitiveArgType lowesp_types[] = {
 
 
 static const R_FortranMethodDef FortEntries[] = {
-    FDEF(lowesw),
-    FDEF(lowesp),
-    {"setppr", (DL_FUNC) &F77_NAME(setppr),  6},
-    {"smart",  (DL_FUNC) &F77_NAME(smart),  16},
-    {"pppred", (DL_FUNC) &F77_NAME(pppred),  5},
-    {"setsmu", (DL_FUNC) &F77_NAME(setsmu),  1},
-    {"rbart",  (DL_FUNC) &F77_NAME(rbart),  20},
-    {"bvalus", (DL_FUNC) &F77_NAME(bvalus),  7},
-    {"supsmu", (DL_FUNC) &F77_NAME(supsmu), 10},
-    {"hclust", (DL_FUNC) &F77_NAME(hclust), 10},
-    {"hcass2", (DL_FUNC) &F77_NAME(hcass2),  6},
-    {"kmns",   (DL_FUNC) &F77_NAME(kmns),   17},
-    {"eureka", (DL_FUNC) &F77_NAME(eureka),  6},
-    {"stl",    (DL_FUNC) &F77_NAME(stl),    17},
-    {NULL, NULL, 0}
+    FDEF_TYPES(lowesw, 4),
+    FDEF_TYPES(lowesp, 7),
+    FDEF(setppr, 6),
+    FDEF(smart, 16),
+    FDEF(pppred, 5),
+    FDEF(setsmu, 1),
+    FDEF(rbart, 20),
+    FDEF(bvalus, 7),
+    FDEF(supsmu, 10),
+    FDEF(hclust, 10),
+    FDEF(hcass2, 6),
+    FDEF(kmns, 17),
+    FDEF(eureka, 6),
+    FDEF(stl, 17),
+    {NULL, NULL, 0, NULL}
 };
 
 #define EXTDEF(name, n)  {#name, (DL_FUNC) &name, n}

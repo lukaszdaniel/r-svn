@@ -50,15 +50,13 @@ static void RTcl_dec_refcount(SEXP R_tclobj)
 
 static SEXP makeRTclObject(Tcl_Obj *tclobj)
 {
-    SEXP obj;
-
-    obj = R_MakeExternalPtr(tclobj, R_NilValue, R_NilValue);
+    SEXP obj = R_MakeExternalPtr(tclobj, R_NilValue, R_NilValue);
     Tcl_IncrRefCount(tclobj);
     R_RegisterCFinalizer(obj, RTcl_dec_refcount);
     return obj;
 }
 
-static int R_eval(ClientData clientData,
+static int R_eval(ClientData /*clientData*/,
 		  Tcl_Interp *interp,
 		  int argc,
 		  const char *argv[])
@@ -108,7 +106,7 @@ static int R_eval(ClientData clientData,
    latter assumes that the first hex address is a LANGSXP and the
    second is an ENVSXP. */
 
-static int R_call(ClientData clientData,
+static int R_call(ClientData /*clientData*/,
 		  Tcl_Interp *interp,
 		  int argc,
 		  const char *argv[])
@@ -142,9 +140,9 @@ static int R_call(ClientData clientData,
     return TCL_OK;
 }
 
-static int R_call_lang(ClientData clientData,
+static int R_call_lang(ClientData /*clientData*/,
 		       Tcl_Interp *interp,
-		       int argc,
+		       int /*argc*/,
 		       const char *argv[])
 {
     void *expr, *env; 
@@ -343,8 +341,10 @@ SEXP RTcl_ObjAsCharVector(SEXP args)
     ret = Tcl_ListObjGetElements(RTcl_interp, obj, &count, &elem);
     if (ret != TCL_OK)
 	return RTcl_StringFromObj(args);
+#ifdef TCL_SIZE_MAX
     if (sizeof(Tcl_Size) > sizeof(R_xlen_t) && count > R_XLEN_T_MAX)
 	return RTcl_StringFromObj(args);
+#endif
 
     PROTECT(ans = allocVector(STRSXP, (R_xlen_t) count));
     for (Tcl_Size i = 0 ; i < count ; i++) {
@@ -423,8 +423,10 @@ SEXP RTcl_ObjAsDoubleVector(SEXP args)
     ret = Tcl_ListObjGetElements(RTcl_interp, obj, &count, &elem);
     if (ret != TCL_OK) /* didn't work, return NULL */
 	return R_NilValue;
+#ifdef TCL_SIZE_MAX
     if (sizeof(Tcl_Size) > sizeof(R_xlen_t) && count > R_XLEN_T_MAX)
 	return R_NilValue;
+#endif
 
     ans = allocVector(REALSXP, (R_xlen_t) count);
     for (Tcl_Size i = 0 ; i < count ; i++){
@@ -489,8 +491,10 @@ SEXP RTcl_ObjAsIntVector(SEXP args)
     ret = Tcl_ListObjGetElements(RTcl_interp, obj, &count, &elem);
     if (ret != TCL_OK) /* didn't work, return NULL */
 	return R_NilValue;
+#ifdef TCL_SIZE_MAX
     if (sizeof(Tcl_Size) > sizeof(R_xlen_t) && count > R_XLEN_T_MAX)
 	return R_NilValue;
+#endif
 
     ans = allocVector(INTSXP, (R_xlen_t) count);
     for (Tcl_Size i = 0 ; i < count ; i++){
@@ -545,8 +549,10 @@ SEXP RTcl_ObjAsRawVector(SEXP args)
     /* Then try as list */
     if (Tcl_ListObjGetElements(RTcl_interp, obj, &count, &elem)
 	!= TCL_OK) return R_NilValue;
+#ifdef TCL_SIZE_MAX
     if (sizeof(Tcl_Size) > sizeof(R_xlen_t) && count > R_XLEN_T_MAX)
 	return R_NilValue;
+#endif
 
     PROTECT(ans = allocVector(VECSXP, (R_xlen_t) count));
     for (i = 0 ; i < count ; i++) {

@@ -52,7 +52,7 @@ static void TypeCheck(SEXP s, SEXPTYPE type)
 
 static void FindCutPoints(double low, double high,
 	      double x1, double y1, double z1,
-	      double x2, double y2, double z2,
+	      double x2, double /*y2*/, double z2,
 	      double *x, double *y, double *z,
 	      int *npt)
 {
@@ -488,7 +488,7 @@ static double FacetShade(double *u, double *v)
 /* yields an occlusion compatible ordering. */
 /* Note that we ignore z values when doing this. */
 
-static void DepthOrder(double *z, double *x, double *y, int nx, int ny,
+static void DepthOrder(double * /*z*/, double *x, double *y, int nx, int ny,
 		       double *depth, int *indx)
 {
     int i, ii, j, jj, nx1, ny1;

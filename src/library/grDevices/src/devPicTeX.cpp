@@ -233,10 +233,10 @@ static void SetFont(int face, int size, picTeXDesc *ptd)
     }
 }
 
-static void PicTeX_MetricInfo(int c, 
-			      const pGEcontext gc,
+static void PicTeX_MetricInfo(int /*c*/, 
+			      const pGEcontext /*gc*/,
 			      double* ascent, double* descent,
-			      double* width, pDevDesc dd)
+			      double* width, pDevDesc /*dd*/)
 {
     /* metric information not available => return 0,0,0 */
     *ascent = 0.0;
@@ -265,7 +265,7 @@ static void PicTeX_Clip(double x0, double x1, double y0, double y1,
 {
     picTeXDesc *ptd = (picTeXDesc *) dd->deviceSpecific;
 
-    if(ptd->debug)
+    if (ptd->debug)
 	fprintf(ptd->texfp, "%% Setting Clip Region to %.2f %.2f %.2f %.2f\n",
 		x0, y0, x1, y1);
     ptd->clipleft = x0;
@@ -276,7 +276,7 @@ static void PicTeX_Clip(double x0, double x1, double y0, double y1,
 
 	/* Start a new page */
 
-static void PicTeX_NewPage(const pGEcontext gc,
+static void PicTeX_NewPage(const pGEcontext /*gc*/,
 			   pDevDesc dd)
 {
     picTeXDesc *ptd = (picTeXDesc *) dd->deviceSpecific;
@@ -506,7 +506,7 @@ static void PicTeX_Rect(double x0, double y0, double x1, double y1,
 
 
 static void PicTeX_Circle(double x, double y, double r,
-			  const pGEcontext gc,
+			  const pGEcontext /*gc*/,
 			  pDevDesc dd)
 {
     picTeXDesc *ptd = (picTeXDesc *) dd->deviceSpecific;
@@ -581,7 +581,7 @@ static void textext(const char *str, picTeXDesc *ptd)
 /* Rotated Text */
 
 static void PicTeX_Text(double x, double y, const char *str, 
-			double rot, double hadj, 
+			double rot, double /*hadj*/, 
 			const pGEcontext gc,
 			pDevDesc dd)
 {
@@ -616,23 +616,23 @@ static void PicTeX_Text(double x, double y, const char *str,
     fprintf(ptd->texfp," at %.2f %.2f\n", x, y);
 }
 
-static SEXP PicTeX_setPattern(SEXP pattern, pDevDesc dd) {
+static SEXP PicTeX_setPattern(SEXP /*pattern*/, pDevDesc /*dd*/) {
     return R_NilValue;
 }
 
-static void PicTeX_releasePattern(SEXP ref, pDevDesc dd) {} 
+static void PicTeX_releasePattern(SEXP /*ref*/, pDevDesc /*dd*/) {} 
 
-static SEXP PicTeX_setClipPath(SEXP path, SEXP ref, pDevDesc dd) {
+static SEXP PicTeX_setClipPath(SEXP /*path*/, SEXP /*ref*/, pDevDesc /*dd*/) {
     return R_NilValue;
 }
 
-static void PicTeX_releaseClipPath(SEXP ref, pDevDesc dd) {}
+static void PicTeX_releaseClipPath(SEXP /*ref*/, pDevDesc /*dd*/) {}
 
-static SEXP PicTeX_setMask(SEXP path, SEXP ref, pDevDesc dd) {
+static SEXP PicTeX_setMask(SEXP /*path*/, SEXP /*ref*/, pDevDesc /*dd*/) {
     return R_NilValue;
 }
 
-static void PicTeX_releaseMask(SEXP ref, pDevDesc dd) {}
+static void PicTeX_releaseMask(SEXP /*ref*/, pDevDesc /*dd*/) {}
 
 
 static

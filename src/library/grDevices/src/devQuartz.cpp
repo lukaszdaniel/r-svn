@@ -3631,7 +3631,7 @@ SEXP makeQuartzDefault(void) {
 #include "grDevices.h"
 #include <R_ext/QuartzDevice.h>
 
-SEXP Quartz(SEXP args)
+SEXP Quartz(SEXP /*args*/)
 {
     warning("%s", _("Quartz device is not available on this platform"));
     return R_NilValue;
@@ -3641,7 +3641,7 @@ SEXP makeQuartzDefault(void) {
     return ScalarLogical(FALSE);
 }
 
-QuartzDesc_t Quartz_C(QuartzParameters_t *par, quartz_create_fn_t q_create, int *errorCode)
+QuartzDesc_t Quartz_C(QuartzParameters_t * /*par*/, quartz_create_fn_t /*q_create*/, int *errorCode)
 {
     if (errorCode) errorCode[0] = -1;
     return NULL;

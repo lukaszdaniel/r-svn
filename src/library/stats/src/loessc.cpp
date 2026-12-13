@@ -221,7 +221,7 @@ void loess_ifit(int *parameter, int *a, double *xi, double *vert,
 void loess_ise(double *y, double *x, double *x_evaluate, double *weights,
 	  double *span, int *degree, int *nonparametric,
 	  int *drop_square, int *sum_drop_sqr, double *cell,
-	  int *d, int *n, int *m, double *fit, double *L)
+	  int *d, int *n, int *m, double * /*fit*/, double *L)
 {
     loess_workspace(*d, *n, *span, *degree, *nonparametric, drop_square, *sum_drop_sqr, TRUE);
 
@@ -409,7 +409,7 @@ warning("%s", msg);
 #undef MSG
 
 #ifdef FC_LEN_T
-void F77_SUB(ehg183a)(char *s, int *nc,int *i,int *n,int *inc, FC_LEN_T c1)
+void F77_SUB(ehg183a)(char *s, int *nc,int *i,int *n,int *inc, FC_LEN_T /*c1*/)
 #else
 void F77_SUB(ehg183a)(char *s, int *nc,int *i,int *n,int *inc)
 #endif
@@ -427,7 +427,7 @@ void F77_SUB(ehg183a)(char *s, int *nc,int *i,int *n,int *inc)
 }
 
 #ifdef FC_LEN_T
-void F77_SUB(ehg184a)(char *s, int *nc, double *x, int *n, int *inc, FC_LEN_T c1)
+void F77_SUB(ehg184a)(char *s, int *nc, double *x, int *n, int *inc, FC_LEN_T /*c1*/)
 #else
 void F77_SUB(ehg184a)(char *s, int *nc, double *x, int *n, int *inc)
 #endif

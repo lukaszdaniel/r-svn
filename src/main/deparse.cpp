@@ -628,6 +628,7 @@ static bool needsparens(PPinfo mainop, SEXP arg, unsigned int left,
 		    default:
 			break;
 		    }
+		    /* fall through */
 		case PP_BINARY:
 		case PP_BINARY2:
 		    if (mainop.precedence == PREC_COMPARE &&

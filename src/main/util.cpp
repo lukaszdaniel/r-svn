@@ -2211,8 +2211,8 @@ double R::R_strtod5(const char *str, char **endptr, char dec,
 
    /* optional sign */
     switch (*p) {
-    case '-': sign = -1;
-    case '+': p++;
+    case '-': sign = -1; /* fall through */
+    case '+': p++; /* fall through */
     default: ;
     }
 
@@ -2266,8 +2266,8 @@ double R::R_strtod5(const char *str, char **endptr, char dec,
 	if (*p == 'p' || *p == 'P') {
 	    int expsign = 1;
 	    switch(*++p) {
-	    case '-': expsign = -1;
-	    case '+': p++;
+	    case '-': expsign = -1; /* fall through */
+	    case '+': p++; /* fall through */
 	    default: ;
 	    }
 #define MAX_EXPONENT_PREFIX 9999
@@ -2313,8 +2313,8 @@ double R::R_strtod5(const char *str, char **endptr, char dec,
 	int ndigits = 0;
 	int expsign = 1;
 	switch(*++p) {
-	case '-': expsign = -1;
-	case '+': p++;
+	case '-': expsign = -1; /* fall through */
+	case '+': p++; /* fall through */
 	default: ;
 	}
 	/* The test for n is in response to PR#16358; which was

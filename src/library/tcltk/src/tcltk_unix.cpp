@@ -51,7 +51,7 @@ static void (* OldHandler)(void);
 static bool Tcl_loaded = 0;
 static bool Tcl_lock = 0; /* reentrancy guard */
 
-static void TclSpinLoop(void *data)
+static void TclSpinLoop(void * /*data*/)
 {
     /* In the past, we used
 
@@ -120,12 +120,12 @@ void delTcl(void)
 /* ----- Event loop interface routines -------- */
 static Tcl_Time timeout;
 
-static void RTcl_setupProc(ClientData clientData, int flags)
+static void RTcl_setupProc(ClientData /*clientData*/, int /*flags*/)
 {
     Tcl_SetMaxBlockTime(&timeout);
 }
 
-static int RTcl_eventProc(Tcl_Event *evPtr, int flags)
+static int RTcl_eventProc(Tcl_Event * /*evPtr*/, int /*flags*/)
 {
     fd_set *readMask = R_checkActivity(0 /*usec*/, 1 /*ignore_stdin*/);
 
@@ -136,7 +136,7 @@ static int RTcl_eventProc(Tcl_Event *evPtr, int flags)
     return TRUE;
 }
 
-static void RTcl_checkProc(ClientData clientData, int flags)
+static void RTcl_checkProc(ClientData /*clientData*/, int /*flags*/)
 {
     fd_set *readMask = R_checkActivity(0 /*usec*/, 1 /*ignore_stdin*/);
     RTcl_Event * evPtr;
@@ -205,7 +205,7 @@ static int RTcl_ReadConsole(const char *prompt, unsigned char *buf, int len,
 
 /* Write a text buffer to the console. */
 /* All system output is filtered through this routine. */
-static void RTcl_WriteConsole(const char *buf, int len)
+static void RTcl_WriteConsole(const char *buf, int /*len*/)
 {
     Tcl_Obj *cmd[2];
     char *buf_utf8;

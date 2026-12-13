@@ -198,7 +198,7 @@ namespace CXXR
          * @return a pointer to the created symbol, whose name will be
          * <tt>..</tt><i>n</i>.
          */
-        static Symbol *obtainDotDotSymbol(unsigned int n);
+        static Symbol *obtainDotDotSymbol(int n);
 
         /** @brief Get a pointer to a Symbol for an S3 method.
          *

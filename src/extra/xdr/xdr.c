@@ -391,7 +391,7 @@ bool_t xdr_bytes(register XDR *xdrs, char **cpp, register u_int *sizep, u_int ma
 			(void) fprintf(stderr, "xdr_bytes: out of memory\n");
 			return (FALSE);
 		}
-		/* fall into ... */
+		/* fall through ... */
 
 	case XDR_ENCODE:
 		return (xdr_opaque(xdrs, sp, nodesize));
@@ -521,7 +521,7 @@ bool_t xdr_string(register XDR *xdrs, char **cpp, u_int maxsize)
 			return (FALSE);
 		}
 		sp[size] = 0;
-		/* fall into ... */
+		/* fall through ... */
 
 	case XDR_ENCODE:
 		return (xdr_opaque(xdrs, sp, size));

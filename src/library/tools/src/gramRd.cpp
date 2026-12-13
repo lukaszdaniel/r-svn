@@ -4524,7 +4524,7 @@ static void PopState(void) {
  If there is text then that is read and the other arguments are ignored.
 */
 
-SEXP parseRd(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP parseRd(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     args = CDR(args);
 
@@ -4652,7 +4652,8 @@ SEXP deparseRd(SEXP e, SEXP state)
 		    if (lookahead == '\\' || lookahead == parseState.xxinRString || lookahead == 'l') 
 		    	escape = true;
 		    break;
-		}          /* fall through to % case for non-strings... */    
+		}          /* fall through to % case for non-strings... */
+	    /* fall through */
 	    case '%':
 		if (parseState.xxmode != COMMENTMODE && !parseState.xxinEqn)
 		    escape = true;

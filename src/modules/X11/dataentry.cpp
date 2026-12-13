@@ -304,7 +304,7 @@ static SEXP ssNewVector(SEXPTYPE type, int vlen)
     return (tvec);
 }
 
-SEXP in_RX11_dataentry(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP in_RX11_dataentry(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP colmodes, tnames, tvec, tvec2;
     CXXR::GCStackRoot<> work2;
@@ -446,7 +446,7 @@ SEXP in_RX11_dataentry(SEXP call, SEXP op, SEXP args, SEXP rho)
     return work2;
 }
 
-SEXP in_R_X11_dataviewer(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP in_R_X11_dataviewer(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP stitle;
     SEXPTYPE type;
@@ -1297,25 +1297,26 @@ static void handlechar(DEstruct DE, const char *text)
 	for(i = 0; i < cnt; i++) {
 	    switch (wcs[i]) {
 	    case L'-':
-		if (nneg == 0) nneg++; else goto donehc;
+		if (nneg == 0) nneg++; else { bell(); return; }
 	    break;
 	    case L'.':
-		if (ndecimal == 0) ndecimal++; else goto donehc;
+		if (ndecimal == 0) ndecimal++; else { bell(); return; }
 	    break;
 	    case L'e':
 	    case L'E':
 		if (ne == 0) {
 		    nneg = ndecimal = 0;	/* might have decimal in exponent */
 		    ne++;
-		} else goto donehc;
+		} else { bell(); return; }
 	    break;
 	    case L'N':
-		if(nneg) goto donehc;
+		if (nneg) { bell(); return; }
+	    /* fall through */
 	    case L'I':
 		inSpecial++;
 	    break;
 	    default:
-		if (!inSpecial && !iswdigit(wcs[i])) goto donehc;
+		if (!inSpecial && !iswdigit(wcs[i])) { bell(); return; }
 		break;
 	    }
 	}
@@ -1324,16 +1325,16 @@ static void handlechar(DEstruct DE, const char *text)
 	const char *mbs = text;
 	int i, cnt = (int) mbsrtowcs(wcs, (const char **)&mbs, (int) strlen(text)+1, NULL);
 	for(i = 0; i < cnt; i++) {
-	    if (iswspace(wcs[i])) goto donehc;
+	    if (iswspace(wcs[i])) { bell(); return; }
 	    if (clength == 0 && wcs[i] != L'.' && !iswalpha(wcs[i]))
-		goto donehc;
-	    else if (wcs[i] != L'.' && !iswalnum(wcs[i])) goto donehc;
+		{ bell(); return; }
+	    else if (wcs[i] != L'.' && !iswalnum(wcs[i])) { bell(); return; }
 	}
     }
 
     if (clength+int(strlen(text)) > BOOSTED_BUF_SIZE - R_MB_CUR_MAX - 1) {
 	warning("%s", _("dataentry: expression too long"));
-	goto donehc;
+	bell(); return;
     }
 
     /* as originally written, this left an undefined byte at
@@ -1345,9 +1346,6 @@ static void handlechar(DEstruct DE, const char *text)
     clength += j;
     printstring(DE, buf, clength, DE->crow, DE->ccol, 1);
     return;
-
- donehc:
-    bell();
 }
 
 static void printlabs(DEstruct DE)
@@ -1542,7 +1540,7 @@ static void eventloop(DEstruct DE)
     }
 }
 
-static void R_ProcessX11Events(void *data)
+static void R_ProcessX11Events(void * /*data*/)
 {
     caddr_t temp;
     DEstruct DE = NULL;
@@ -1605,12 +1603,12 @@ static void R_ProcessX11Events(void *data)
     }
 }
 
-static int doMouseDown(DEstruct DE, DEEvent * event)
+static int doMouseDown(DEstruct DE, DEEvent * /*event*/)
 {
     return findcell(DE);
 }
 
-static void doSpreadKey(DEstruct DE, int key, DEEvent * event)
+static void doSpreadKey(DEstruct DE, int /*key*/, DEEvent * event)
 {
     KeySym iokey;
     const char *text = "";
@@ -1864,7 +1862,7 @@ static int R_X11Err(Display *dsp, XErrorEvent *event)
 }
 
 
-NORET static int R_X11IOErr(Display *dsp)
+NORET static int R_X11IOErr(Display * /*dsp*/)
 {
     error("%s", _("X11 fatal IO error: please save work and shut down R"));
 }
@@ -2285,7 +2283,7 @@ static void drawtext(DEstruct DE, int xpos, int ypos, const char *text, int len)
     Rsync(DE);
 }
 
-static void Rsync(DEstruct DE)
+static void Rsync(DEstruct /*DE*/)
 {
     XSync(iodisplay, 0);
 }
@@ -2308,7 +2306,7 @@ static int textwidth(DEstruct DE, const char *text)
 
 /* Menus */
 
-void popupmenu(DEstruct DE, int x_pos, int y_pos, int col, int row)
+void popupmenu(DEstruct DE, int x_pos, int y_pos, int col, int /*row*/)
 {
     int i, popupcol = col + DE->colmin - 1;
     unsigned int button;
@@ -2480,7 +2478,7 @@ done:
     highlightrect(DE);
 }
 
-void popdownmenu(DEstruct DE)
+void popdownmenu(DEstruct /*DE*/)
 {
     XUnmapWindow(iodisplay, menuwindow);
     XUnmapSubwindows(iodisplay, menuwindow);

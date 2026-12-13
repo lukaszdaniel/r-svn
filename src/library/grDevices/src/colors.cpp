@@ -1363,6 +1363,7 @@ static rcolor rgb2col(const char *rgb)
     switch (strlen(rgb)) {
     case 9:
 	a = 16 * hexdigit(rgb[7]) + hexdigit(rgb[8]);
+    /* fall through */
     case 7:
 	r = 16 * hexdigit(rgb[1]) + hexdigit(rgb[2]);
 	g = 16 * hexdigit(rgb[3]) + hexdigit(rgb[4]);
@@ -1371,6 +1372,7 @@ static rcolor rgb2col(const char *rgb)
     case 5: 
 	// Equivalent to 16 * hexdigit(rgb[4]) + hexdigit(rgb[4]);
 	a = (16 + 1) * hexdigit(rgb[4]);
+    /* fall through */
     case 4:
 	r = (16 + 1) * hexdigit(rgb[1]);
 	g = (16 + 1) * hexdigit(rgb[2]);

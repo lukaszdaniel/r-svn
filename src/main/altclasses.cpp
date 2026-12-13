@@ -1408,9 +1408,9 @@ attribute_hidden SEXP do_mmap_file(SEXP /*call*/, SEXP /*op*/, SEXP args,
 	    error(_("type '%s' is not supported"), typestr);
     }    
 
-    bool ptrOK = (sptrOK == R_NilValue ? TRUE : asLogicalNA(sptrOK, FALSE));
-    bool wrtOK = (swrtOK == R_NilValue ? FALSE : asLogicalNA(swrtOK, FALSE));
-    bool serOK = (sserOK == R_NilValue ? FALSE : asLogicalNA(sserOK, FALSE));
+    bool ptrOK = (sptrOK == R_NilValue ? true : asLogicalNA(sptrOK, FALSE));
+    bool wrtOK = (swrtOK == R_NilValue ? false : asLogicalNA(swrtOK, FALSE));
+    bool serOK = (sserOK == R_NilValue ? false : asLogicalNA(sserOK, FALSE));
 
     if (TYPEOF(file) != STRSXP || LENGTH(file) != 1 || file == NA_STRING)
 	error(_("invalid '%s' argument"), "file");

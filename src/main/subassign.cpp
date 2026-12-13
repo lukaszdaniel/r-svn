@@ -535,7 +535,7 @@ static int SubassignTypeFix(SEXP *x, SEXP *y, R_xlen_t stretch,
             UNPROTECT(1);
             return which;
         }
-
+    /* fall through */
     default:
 	error(_("incompatible types (from %s to %s) in subassignment type fix"),
 	      R_typeToChar(*x), R_typeToChar(*y));

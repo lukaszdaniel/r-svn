@@ -68,7 +68,7 @@ SEXP useGroup(SEXP args)
     return R_NilValue;
 }
 
-SEXP devUp(SEXP args) {
+SEXP devUp(SEXP /*args*/) {
     pDevDesc dd = GEcurrentDevice()->dev;
     double left, right, bottom, top;
 

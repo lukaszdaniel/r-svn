@@ -757,9 +757,9 @@ static RotatedTextItem *XRotRetrieveFromCache(Display *dpy, XFontStruct *font,
     }
 
     if(item)
-	DEBUG_PRINT1("**Found target in cache.\n");
+	{DEBUG_PRINT1("**Found target in cache.\n");}
     if(!item)
-	DEBUG_PRINT1("**No match in cache.\n");
+	{DEBUG_PRINT1("**No match in cache.\n");}
 
     /* no match */
     if(!item) {
@@ -1212,8 +1212,8 @@ static void XRotAddToLinkedList(Display *dpy, RotatedTextItem *item)
 	DEBUG_PRINT2("Removed %ld bytes\n", i1->size);
 
 	if(i1->font_name!=NULL)
-	    DEBUG_PRINT5("  (`%s'\n   %s\n   angle=%f align=%d)\n",
-			 i1->text, i1->font_name, i1->angle, i1->align);
+	    {DEBUG_PRINT5("  (`%s'\n   %s\n   angle=%f align=%d)\n",
+			 i1->text, i1->font_name, i1->angle, i1->align);}
 
 #ifdef CACHE_FID
 	if(i1->font_name==NULL)
@@ -1970,9 +1970,9 @@ static RotatedTextItem
     }
 
     if(item)
-	DEBUG_PRINT1("**Found target in cache.\n");
+	{DEBUG_PRINT1("**Found target in cache.\n");}
     if(!item)
-	DEBUG_PRINT1("**No match in cache.\n");
+	{DEBUG_PRINT1("**No match in cache.\n");}
 
     /* no match */
     if(!item) {

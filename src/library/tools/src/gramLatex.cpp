@@ -3111,7 +3111,7 @@ static void PopState(void) {
  If there is text then that is read and the other arguments are ignored.
 */
 
-SEXP parseLatex(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP parseLatex(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     args = CDR(args);
 

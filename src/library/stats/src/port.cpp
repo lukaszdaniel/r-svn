@@ -93,8 +93,8 @@ double F77_NAME(dd7tpr)(int *p, const double x[], const double y[])
 #ifdef __cplusplus
 extern "C"
 #endif
-void F77_NAME(ditsum)(const double d[], const double g[],
-		      int iv[], const int *liv, const int *lv,
+void F77_NAME(ditsum)(const double /*d[]*/, const double /*g[]*/,
+		      int iv[], const int * /*liv*/, const int * /*lv*/,
 		      const int *n, double v[], const double x[])
 {
     int i, nn = *n;
@@ -218,21 +218,21 @@ void F77_NAME(divset)(const int *Alg, int iv[], const int *Liv,
 }
 
 /* dn2cvp... prints covariance matrix. */
-void F77_NAME(dn2cvp)(const int iv[], int *liv, int *lv, int *p,
-		      const double v[])
+void F77_NAME(dn2cvp)(const int /*iv[]*/, int * /*liv*/, int * /*lv*/, int * /*p*/,
+		      const double /*v[]*/)
 {
 				/* Done elsewhere */
 }
 
 /* dn2rdp... prints regression diagnostics for mlpsl and nl2s1. */
-void F77_NAME(dn2rdp)(const int iv[], int *liv, int *lv, int *n,
-		      const double rd[], const double v[])
+void F77_NAME(dn2rdp)(const int /*iv[]*/, int * /*liv*/, int * /*lv*/, int * /*n*/,
+		      const double /*rd[]*/, const double /*v[]*/)
 {
 				/* Done elsewhere */
 }
 
 /* ds7cpr... prints linear parameters at solution. */
-void F77_NAME(ds7cpr)(const double c[], const int iv[], int *l, int *liv)
+void F77_NAME(ds7cpr)(const double /*c[]*/, const int /*iv[]*/, int * /*l*/, int * /*liv*/)
 {
 				/* Done elsewhere */
 }

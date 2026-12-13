@@ -330,7 +330,7 @@ int pureNullUnit(SEXP unit, int index, pGEDevDesc dd) {
  */
 
 double evaluateGrobUnit(double value, SEXP initialGrob,
-			double vpwidthCM, double vpheightCM,
+			double /*vpwidthCM*/, double /*vpheightCM*/,
 			int nullLMode, int nullAMode,
 			/*
 			 * Evaluation type
@@ -646,7 +646,7 @@ double evaluateGrobDescentUnit(SEXP grob,
  * Otherwise it is an INCHES value
  */
 double transform(double value, int unit, SEXP data,
-		 double scalemin, double scalemax,
+		 double /*scalemin*/, double /*scalemax*/,
 		 const pGEcontext gc,
 		 double thisCM, double otherCM,
 		 int nullLMode, int nullAMode, pGEDevDesc dd)

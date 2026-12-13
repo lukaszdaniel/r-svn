@@ -71,7 +71,7 @@ static unsigned char ConsoleBuf[CONSOLE_BUFFER_SIZE+1], *ConsoleBufp;
 static int  ConsoleBufCnt;
 static char ConsolePrompt[CONSOLE_PROMPT_SIZE];
 
-typedef struct {
+struct LocalData {
     SEXP NAstrings;
     int quiet;
     int sepchar; /*  = 0 */      /* This gets compared to ints */
@@ -87,7 +87,10 @@ typedef struct {
     bool isUTF8; /* = false */
     bool skipNul;
     char convbuf[100];
-} LocalData;
+    LocalData(): NAstrings(R_NilValue), quiet(0), sepchar(0), decchar('.'), comchar(NO_COMCHAR),
+      ttyflag(0), con(NULL), wasopen(false), escapes(false), save(0),
+      isLatin1(false), isUTF8(false), skipNul(false) {}
+};
 
 /* If mode = 0 use for numeric fields where "" is NA
    If mode = 1 use for character fields where "" is verbatim unless
@@ -308,8 +311,7 @@ SEXP countfields(SEXP args)
     int blocksize, nlines;
     const char *p;
     bool dbcslocale = (R_MB_CUR_MAX == 2);
-    LocalData data = {NULL, 0, 0, '.', "", NO_COMCHAR, 0, NULL, false,
-		      false, 0, false,	 false};
+    LocalData data;
     data.NAstrings = R_NilValue;
     CXXR::RAllocStack::Scope rscope;
 
@@ -539,7 +541,7 @@ static void ruleout_types(const char *s, Typecvt_Info *typeInfo, LocalData *data
 /* Called from R's  type.convert.default()
  * as  .External2(C_typeconvert,
  *                x, na.strings, as.is, dec, match.arg(numerals), tryLogical) */
-SEXP typeconvert(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP typeconvert(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP env)
 {
     SEXP cvec, a, dup, levs, dims, names, dec, numerals;
     GCStackRoot<> rval;
@@ -547,8 +549,7 @@ SEXP typeconvert(SEXP call, SEXP op, SEXP args, SEXP env)
     bool done = false, exact;
     char *endp;
     const char *tmp = NULL;
-    LocalData data = {NULL, 0, 0, '.', "", NO_COMCHAR, 0, NULL, false,
-		      false, 0, false, false};
+    LocalData data;
     Typecvt_Info typeInfo;      /* keep track of possible types of cvec */
     /* we can't rule anything out initially,  but set 'islogical' below */
     typeInfo.isinteger = true;
@@ -759,8 +760,7 @@ SEXP menu(SEXP choices)
     int c, j;
     double first;
     char buffer[MAXELTSIZE], *bufp = buffer;
-    LocalData data = {NULL, 0, 0, '.', "", NO_COMCHAR, 0, NULL, false,
-		      false, 0, false, false};
+    LocalData data;
     data.NAstrings = R_NilValue;
     CXXR::RAllocStack::Scope rscope;
 
@@ -805,8 +805,7 @@ SEXP readtablehead(SEXP args)
     size_t nbuf;
     const char *p; char *buf;
     bool empty, skip, firstnonwhite;
-    LocalData data = {NULL, 0, 0, '.', "", NO_COMCHAR, 0, NULL, false,
-		      false, 0, false, false, false};
+    LocalData data;
     data.NAstrings = R_NilValue;
     CXXR::RAllocStack::Scope rscope;
 
@@ -1050,7 +1049,7 @@ static void wt_cleanup(void *data)
     R_print.digits = ld->savedigits;
 }
 
-SEXP writetable(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP writetable(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP x, sep, rnames, eol, na, dec, quote, xj;
     bool wasopen, quote_rn = false, *quote_col;

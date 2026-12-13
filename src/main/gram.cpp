@@ -3700,6 +3700,7 @@ static SEXP TagArg(SEXP arg, SEXP tag, YYLTYPE *lloc)
     switch (TYPEOF(tag)) {
     case STRSXP:
 	tag = installTrChar(STRING_ELT(tag, 0));
+	/* fall through */
     case NILSXP:
     case SYMSXP:
 	return lang2(arg, tag);

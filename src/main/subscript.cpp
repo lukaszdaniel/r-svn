@@ -1046,6 +1046,7 @@ attribute_hidden SEXP R::int_arraySubscript(int dim, SEXP s, SEXP dims, SEXP x, 
     case SYMSXP:
 	if (s == R_MissingArg)
 	    return nullSubscript(nd);
+	/* fall through */
     default:
 	ECALL3(call, _("invalid subscript type '%s'"), R_typeToChar(s));
     }
@@ -1127,6 +1128,7 @@ attribute_hidden SEXP R::makeSubscript(SEXP x, SEXP s, R_xlen_t *stretch, SEXP c
 	    ans = nullSubscript(nx);
 	    break;
 	}
+	/* fall through */
     default:
 	ECALL3(call, _("invalid subscript type '%s'"), R_typeToChar(s));
     }

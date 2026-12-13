@@ -660,6 +660,7 @@ static void InFormat(R_inpstream_t stream)
 	    stream->InBytes(stream, buf, 1);
 	    break;
 	}
+	/* fall through */
     default:
 	type = R_pstream_any_format;  /* keep compiler happy */
 	error("%s", _("unknown input format"));
@@ -1320,7 +1321,7 @@ static void WriteItem(SEXP s, HashTable *ref_table, R_outpstream_t stream)
 	    }
 	    break;
 	case OBJSXP:
-	  break; /* only attributes (i.e., slots) count */
+	    break; /* only attributes (i.e., slots) count */
 	default:
 	    error(_("WriteItem: unknown type %i"), TYPEOF(s));
 	}

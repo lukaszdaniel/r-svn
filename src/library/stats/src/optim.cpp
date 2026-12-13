@@ -195,7 +195,7 @@ static void fmingr(int n, double *p, double *df, void *ex)
 }
 
 /* par fn gr method options */
-SEXP optim(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP optim(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP rho)
 {
     GCStackRoot<> par; SEXP fn, gr, method, options, slower, supper;
     GCStackRoot<> tmp;
@@ -394,7 +394,7 @@ SEXP optim(SEXP call, SEXP op, SEXP args, SEXP rho)
 }
 
 /* par fn gr options */
-SEXP optimhess(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP optimhess(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP rho)
 {
     SEXP fn, gr, options;
     GCStackRoot<> par, tmp, ndeps, ans;

@@ -172,7 +172,7 @@ attribute_hidden SEXP do_colon(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 	if (n1 == 0 || n2 == 0)
 	    errorcall(call, "%s", _("argument of length 0"));
 	char *check = getenv("_R_CHECK_LENGTH_COLON_");
-	if (check ? StringTrue(check) : false) // warn by default
+	if (check ? StringTrue(check) : FALSE) // warn by default
 	    errorcall(call, "%s", _("numerical expression has length > 1"));
 	else
 	    warningcall(call, n_("numerical expression has %d element: only the first used",

@@ -2907,7 +2907,7 @@ static FontMetricInfo *metricInfo(const char *, int, PostScriptDesc *);
 static void PostScriptText(FILE *fp, double x, double y,
 			   const char *str, size_t nb, double xc, double rot,
 			   const pGEcontext gc,
-			   pDevDesc dd)
+			   pDevDesc /*dd*/)
 {
     int face = gc->fontface;
 
@@ -2933,7 +2933,7 @@ static void PostScriptText2(FILE *fp, double x, double y,
 			    const char *str, size_t nb,
 			    bool relative, double rot,
 			    const pGEcontext gc,
-			    pDevDesc dd)
+			    pDevDesc /*dd*/)
 {
     int face = gc->fontface;
 
@@ -3697,8 +3697,10 @@ static void PS_cleanup(int stage, pDevDesc dd, PostScriptDesc *pd)
     case 4: /* Allocated fonts */
     freeDeviceFontList(pd->fonts);
     freeDeviceCIDFontList(pd->cidfonts);
+    /* fall through */
     case 3: /* Allocated encodings */
     freeDeviceEncList(pd->encodings);
+    /* fall through */
     case 1: /* Allocated PDFDesc */
     free(pd);
     GEfreeDD(dd);
@@ -4175,7 +4177,7 @@ static void PS_Raster(unsigned int *raster, int w, int h,
 		      double width, double height,
 		      double rot,
 		      Rboolean interpolate,
-		      const pGEcontext gc, pDevDesc dd)
+		      const pGEcontext /*gc*/, pDevDesc dd)
 {
 #ifdef OLD
     if (interpolate) {
@@ -4792,38 +4794,38 @@ static void PS_TextUTF8(double x, double y, const char *str,
     PS_Text0(x, y, str, CE_UTF8, rot, hadj, gc, dd);
 }
 
-static SEXP PS_setPattern(SEXP pattern, pDevDesc dd) {
+static SEXP PS_setPattern(SEXP /*pattern*/, pDevDesc /*dd*/) {
     return R_NilValue;
 }
 
-static void PS_releasePattern(SEXP ref, pDevDesc dd) {} 
+static void PS_releasePattern(SEXP /*ref*/, pDevDesc /*dd*/) {} 
 
-static SEXP PS_setClipPath(SEXP path, SEXP ref, pDevDesc dd) {
+static SEXP PS_setClipPath(SEXP /*path*/, SEXP /*ref*/, pDevDesc /*dd*/) {
     return R_NilValue;
 }
 
-static void PS_releaseClipPath(SEXP ref, pDevDesc dd) {}
+static void PS_releaseClipPath(SEXP /*ref*/, pDevDesc /*dd*/) {}
 
-static SEXP PS_setMask(SEXP path, SEXP ref, pDevDesc dd) {
+static SEXP PS_setMask(SEXP /*path*/, SEXP /*ref*/, pDevDesc /*dd*/) {
     return R_NilValue;
 }
 
-static void PS_releaseMask(SEXP ref, pDevDesc dd) {}
+static void PS_releaseMask(SEXP /*ref*/, pDevDesc /*dd*/) {}
 
-static SEXP PS_defineGroup(SEXP source, int op, SEXP destination, pDevDesc dd) {
+static SEXP PS_defineGroup(SEXP /*source*/, int /*op*/, SEXP /*destination*/, pDevDesc /*dd*/) {
     return R_NilValue;
 }
 
-static void PS_useGroup(SEXP ref, SEXP trans, pDevDesc dd) {}
+static void PS_useGroup(SEXP /*ref*/, SEXP /*trans*/, pDevDesc /*dd*/) {}
 
-static void PS_releaseGroup(SEXP ref, pDevDesc dd) {}
+static void PS_releaseGroup(SEXP /*ref*/, pDevDesc /*dd*/) {}
 
-static void PS_stroke(SEXP path, const pGEcontext gc, pDevDesc dd) {}
+static void PS_stroke(SEXP /*path*/, const pGEcontext /*gc*/, pDevDesc /*dd*/) {}
 
-static void PS_fill(SEXP path, int rule, const pGEcontext gc, pDevDesc dd) {}
+static void PS_fill(SEXP /*path*/, int /*rule*/, const pGEcontext /*gc*/, pDevDesc /*dd*/) {}
 
-static void PS_fillStroke(SEXP path, int rule, const pGEcontext gc, 
-                          pDevDesc dd) {}
+static void PS_fillStroke(SEXP /*path*/, int /*rule*/, const pGEcontext /*gc*/, 
+                          pDevDesc /*dd*/) {}
 
 static SEXP PS_capabilities(SEXP capabilities) { return capabilities; }
 
@@ -5411,6 +5413,7 @@ static void addLinearGradient(SEXP gradient, const char* colormodel,
     case R_GE_patternExtendRepeat:
     case R_GE_patternExtendReflect:
         warning("%s", _("Repeat or reflect pattern not supported on PDF device"));
+    /* fall through */
     case R_GE_patternExtendNone:
         strcpy(extend, "false");
     }
@@ -5464,6 +5467,7 @@ static void addRadialGradient(SEXP gradient, const char* colormodel,
     case R_GE_patternExtendRepeat:
     case R_GE_patternExtendReflect:
         warning("%s", _("Repeat or reflect pattern not supported on PDF device"));
+    /* fall through */
     case R_GE_patternExtendNone:
         strcpy(extend, "false");
     }
@@ -6806,10 +6810,13 @@ static void PDFcleanup(int stage, PDFDesc *pd) {
     switch (stage) {
     case 7: /* Allocated defns */
         killDefinitions(pd);
+    /* fall through */
     case 6: /* Allocated masks */
 	free(pd->masks);
+    /* fall through */
     case 5: /* Allocated rasters */
 	free(pd->rasters);
+    /* fall through */
     case 4: /* Allocated fonts */
 	freeDeviceFontList(pd->fonts);
 	freeDeviceCIDFontList(pd->cidfonts);
@@ -6817,10 +6824,13 @@ static void PDFcleanup(int stage, PDFDesc *pd) {
 	pd->fonts = NULL;
 	pd->cidfonts = NULL;
 	pd->encodings = NULL;
+    /* fall through */
     case 3: /* Allocated pageobj */
 	free(pd->pageobj);
+    /* fall through */
     case 2: /* Allocated pos */
 	free(pd->pos);
+    /* fall through */
     case 1: /* Allocated PDFDesc */
 	free(pd);
     }
@@ -8533,7 +8543,7 @@ static void PDF_Raster(unsigned int *raster,
 		       double x, double y,
 		       double width, double height,
 		       double rot, Rboolean interpolate,
-		       const pGEcontext gc, pDevDesc dd)
+		       const pGEcontext /*gc*/, pDevDesc dd)
 {
     PDFDesc *pd = (PDFDesc *) dd->deviceSpecific;
     double angle, cosa, sina;
@@ -9005,7 +9015,7 @@ static void PDFWriteString(const char *str, size_t nb, PDFDesc *pd)
 /* added for 2.9.0 (donated by Ei-ji Nakama) : */
 static void PDFWriteT1KerningString(const char *str,
 				    FontMetricInfo *metrics,
-				    const pGEcontext gc,
+				    const pGEcontext /*gc*/,
                                     PDFDesc *pd)
 {
     unsigned char p1, p2;
@@ -9121,7 +9131,7 @@ static void PDFSetTextRenderMode(PDFDesc *pd) {
 
 static FontMetricInfo *PDFmetricInfo(const char *, int, PDFDesc *);
 static void PDFSimpleText(double x, double y, const char *str,
-			  double rot, double hadj,
+			  double rot, double /*hadj*/,
 			  int font,
 			  const pGEcontext gc,
 			  pDevDesc dd) {
@@ -9612,7 +9622,7 @@ static SEXP PDF_setPattern(SEXP pattern, pDevDesc dd) {
     return ref;
 }
 
-static void PDF_releasePattern(SEXP ref, pDevDesc dd) {} 
+static void PDF_releasePattern(SEXP /*ref*/, pDevDesc /*dd*/) {} 
 
 static SEXP PDF_setClipPath(SEXP path, SEXP ref, pDevDesc dd) {
     PDFDesc *pd = (PDFDesc *) dd->deviceSpecific;
@@ -9642,7 +9652,7 @@ static SEXP PDF_setClipPath(SEXP path, SEXP ref, pDevDesc dd) {
 
 }
 
-static void PDF_releaseClipPath(SEXP ref, pDevDesc dd) {}
+static void PDF_releaseClipPath(SEXP /*ref*/, pDevDesc /*dd*/) {}
 
 static SEXP PDF_setMask(SEXP path, SEXP ref, pDevDesc dd) {
     PDFDesc *pd = (PDFDesc *) dd->deviceSpecific;
@@ -9654,7 +9664,7 @@ static SEXP PDF_setMask(SEXP path, SEXP ref, pDevDesc dd) {
     return ref;
 }
 
-static void PDF_releaseMask(SEXP ref, pDevDesc dd) {}
+static void PDF_releaseMask(SEXP /*ref*/, pDevDesc /*dd*/) {}
 
 static SEXP PDF_defineGroup(SEXP source, int op, SEXP destination, 
                             pDevDesc dd) {
@@ -9714,7 +9724,7 @@ static void PDF_useGroup(SEXP ref, SEXP trans, pDevDesc dd) {
     }
 }
 
-static void PDF_releaseGroup(SEXP ref, pDevDesc dd) {}
+static void PDF_releaseGroup(SEXP /*ref*/, pDevDesc /*dd*/) {}
 
 static void PDF_stroke(SEXP path, const pGEcontext gc, pDevDesc dd) {
     PDFDesc *pd = (PDFDesc *) dd->deviceSpecific;

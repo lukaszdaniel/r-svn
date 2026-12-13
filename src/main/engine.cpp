@@ -309,12 +309,15 @@ double GEtoDeviceX(double value, GEUnit from, pGEDevDesc dd)
     case GE_CM:
 	/* Convert GE_CM to GE_INCHES */
 	result = result / 2.54;
+    /* fall through */
     case GE_INCHES:
 	/* Convert GE_INCHES to GE_NDC */
 	result = (result / dd->dev->ipr[0]) / fabs(dd->dev->right - dd->dev->left);
+    /* fall through */
     case GE_NDC:
 	/* Convert GE_NDC to Dev */
 	result = dd->dev->left + result*(dd->dev->right - dd->dev->left);
+    /* fall through */
     case GE_DEVICE:
 	/* Do nothing */
 	break;
@@ -349,12 +352,15 @@ double GEtoDeviceY(double value, GEUnit from, pGEDevDesc dd)
     case GE_CM:
 	/* Convert GE_CM to GE_INCHES */
 	result = result / 2.54;
+    /* fall through */
     case GE_INCHES:
 	/* Convert GE_INCHES to GE_NDC */
 	result = (result / dd->dev->ipr[1]) / fabs(dd->dev->top - dd->dev->bottom);
+    /* fall through */
     case GE_NDC:
 	/* Convert GE_NDC to Dev */
 	result = dd->dev->bottom + result*(dd->dev->top - dd->dev->bottom);
+    /* fall through */
     case GE_DEVICE:
 	/* Do nothing */
 	break;
@@ -387,12 +393,15 @@ double GEtoDeviceWidth(double value, GEUnit from, pGEDevDesc dd)
     case GE_CM:
 	/* Convert GE_CM to GE_INCHES */
 	result = result / 2.54;
+    /* fall through */
     case GE_INCHES:
 	/* Convert GE_INCHES to GE_NDC */
 	result = (result / dd->dev->ipr[0]) / fabs(dd->dev->right - dd->dev->left);
+    /* fall through */
     case GE_NDC:
 	/* Convert GE_NDC to Dev */
 	result = result*(dd->dev->right - dd->dev->left);
+    /* fall through */
     case GE_DEVICE:
 	/* Do nothing */
 	break;
@@ -425,12 +434,15 @@ double GEtoDeviceHeight(double value, GEUnit from, pGEDevDesc dd)
     case GE_CM:
 	/* Convert GE_CM to GE_INCHES */
 	result = result / 2.54;
+    /* fall through */
     case GE_INCHES:
 	/* Convert GE_INCHES to GE_NDC */
 	result = (result / dd->dev->ipr[1]) / fabs(dd->dev->top - dd->dev->bottom);
+    /* fall through */
     case GE_NDC:
 	/* Convert GE_NDC to Dev */
 	result = result*(dd->dev->top - dd->dev->bottom);
+    /* fall through */
     case GE_DEVICE:
 	/* Do nothing */
 	break;
@@ -1640,8 +1652,10 @@ static void clipText(double x, double y, const char *str, cetype_t enc,
                     act according to value of clipToDevice */
             if (toDevice) /* Device will do clipping */
                 textfn(x, y, str, rot, hadj, gc, dd->dev);
-            else /* don't draw anything; this could be made less crude :) */
-                ;
+            else
+            {
+                /* don't draw anything; this could be made less crude :) */
+            }
         }
     }
 }

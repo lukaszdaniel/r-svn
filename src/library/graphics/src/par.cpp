@@ -1069,7 +1069,7 @@ static SEXP Query(const char *what, pGEDevDesc dd)
     return value;
 }
 
-SEXP C_par(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP C_par(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP value;
     SEXP originalArgs = args;

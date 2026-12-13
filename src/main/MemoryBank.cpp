@@ -271,7 +271,7 @@ namespace CXXR
         return static_cast<void *>(ca + 1);
     }
 
-    void MemoryBank::custom_node_free(void *ptr, size_t bytes)
+    void MemoryBank::custom_node_free(void *ptr, size_t /*bytes*/)
     {
         if (ptr)
         {

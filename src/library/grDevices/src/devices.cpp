@@ -67,7 +67,7 @@ SEXP devcontrol(SEXP args)
     return ScalarLogical(listFlag);
 }
 
-SEXP devdisplaylist(SEXP args)
+SEXP devdisplaylist(SEXP /*args*/)
 {
     pGEDevDesc gdd = GEcurrentDevice();
     return ScalarLogical(gdd->displayListOn);
@@ -126,7 +126,7 @@ SEXP devoff(SEXP args)
     return R_NilValue;
 }
 
-SEXP devsize(SEXP args)
+SEXP devsize(SEXP /*args*/)
 {
     pDevDesc dd = GEcurrentDevice()->dev;
     double left, right, bottom, top;

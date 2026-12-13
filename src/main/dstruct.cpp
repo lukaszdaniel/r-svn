@@ -69,7 +69,7 @@ attribute_hidden SEXP R::mkPRIMSXP(unsigned int offset, bool evaluate)
 	R_PreserveObject(PrimCache);
     }
 
-    if (offset < 0 || offset >= FunTabSize)
+    if (/*offset < 0 || */offset >= FunTabSize)
 	error("%s", _("offset is out of R_FunTab range"));
 
     result = VECTOR_ELT(PrimCache, offset);

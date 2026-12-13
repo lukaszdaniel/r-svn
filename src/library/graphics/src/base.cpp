@@ -335,7 +335,7 @@ static SEXP baseCallback(GEevent task, pGEDevDesc dd, SEXP data)
 	bss = (baseSystemState *) (dd->gesd[baseRegisterIndex]->systemSpecific);
 	result = ScalarLogical(bss->baseDevice ?
 			       (bss->gp.state == 1) && bss->gp.valid :
-			       TRUE);
+			       true);
 	break;
     case GE_ScalePS:
     {

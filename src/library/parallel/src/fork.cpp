@@ -497,7 +497,7 @@ static int parent_handler_set = 0;
 /* The siginfo version of the sigchld handler gives the PID of the exiting
    process, but because of merging of signals one would have to poll through
    all detached children, anyway, so it won't really help. */
-static void parent_sig_handler(int sig)
+static void parent_sig_handler(int /*sig*/)
 {
     int old_errno = errno;
     child_info_t *ci = children;

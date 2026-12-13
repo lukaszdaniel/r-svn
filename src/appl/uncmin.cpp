@@ -835,7 +835,7 @@ static void dog_1step(int nr, int n, double *g, double *a, double *p, double *sx
 static void dogdrv(int nr, int n, double *x, double f, double *g, double *a, double *p,
        double *xpls, double *fpls, fcn_p fcn, void *state, double *sx,
        double stepmx, double steptl, double *dlt, int *iretcd, bool *mxtake,
-       double *sc, double *wrk1, double *wrk2, double *wrk3, int *itncnt)
+       double *sc, double *wrk1, double *wrk2, double *wrk3, int * /*itncnt*/)
 {
 /* Find a next newton iterate (xpls) by the double dogleg method
  * (iff	 method == 2 ).
@@ -1867,7 +1867,7 @@ static void heschk(int nr, int n, double *x, fcn_p fcn, fcn_p d1fcn, d2fcn_p d2f
 static int opt_stop(int n, double *xpls, double fpls, double *gpls, double *x,
 	     int itncnt, int *icscmx, double gradtl, double steptl,
 	     double *sx, double fscale, int itnlim,
-	     int iretcd, bool mxtake, int *msg)
+	     int iretcd, bool mxtake, int * /*msg*/)
 {
 /* Unconstrained minimization stopping criteria :
 
@@ -2057,8 +2057,8 @@ static void optchk(int n, double *x, double *typsiz, double *sx, double *fscale,
     return;
 } /* optchk */
 
-static void prt_result(int nr, int n, const double x[], double f, const double g[],
-	   const double *a, const double p[], int itncnt, int iflg)
+static void prt_result(int /*nr*/, int n, const double x[], double f, const double g[],
+	   const double * /*a*/, const double p[], int itncnt, int iflg)
 {
 /*
  *  PURPOSE

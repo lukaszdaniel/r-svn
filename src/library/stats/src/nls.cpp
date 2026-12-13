@@ -69,8 +69,8 @@ static SEXP getListElement(SEXP list, SEXP names, const char *str)
 /*
  * put some convergence-related information into list
  */
-static SEXP ConvInfoMsg(char* msg, int iter, int whystop, double fac,
-	    double minFac, int maxIter, double convNew)
+static SEXP ConvInfoMsg(char* msg, int iter, int whystop, double /*fac*/,
+	    double /*minFac*/, int /*maxIter*/, double convNew)
 {
     const char *nms[] = {"isConv", "finIter", "finTol",
 			 "stopCode", "stopMessage",  ""};

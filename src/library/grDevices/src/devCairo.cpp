@@ -39,20 +39,20 @@ static R_cairoFT_t R_cairoFT;
 
 static int Load_Rcairo_Dll(void)
 {
-    static int initialized = 0;
+    static int s_initialized = 0;
 
-    if (initialized) return initialized;
-    initialized = -1;
+    if (s_initialized) return s_initialized;
+    s_initialized = -1;
 
     bool res = R_cairoCdynload(1, 1);
-    if(!res) return initialized;
-    R_devCairo = (R_cairo) R_FindSymbol("in_Cairo", "cairo", NULL);
+    if (!res) return s_initialized;
+    R_devCairo = reinterpret_cast<R_cairo>(R_FindSymbol("in_Cairo", "cairo", NULL));
     if (!R_devCairo) error("%s", _("failed to load cairo DLL"));
     R_cairoVersion = (R_cairoVersion_t) R_FindSymbol("in_CairoVersion", "cairo", NULL);
     R_pangoVersion = (R_pangoVersion_t) R_FindSymbol("in_PangoVersion", "cairo", NULL);
     R_cairoFT = (R_cairoFT_t) R_FindSymbol("in_CairoFT", "cairo", NULL);
-    initialized = 1;
-    return initialized;
+    s_initialized = 1;
+    return s_initialized;
 }
 
 

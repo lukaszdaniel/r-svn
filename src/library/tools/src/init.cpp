@@ -28,9 +28,11 @@ void Renctest(char **x)
     Rprintf("'%s', nbytes = %lld\n", x[0], (long long)strlen(x[0]));
 }
 
+#define C_DEF(name, n)  {#name, (DL_FUNC) &name, n, NULL}
+
 static const R_CMethodDef CEntries[]  = {
-    {"Renctest", (DL_FUNC) &Renctest, 1},
-    {NULL, NULL, 0}
+    C_DEF(Renctest, 1),
+    {NULL, NULL, 0, NULL}
 };
 
 

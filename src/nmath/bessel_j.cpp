@@ -43,7 +43,7 @@ static constexpr double max_alpha_j = M_bessel_j_max_alpha;
 # include <R_ext/Print.h>
 # define R_ifDEBUG_printf(...) REprintf(__VA_ARGS__)
 #else
-# define R_ifDEBUG_printf(...)
+# define R_ifDEBUG_printf(...) ((void)0)
 #endif
 
 
