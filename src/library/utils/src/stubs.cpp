@@ -146,6 +146,14 @@ SEXP addhistory(SEXP call, SEXP op, SEXP args, SEXP rho)
 #include <Rmodules/RX11.h>   /* typedefs for the module routine types */
 static R_deRoutines de_routines, *de_ptr = &de_routines;
 
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
+#else
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wcast-function-type"
+#endif
+
 static void R_de_Init(void)
 {
     static int de_init = 0;

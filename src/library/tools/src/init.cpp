@@ -28,6 +28,14 @@ void Renctest(char **x)
     Rprintf("'%s', nbytes = %lld\n", x[0], (long long)strlen(x[0]));
 }
 
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
+#else
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wcast-function-type"
+#endif
+
 #define C_DEF(name, n)  {#name, (DL_FUNC) &name, n, NULL}
 
 static const R_CMethodDef CEntries[]  = {

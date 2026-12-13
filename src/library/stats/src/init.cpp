@@ -26,6 +26,14 @@
 #include <R_ext/Rdynload.h>
 #include <R_ext/Visibility.h>
 
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
+#else
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wcast-function-type"
+#endif
+
 #define C_DEF(name, n)  {#name, (DL_FUNC) &name, n, NULL}
 
 static const R_CMethodDef CEntries[]  = {

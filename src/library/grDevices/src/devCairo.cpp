@@ -37,6 +37,14 @@ static R_cairoVersion_t R_cairoVersion;
 static R_pangoVersion_t R_pangoVersion;
 static R_cairoFT_t R_cairoFT;
 
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
+#else
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wcast-function-type"
+#endif
+
 static int Load_Rcairo_Dll(void)
 {
     static int s_initialized = 0;

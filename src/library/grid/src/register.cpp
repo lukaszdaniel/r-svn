@@ -24,6 +24,14 @@
 #include <R_ext/Rdynload.h>
 #include "grid.h"
 
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
+#else
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wcast-function-type"
+#endif
+
 #define CALLDEF(name, n)  {#name, (DL_FUNC) &name, n}
 #define LCALLDEF(name, n)  {#name, (DL_FUNC) &L_##name, n}
 

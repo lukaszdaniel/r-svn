@@ -90,6 +90,14 @@ attribute_hidden SEXP R_dummy(SEXP /*x*/, SEXP /*y*/, SEXP /*z*/, SEXP /*w*/)
 
 #define CALLDEF(name, n)  {#name, (DL_FUNC) &name, n}
 
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
+#else
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wcast-function-type"
+#endif
+
 static R_CallMethodDef callMethods [] = {
     /* Top-level task callbacks: .Call as .Internal does not work */
     CALLDEF(R_addTaskCallback, 4),
