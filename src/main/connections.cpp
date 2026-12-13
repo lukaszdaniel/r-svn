@@ -2946,8 +2946,9 @@ static Rboolean clp_open(Rconnection con)
     return TRUE;
 }
 
-static void clp_writeout(Rconnection /*con*/)
+static void clp_writeout(Rconnection con)
 {
+    (void) con;
 #ifdef Win32
     Rclpconn this_ = (Rclpconn) con->connprivate;
 

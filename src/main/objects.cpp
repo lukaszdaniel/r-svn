@@ -426,8 +426,7 @@ static SEXP dispatchMethod(SEXP op, SEXP sxp, SEXP dotClass, RCNTXT *cptr, SEXP 
 		    if (TAG(s) == R_dot_defined ||
 			TAG(s) == R_dot_Method ||
 			TAG(s) == R_dot_target ||
-			TAG(s) == R_dot_Generic ||
-			TAG(s) == R_dot_Methods) {
+			TAG(s) == R_dot_Generic) {
 			UNPROTECT(1); /* newvars */
 			newvars = PROTECT(CONS(CAR(s), newvars));
 			SET_TAG(newvars, TAG(s));
@@ -440,8 +439,7 @@ static SEXP dispatchMethod(SEXP op, SEXP sxp, SEXP dotClass, RCNTXT *cptr, SEXP 
 		    if (TAG(s) != R_dot_defined &&
 			TAG(s) != R_dot_Method &&
 			TAG(s) != R_dot_target &&
-			TAG(s) != R_dot_Generic &&
-			TAG(s) != R_dot_Methods)
+			TAG(s) != R_dot_Generic)
 			warningcall_immediate(R_NilValue,
 					      "UseMethod forwarding '%s' in generic '%s'",
 				CHAR(PRINTNAME(TAG(s))),
