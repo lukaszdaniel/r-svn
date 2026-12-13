@@ -51,7 +51,7 @@ stopifnot(inherits(nlis3[[1]], "error")
 )
 
 ## With different error messages
-if(require("nlme")) { # almost always, as it is recommended
+if(requireNamespace("nlme")) { # almost always, as it is recommended
  data(Soybean, package="nlme")
  attr(Soybean, "formula") #-> weight ~ Time | Plot  => split by "Plot":
  L <- lapply(split(Soybean, Soybean[,"Plot"]),
