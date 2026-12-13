@@ -126,8 +126,9 @@ void xdrmem_create(XDR *xdrs, caddr_t addr, u_int size, enum xdr_op op)
 	xdrs->x_handy = size;
 }
 
-static void xdrmem_destroy(XDR * /*xdrs*/)
+static void xdrmem_destroy(XDR *xdrs)
 {
+    (void) xdrs;
 }
 
 static bool_t xdrmem_getlong(XDR *xdrs, int32_t *lp)

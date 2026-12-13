@@ -205,9 +205,10 @@ static bool_t xdrstdio_setpos(XDR *xdrs, u_int pos)
 		FALSE : TRUE);
 }
 
-static long *xdrstdio_inline(XDR * /*xdrs*/, u_int /*len*/)
+static long *xdrstdio_inline(XDR * xdrs, u_int len)
 {
-
+    (void) xdrs;
+    (void) len;
 	/*
 	 * Must do some work to implement this: must insure
 	 * enough data in the underlying stdio buffer,
