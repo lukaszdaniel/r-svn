@@ -19,7 +19,14 @@ for pkg in ${REC_PKGS}; do
 
     # Unzip the downloaded file
     echo "Unpacking ${pkg} zip file"
-    unzip -q "${pkg}.zip"
+    #unzip -q "${pkg}.zip"
+    if command -v unzip >/dev/null 2>&1; then
+        unzip -q "${pkg}.zip"
+    elif command -v 7z >/dev/null 2>&1; then
+        7z x -y -bd "${pkg}.zip"
+    else
+        powershell.exe -NoProfile -Command "Expand-Archive -LiteralPath '${pkg}.zip' -DestinationPath '.' -Force"
+    fi
     rm "${pkg}.zip"
     
     # Rename the unzipped folder to match the package name
