@@ -283,7 +283,6 @@ namespace R {
 #endif
 
 /* S4 object bit, set by R_do_new_object for all new() calls */
-#define S4_OBJECT_MASK ((unsigned short)(1<<4))
 #define S4TAG(e) (static_cast<CXXR::S4Object *>(e)->m_tag)
 #define IS_S4_OBJECT(x) CXXR_EXPAND2((x), 0, (x)->sxpinfo.gp & S4_OBJECT_MASK)
 #define SET_S4_OBJECT(x) (((x)->sxpinfo.gp) |= S4_OBJECT_MASK)
@@ -837,7 +836,7 @@ extern0 SEXP    R_dot_GenericDefEnv;  /* ".GenericDefEnv" */
 #define BYTES_MASK (1<<1)
 #define LATIN1_MASK (1<<2)
 #define UTF8_MASK (1<<3)
-/* (1<<4) is taken by S4_OBJECT_MASK */
+#define S4_OBJECT_MASK ((unsigned short)(1<<4))
 #define CACHED_MASK (1<<5)
 #define ASCII_MASK (1<<6)
 #define HASHASH_MASK 1
