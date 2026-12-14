@@ -2142,6 +2142,8 @@ static const wchar_t *wfromASCII(const char *src, size_t len)
 
 #ifdef Win32
 static constexpr char TO_WCHAR[] = "UTF-16LE";
+#elif defined(_AIX) && !defined(__64BIT__)
+static constexpr char TO_WCHAR[] = "UCS-2BE";
 #else
 # ifdef WORDS_BIGENDIAN
 static constexpr char TO_WCHAR[] = "UCS-4BE";

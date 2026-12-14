@@ -236,6 +236,15 @@
       environment variable \env{_R_CHECK_RDIFF_EXAMPLES_} to a false
       value; useful for extra checks (e.g., \option{--run-donttest}
       or \sQuote{\I{noSuggests}}) where differences are expected.
+
+      \item \command{R CMD check} can optionally (and enabled by
+      \option{--as-cran}) report help pages listing \samp{\arguments}
+      without a \samp{\usage} declaration by setting the environment
+      variable \env{_R_CHECK_RD_CONTENTS_USAGE_} to a true value.
+      The related customization variable \env{_R_CHECK_RD_CONTENTS_VALUE_}
+      (already available since \R 4.6.0, but not enabled by default)
+      controls the reporting of missing \samp{\value} sections, see
+      \code{RShowDoc("R-ints#Tools")}.
     }
   }
 
@@ -684,7 +693,13 @@
       \code{dev.off()} now signal an error when \code{which} is not a
       device number in the range 1 to 63.  Previously, a negative
       \code{which} in \code{dev.next()} or \code{dev.set()} read out of
-      bounds and could segfault (\PR{19283}. Thanks to \I{Trevor Davis}). 
+      bounds and could segfault (\PR{19283}. Thanks to \I{Trevor Davis}).
+
+      \item \code{splinefun(*, method = "monoH.FC")} is not always
+      returning a monotone (cubic Hilbert) spline function, shown by
+      \I{Ashley Pera} in \PR{19344}, also suggesting a more thorough
+      backtracking algorithm guaranteeing monotonicity, newly available
+      by \code{method = "monoH.FCv2"}, the old method now warning.
 
       \item \code{dev.capabilities()} on a \code{postscript()} device now
       reports \code{patterns}, \code{clippingPaths}, \code{masks},
@@ -1084,7 +1099,7 @@
       be auto-generated from \I{bibentries} in bibliographic databases
       in R or BibTeX formats.
       See
-      \code{\link{RShowDoc}("R-exts#Bibliographic-citations-and-references")}
+      \code{RShowDoc("R-exts#Bibliographic-citations-and-references")}
       for more information.
 
       \item Arguments to \code{loadNamespace()} which will be ignored

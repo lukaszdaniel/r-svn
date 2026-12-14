@@ -5094,8 +5094,14 @@ static SEXP mkStringUTF8(const ucs_t *wcs, int cnt)
     size_t ssize = nb * sizeof(char);
     if (ssize)
 	memset(s, 0, ssize); /* safety */
-    // This used to differentiate WC_NOT_UNICODE but not needed
-    wcstoutf8(s, (const wchar_t *)wcs, ssize);
+#ifdef WC_NOT_UNICODE
+    char *p = s;
+    for (int i = 0; i < cnt && wcs[i]; i++)
+        p += ucstoutf8(p, wcs[i]);
+    *p = '\0';
+#else
+     wcstoutf8(s, (const wchar_t *)wcs, ssize);
+#endif
 
     GCStackRoot<String> name;
     name = String::obtain(s, CE_UTF8);
