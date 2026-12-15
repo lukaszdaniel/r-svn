@@ -706,7 +706,7 @@
       \code{compositing}, \code{transformations} and \code{paths} as
       \code{FALSE} (unsupported) rather than \code{NA} (unknown).
       Thanks to \I{Trevor Davis} for the report and patch (\PR{19296}).
-      
+
     }
   }
 }
@@ -718,7 +718,7 @@
       is supported.
     }
   }
-  \subsection{Installation}{
+  \subsection{Installation on a Unix-Alike}{
     \itemize{
       \item \command{configure} now reports if \code{zstd} support was found.
 
@@ -729,6 +729,16 @@
 
       \item The way \command{configure} tests for C and Objective-C
       \command{make} dependencies is now less fragile and works on macOS 27.2.
+
+      \item \command{configure} permits more than one version of a
+      recommended package in \file{src/library/Recommended}.
+    }
+  }
+  \subsection{Utilities}{
+    \itemize{
+      \item \command{tools/link-recommended} links the latest version
+      of a recommended package when more than one version is found in
+      \file{src/library/Recommended}.
     }
   }
   \subsection{Bug Fixes}{
@@ -781,6 +791,10 @@
       \item \code{print(1.2e-313)} and similar \code{format()}ting of
       subnormal numbers now also work correctly on \samp{musl aarch64}
       platforms, fixing \PR{19312} thanks to \I{Jeroen Ooms}'s report.
+
+      \item \code{asS4(NULL)} no longer invalidates the \R session, as the
+      S4 bit should not be set on such never-duplicated objects, fixing
+      \PR{19418} thanks to \I{Kevin Ushey}'s patch and report.
     }
   }
 }

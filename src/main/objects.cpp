@@ -1606,7 +1606,7 @@ std::pair<bool, SEXP> R::R_possible_dispatch(SEXP call, SEXP op, SEXP args, SEXP
 		    bool promisedArgs)
 {
     SEXP fundef, value, a, b;
-    GCStackRoot<> s, suppliedvars;
+    GCStackRoot<> s;
     GCStackRoot<> mlist(R_NilValue);
     int offset = PRIMOFFSET(op);
     if (offset < 0 || offset > curMaxOffset)
@@ -1625,21 +1625,45 @@ std::pair<bool, SEXP> R::R_possible_dispatch(SEXP call, SEXP op, SEXP args, SEXP
 	do_set_prim_method(op, "set", R_NilValue, mlist);
 	current = prim_methods[offset]; /* as revised by do_set_prim_method */
     }
+    fundef = prim_generics[offset];
     mlist = prim_mlist[offset];
+    if (!fundef || TYPEOF(fundef) != CLOSXP)
+	error(_("primitive function \"%s\" has been set for methods but no generic function supplied"),
+	      PRIMNAME(op));
     if (mlist && !isNull(mlist)
        && quick_method_check_ptr) {
 	value = (*quick_method_check_ptr)(args, mlist, op);
-	if (isPrimitive(value))
-	    return std::pair<bool, SEXP>(false, NULL);
-	if (FunctionBase::isA(value)) {
-            if (inherits(value, "internalDispatchMethod")) {
-                return std::pair<bool, SEXP>(false, NULL);
-            }
-            /* the method is called without standardGeneric(), which
-               would define these in its frame (see R_loadMethod()) */
-            suppliedvars = list2(mkString(PRIMNAME(op)), value);
-            SET_TAG(suppliedvars, R_dot_Generic);
-            SET_TAG(CDR(suppliedvars.get()), R_dot_Method);
+	if (isFunction(value)) {
+	    if (TYPEOF(value) != CLOSXP ||
+	        inherits(value, "internalDispatchMethod"))
+		return std::pair<bool, SEXP>(false, NULL);
+	    static SEXP
+		genericSymbol = NULL,
+		targetSymbol = NULL,
+		definedSymbol = NULL;
+	    if (!genericSymbol) {
+		genericSymbol = install("generic");
+		targetSymbol = install("target");
+		definedSymbol = install("defined");
+	    }
+	    GCStackRoot<> suppliedvars, fname;
+	    suppliedvars = allocList(4);
+	    fname = getAttrib(fundef, genericSymbol);
+	    s = suppliedvars;
+	    SET_TAG(s, R_dot_Generic); SETCAR(s, fname); s = CDR(s.get());
+	    SET_TAG(s, R_dot_Method ); SETCAR(s, value); s = CDR(s.get());
+	    for (a = ATTRIB(value);
+	         a != R_NilValue && s != R_NilValue;
+	         a = CDR(a)) {
+		if (TAG(a) == targetSymbol) {
+		    SET_TAG(s, R_dot_target ); SETCAR(s, CAR(a)); s = CDR(s.get());
+		}
+		else if (TAG(a) == definedSymbol) {
+		    SET_TAG(s, R_dot_defined); SETCAR(s, CAR(a)); s = CDR(s.get());
+		}
+	    }
+	    if (s != R_NilValue)
+		error("%s", _("invalid method definition"));
 	    /* found a method, call it with promised args */
 	    if (!promisedArgs) {
 		s = promiseArgs(CDR(call), rho);
@@ -1647,7 +1671,6 @@ std::pair<bool, SEXP> R::R_possible_dispatch(SEXP call, SEXP op, SEXP args, SEXP
 		for (a = args, b = s; a != R_NilValue; a = CDR(a), b = CDR(b))
 		    IF_PROMSXP_SET_PRVALUE(CAR(b), CAR(a));
 		value =  applyClosure(call, value, s, rho, suppliedvars, true);
-		return std::pair<bool, SEXP>(true, value);
 	    } else {
 		/* INC/DEC of REFCNT needed for non-tracking args */
 		for (SEXP a = args; a != R_NilValue; a = CDR(a))
@@ -1656,15 +1679,11 @@ std::pair<bool, SEXP> R::R_possible_dispatch(SEXP call, SEXP op, SEXP args, SEXP
 				     suppliedvars, false);
 		for (SEXP a = args; a != R_NilValue; a = CDR(a))
 		    DECREMENT_REFCNT(CAR(a));
-                return std::pair<bool, SEXP>(true, value);
-            }
+	    }
+	    std::pair<bool, SEXP>(true, value);
 	}
 	/* else, need to perform full method search */
     }
-    fundef = prim_generics[offset];
-    if (!fundef || TYPEOF(fundef) != CLOSXP)
-	error(_("primitive function \"%s\" has been set for methods but no generic function supplied"),
-	      PRIMNAME(op));
     /* To do:  arrange for the setting to be restored in case of an
        error in method search */
     if (!promisedArgs) {
@@ -1842,6 +1861,21 @@ SEXP Rf_asS4(SEXP s_, Rboolean flag, int complete)
 {
     if (flag == IS_S4_OBJECT(s_))
 	return s_;
+    if (flag) {
+	/* These are never duplicated, so the flag would be set for every
+	   use in the session.  Not an error as methods:::.InitBasicClasses()
+	   and setClass() pass such objects as class prototypes. */
+	switch(TYPEOF(s_)) {
+	case NILSXP:
+	case SYMSXP:
+	case BUILTINSXP:
+	case SPECIALSXP:
+	case CHARSXP:
+	    return s_;
+	default:
+	    break;
+	}
+    }
     GCStackRoot<> s(s_);
     if (MAYBE_SHARED(s)) {
 	s = shallow_duplicate(s);

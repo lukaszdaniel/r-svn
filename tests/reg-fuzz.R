@@ -720,6 +720,28 @@ local({
 ## forever, never returning, in R <= 4.6.2
 
 
+## par("lty") for a line type given as hex digits
+local({
+    pdf(NULL); on.exit(dev.off())
+    for (lty in c("84B7", "12", "1234", "123456", "12345678")) {
+        par(lty = lty)
+        stopifnot(identical(par("lty"), lty))
+    }
+})
+## the string was not terminated, so it could end in other bytes of the stack,
+## in R <= 4.6.2
+
+
+## asS4() of NULL, a symbol or a primitive function -- PR#19418
+local({
+    sym <- as.name("reg.fuzz.asS4")
+    for (x in list(NULL, sym, sum, quote, `if`))
+        stopifnot(identical(asS4(x), x), !isS4(x))
+})
+## set the flag on the object itself, which the whole session shares, so that
+## e.g. deparse(NULL) changed and rbind(1, NULL) overflowed, in R <= 4.6.2
+
+
 
 ## keep at end
 rbind(last =  proc.time() - .pt,
