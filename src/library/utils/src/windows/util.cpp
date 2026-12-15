@@ -493,7 +493,7 @@ static int           EnumCount;
 static bool          EnumMinimized;
 static DWORD         EnumProcessId;
 
-static BOOL CALLBACK EnumWindowsProc(HWND handle, LPARAM param) 
+static BOOL CALLBACK EnumWindowsProc(HWND handle, LPARAM /*param*/)
 {
     char title[1024];
     if (IsWindowVisible(handle)) {
@@ -579,7 +579,7 @@ static void in_ArrangeWindows(int n, void** windows, int action, int preserve, i
     }
 }
 
-SEXP arrangeWindows(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP arrangeWindows(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP windows;
     int action, preserve, outer;

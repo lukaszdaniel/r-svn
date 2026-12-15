@@ -123,7 +123,7 @@ static void internal_shellexecW(const wchar_t * file, Rboolean rhome)
     }
 }
 
-SEXP do_shellexec(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP do_shellexec(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP file;
 
@@ -250,7 +250,7 @@ const char *formatError(DWORD res);
 
 /* base::Sys.info */
 // keep in step with src/library/utils/src/windows/util.c
-SEXP do_sysinfo(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP do_sysinfo(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<StringVector> ans, ansnames;
     OSVERSIONINFOEX osvi;
@@ -377,7 +377,7 @@ void Rsleep(double timeint)
 
 }
 
-SEXP do_dllversion(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP do_dllversion(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP path = R_NilValue;
     GCStackRoot<StringVector> ans;
@@ -754,7 +754,7 @@ static char *getLongPathName(const char *orig)
 	return res;
 }
 
-SEXP do_normalizepath(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP do_normalizepath(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP paths = CAR(args), el, slash;
     int i, n = LENGTH(paths);
@@ -1126,7 +1126,7 @@ char *getDLLVersion(void)
 }
 
 /* base::file.choose */
-attribute_hidden SEXP do_filechoose(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_filechoose(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     GCStackRoot<StringVector> ans;
     wchar_t *fn;
@@ -1142,7 +1142,7 @@ attribute_hidden SEXP do_filechoose(SEXP call, SEXP op, SEXP args, SEXP rho)
     return ans;
 }
 
-attribute_hidden SEXP do_tzone_name(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_tzone_name(SEXP /*call*/, SEXP /*op*/, SEXP /*args*/, SEXP /*rho*/)
 {
     return mkString(getTZinfo());
 }

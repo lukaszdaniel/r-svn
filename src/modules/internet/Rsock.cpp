@@ -221,6 +221,7 @@ static void set_timeval(struct timeval *tv, int timeout)
 	tv->tv_usec = 0;
     }
 #elif defined(Win32)
+    (void) timeout; /* unused */
     tv->tv_sec = 0;
     tv->tv_usec = 2e5;
 #else

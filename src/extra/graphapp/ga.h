@@ -60,7 +60,7 @@ typedef struct {
 #define STARTSUBMENU {"#STARTSUBMENU", 0, 0}
 #define ENDSUBMENU {"#ENDSUBMENU", 0, 0}
 #define MDIMENU {"#MDIMENU", 0, 0}
-#define LASTMENUITEM {0, 0, 0}
+#define LASTMENUITEM {NULL, 0, 0, 0}
 menu	newmdimenu(void);
 typedef menu popup;
 popup	newpopup(actionfn fn);

@@ -72,7 +72,7 @@ static void my_png_error(png_structp, png_const_charp msg)
     throw PngWriteError{};
 }
 
-static void my_png_warning(png_structp png_ptr, png_const_charp msg)
+static void my_png_warning(png_structp /*png_ptr*/, png_const_charp msg)
 {
     warning("libpng: %s",(char *) msg);
 }

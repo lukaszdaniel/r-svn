@@ -127,7 +127,7 @@ void Rconsolecmd(const char *cmd)
     consolecmd(RConsole, cmd);
 }
 
-static void closeconsole(control m)
+static void closeconsole(control /*m*/)
 {
     consolecmd(RConsole, "q()");
 //    R_CleanUp(SA_DEFAULT, 0, 1);
@@ -200,7 +200,7 @@ static void cmdfile(const char *fun,  const char *fn)
     consolecmd(RConsole, cmd.c_str()); /* command length limited by NKEYS */   
 }
 
-static void menusource(control m)
+static void menusource(control /*m*/)
 {
     wchar_t *fn;
 
@@ -212,13 +212,13 @@ static void menusource(control m)
     else show(RConsole);
 }
 
-static void menudisplay(control m)
+static void menudisplay(control /*m*/)
 {
     if (!ConsoleAcceptCmd) return;
     consolecmd(RConsole,"local({fn<-choose.files(filters=Filters[c('R','txt','All'),],index=4)\nfile.show(fn,header=fn,title='')})");
 }
 
-static void menuloadimage(control m)
+static void menuloadimage(control /*m*/)
 {
     wchar_t *fn;
 
@@ -230,7 +230,7 @@ static void menuloadimage(control m)
     else show(RConsole);
 }
 
-static void menusaveimage(control m)
+static void menusaveimage(control /*m*/)
 {
     if (!ConsoleAcceptCmd) return;
     setuserfilterW(L"R images (*.RData)\0*.RData\0All files (*.*)\0*.*\0\0");
@@ -243,14 +243,14 @@ static void menusaveimage(control m)
     } else show(RConsole);
 }
 
-static void menuloadhistory(control m)
+static void menuloadhistory(control /*m*/)
 {
     setuserfilter("All files (*.*)\0*.*\0\0");
     char *fn = askfilename(G_("Load history from"), R_HistoryFile);
     if (fn) wgl_loadhistory(fn);
 }
 
-static void menusavehistory(control m)
+static void menusavehistory(control /*m*/)
 {
     setuserfilter("All files (*.*)\0*.*\0\0");
     char *s = askfilesave(G_("Save history in"), R_HistoryFile);
@@ -260,17 +260,17 @@ static void menusavehistory(control m)
     }
 }
 
-static void menuchangedir(control m)
+static void menuchangedir(control /*m*/)
 {
     askchangedir();
 }
 
-static void menuprint(control m)
+static void menuprint(control /*m*/)
 {
     consoleprint(RConsole);
 }
 
-static void menusavefile(control m)
+static void menusavefile(control /*m*/)
 {
     consolesavefile(RConsole, 0);
 }
@@ -280,13 +280,13 @@ static void menuexit(control m)
     closeconsole(m);
 }
 
-static void menuselectall(control m)
+static void menuselectall(control /*m*/)
 {
     consoleselectall(RConsole);
 /*    show(RConsole); */
 }
 
-static void menucopy(control m)
+static void menucopy(control /*m*/)
 {
     if (consolecancopy(RConsole))
 	consolecopy(RConsole);
@@ -295,7 +295,7 @@ static void menucopy(control m)
 /*    show(RConsole); */
 }
 
-static void menupaste(control m)
+static void menupaste(control /*m*/)
 {
     if (consolecanpaste(RConsole))
 	consolepaste(RConsole);
@@ -304,7 +304,7 @@ static void menupaste(control m)
 /*    show(RConsole); */
 }
 
-static void menupastecmds(control m)
+static void menupastecmds(control /*m*/)
 {
     if (consolecanpaste(RConsole))
 	consolepastecmds(RConsole);
@@ -312,7 +312,7 @@ static void menupastecmds(control m)
 	askok(G_("No text available"));
 }
 
-static void menucopypaste(control m)
+static void menucopypaste(control /*m*/)
 {
     if (consolecancopy(RConsole)) {
 	consolecopy(RConsole);
@@ -341,18 +341,18 @@ static void buttoncopypaste(control m)
     show(RConsole);
 }
 
-static void buttonkill(control m)
+static void buttonkill(control /*m*/)
 {
     show(RConsole);
     UserBreak = TRUE;
 }
 
-void menuclear(control m)
+void menuclear(control /*m*/)
 {
     consoleclear(RConsole);
 }
 
-static void menude(control m)
+static void menude(control /*m*/)
 {
     if (!ConsoleAcceptCmd) return;
     char *s = askstring(G_("Name of data frame or matrix"), "");
@@ -369,13 +369,13 @@ static void menude(control m)
 /*    show(RConsole); */
 }
 
-void menuconfig(control m)
+void menuconfig(control /*m*/)
 {
     Rgui_configure();
 /*    show(RConsole); */
 }
 
-static void menutools(control m)
+static void menutools(control /*m*/)
 {
     if (ischecked(mtools)) {
 	toolbar_hide();
@@ -395,7 +395,7 @@ void showstatusbar(void)
 }
 
 
-static void menustatus(control m)
+static void menustatus(control /*m*/)
 {
     if (ischecked(mstatus)) {
 	delstatusbar();
@@ -407,7 +407,7 @@ static void menustatus(control m)
 }
 
 
-static void menulazy(control m)
+static void menulazy(control /*m*/)
 {
     consoletogglelazy(RConsole);
 /*    show(RConsole); */
@@ -423,7 +423,7 @@ static int check_file_completion(void)
     return filename_completion_on;
 }
 
-static void menucomplete(control m)
+static void menucomplete(control /*m*/)
 {
     if (ischecked(mcomplete)) {
 	set_completion_available(0);
@@ -437,7 +437,7 @@ static void menucomplete(control m)
     }
 }
 
-static void menufncomplete(control m)
+static void menufncomplete(control /*m*/)
 {
     char cmd[200];
     const char *c0;
@@ -455,17 +455,17 @@ static void menufncomplete(control m)
 
 }
 
-static void menuconsolestayontop(control m)
+static void menuconsolestayontop(control /*m*/)
 {
     BringToTop(RConsole, 2);
 }
 
-static void menukill(control m)
+static void menukill(control /*m*/)
 {
     UserBreak = TRUE;
 }
 
-static void menukillall(control m)
+static void menukillall(control /*m*/)
 {
     consolenewline(RConsole);
     Rf_jump_to_toplevel();
@@ -492,19 +492,19 @@ void breaktodebugger(void)
 #endif
 }
 
-static void menudebug(control m)
+static void menudebug(control /*m*/)
 {
     breaktodebugger();
 }
 
-static void menuls(control m)
+static void menuls(control /*m*/)
 {
     if (!ConsoleAcceptCmd) return;
     consolecmd(RConsole,"ls()");
 /*    show(RConsole); */
 }
 
-static void menurm(control m)
+static void menurm(control /*m*/)
 {
     if (!ConsoleAcceptCmd) return;
     if (askyesno(G_("Are you sure?")) == YES)
@@ -512,14 +512,14 @@ static void menurm(control m)
     else show(RConsole); 
 }
 
-static void menusearch(control m)
+static void menusearch(control /*m*/)
 {
     if (!ConsoleAcceptCmd) return;
     consolecmd(RConsole, "search()");
 /*    show(RConsole); */
 }
 
-static void menupkgload(control m)
+static void menupkgload(control /*m*/)
 {
     if (!ConsoleAcceptCmd) return;
     consolecmd(RConsole,
@@ -527,76 +527,76 @@ static void menupkgload(control m)
 /*    show(RConsole); */
 }
 
-static void menupkgupdate(control m)
+static void menupkgupdate(control /*m*/)
 {
     if (!ConsoleAcceptCmd) return;
     consolecmd(RConsole, "update.packages(ask='graphics',checkBuilt=TRUE)");
 /*    show(RConsole); */
 }
 
-static void menupkgcranmirror(control m)
+static void menupkgcranmirror(control /*m*/)
 {
     if (!ConsoleAcceptCmd) return;
     consolecmd(RConsole, "chooseCRANmirror()");
 }
 
-static void menupkgrepos(control m)
+static void menupkgrepos(control /*m*/)
 {
     if (!ConsoleAcceptCmd) return;
     consolecmd(RConsole, "setRepositories()");
 }
 
-static void menupkginstallpkgs(control m)
+static void menupkginstallpkgs(control /*m*/)
 {
     if (!ConsoleAcceptCmd) return;
     consolecmd(RConsole, "utils:::menuInstallPkgs()");
 /*    show(RConsole); */
 }
 
-static void menupkginstalllocal(control m)
+static void menupkginstalllocal(control /*m*/)
 {
     if (!ConsoleAcceptCmd) return;
     consolecmd(RConsole, "utils:::menuInstallLocal()");
 }
  
  
-static void menucascade(control m)
+static void menucascade(control /*m*/)
 {
     if (!ConsoleAcceptCmd) return;
     consolecmd(RConsole, "utils::arrangeWindows(action='cascade')");
 }
 
-static void menutilehoriz(control m)
+static void menutilehoriz(control /*m*/)
 {
     if (!ConsoleAcceptCmd) return;
     consolecmd(RConsole, "utils::arrangeWindows(action='horizontal')");
 }
 
-static void menutilevert(control m)
+static void menutilevert(control /*m*/)
 {
     if (!ConsoleAcceptCmd) return;
     consolecmd(RConsole, "utils::arrangeWindows(action='vertical')");
 }
 
-static void menuminimizegroup(control m)
+static void menuminimizegroup(control /*m*/)
 {
     if (!ConsoleAcceptCmd) return;
     consolecmd(RConsole, "utils::arrangeWindows(action='minimize')");
 }
 
-static void menurestoregroup(control m)
+static void menurestoregroup(control /*m*/)
 {
     if (!ConsoleAcceptCmd) return;
     consolecmd(RConsole, "utils::arrangeWindows(action='restore')");
 }
 
-static void menuconsolehelp(control m)
+static void menuconsolehelp(control /*m*/)
 {
     consolehelp();
 /*    show(RConsole); */
 }
 
-static void menuhelp(control m)
+static void menuhelp(control /*m*/)
 {
     char *s;
     static char olds[256] = "";
@@ -612,47 +612,47 @@ static void menuhelp(control m)
     } else show(RConsole);
 }
 
-static void menumainman(control m)
+static void menumainman(control /*m*/)
 {
     internal_shellexec("doc\\manual\\R-intro.pdf");
 }
 
-static void menumainref(control m)
+static void menumainref(control /*m*/)
 {
     internal_shellexec("doc\\manual\\fullrefman.pdf");
 }
 
-static void menumaindata(control m)
+static void menumaindata(control /*m*/)
 {
     internal_shellexec("doc\\manual\\R-data.pdf");
 }
 
-static void menumainext(control m)
+static void menumainext(control /*m*/)
 {
     internal_shellexec("doc\\manual\\R-exts.pdf");
 }
 
-static void menumainint(control m)
+static void menumainint(control /*m*/)
 {
     internal_shellexec("doc\\manual\\R-ints.pdf");
 }
 
-static void menumainlang(control m)
+static void menumainlang(control /*m*/)
 {
     internal_shellexec("doc\\manual\\R-lang.pdf");
 }
 
-static void menumainadmin(control m)
+static void menumainadmin(control /*m*/)
 {
     internal_shellexec("doc\\manual\\R-admin.pdf");
 }
 
-static void menumainSweave(control m)
+static void menumainSweave(control /*m*/)
 {
     internal_shellexec("library\\utils\\doc\\Sweave.pdf");
 }
 
-static void menuhelpsearch(control m)
+static void menuhelpsearch(control /*m*/)
 {
     char *s;
     static char olds[256] = "";
@@ -667,7 +667,7 @@ static void menuhelpsearch(control m)
     } else show(RConsole);
 }
 
-static void menusearchRsite(control m)
+static void menusearchRsite(control /*m*/)
 {
     static char olds[256] = "";
 
@@ -681,7 +681,7 @@ static void menusearchRsite(control m)
     } else show(RConsole);
 }
 
-static void menuapropos(control m)
+static void menuapropos(control /*m*/)
 {
     char *s;
     static char olds[256] = "";
@@ -697,7 +697,7 @@ static void menuapropos(control m)
     } else show(RConsole);
 }
 
-static void menuhelpstart(control m)
+static void menuhelpstart(control /*m*/)
 {
     if (!ConsoleAcceptCmd) return;
     consolecmd(RConsole, "help.start()");
@@ -705,17 +705,17 @@ static void menuhelpstart(control m)
     internal_shellexec("doc\\html\\index.html"); */
 }
 
-static void menuFAQ(control m)
+static void menuFAQ(control /*m*/)
 {
     internal_shellexec("doc\\manual\\R-FAQ.html");
 }
 
-static void menurwFAQ(control m)
+static void menurwFAQ(control /*m*/)
 {
     internal_shellexec("doc\\html\\rw-FAQ.html");
 }
 
-static void menuabout(control m)
+static void menuabout(control /*m*/)
 {
     char  s[400], s2[256];
 
@@ -729,12 +729,12 @@ static void menuabout(control m)
 /*    show(RConsole); */
 }
 
-static void menuRhome(control m)
+static void menuRhome(control /*m*/)
 {
     ShellExecute(NULL, "open", "https://www.r-project.org", NULL, NULL, SW_SHOW);
 }
 
-static void menuCRAN(control m)
+static void menuCRAN(control /*m*/)
 {
     if (!ConsoleAcceptCmd) return;
     consolecmd(RConsole, "utils:::menuShowCRAN()");
@@ -780,7 +780,7 @@ void pkgmenuact(PkgMenuItems pmenu)
     }
 }
 
-static void menuact(control m)
+static void menuact(control /*m*/)
 {
     if (consolegetlazy(RConsole)) check(mlazy); else uncheck(mlazy);
 
@@ -899,7 +899,7 @@ void readconsolecfg(void)
 		      gui.cbb, gui.cbl, gui.buffered, gui.cursor_blink);
 }
 
-static void dropconsole(control m, char *fn)
+static void dropconsole(control /*m*/, char *fn)
 {
     char *p;
 
@@ -926,13 +926,13 @@ static MenuItem ConsolePopup[] = {	  /* Numbers used below */
     {GN_("Clear window"), menuclear, 'L', 0},          /* 5 */
     {"-", 0, 0, 0},
     {GN_("Select all"), menuselectall, 0, 0},	  /* 7 */
-    {"-", 0, 0},
+    {"-", 0, 0, 0},
     {GN_("Buffered output"), menulazy, 'W', 0},	  /* 9 */
     {GN_("Stay on top"), menuconsolestayontop, 0, 0},  /* 10 */
     LASTMENUITEM
 };
 
-static void popupact(control m)
+static void popupact(control /*m*/)
 {
     if (consolegetlazy(RConsole))
 	check(ConsolePopup[9].m);

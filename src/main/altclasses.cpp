@@ -1307,8 +1307,8 @@ static void mmap_finalize(SEXP eptr)
 }
 */
 
-static SEXP mmap_file(SEXP file, SEXPTYPE type, bool ptrOK, bool wrtOK,
-		      bool serOK, bool warn)
+static SEXP mmap_file(SEXP /*file*/, SEXPTYPE /*type*/, bool /*ptrOK*/, bool /*wrtOK*/,
+		      bool /*serOK*/, bool /*warn*/)
 {
     error("%s", _("mmap objects not supported on Windows yet"));
 }

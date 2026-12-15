@@ -966,7 +966,7 @@ static SEXP root_dir_on_drive(char d)
     return String::obtain(buf, 3, CE_UTF8);
 }
 
-attribute_hidden SEXP do_dirname(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_dirname(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP ans, s = R_NilValue;	/* -Wall */
     char *buf;

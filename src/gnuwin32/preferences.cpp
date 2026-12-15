@@ -417,7 +417,7 @@ static void do_apply(void)
     applyGUI(&newGUI);
 }
 
-static void save(button b)
+static void save(button /*b*/)
 {
     char *file, buf[256], *p;
     FILE *fp;
@@ -512,7 +512,7 @@ static void save(button b)
     fclose(fp);
 }
 
-static void load(button b) /* button callback */
+static void load(button /*b*/) /* button callback */
 {
     char *optf, buf[256];
     struct structGUI newGUI;
@@ -715,31 +715,31 @@ int loadRconsole(Gui gui, const char *optf)
     return !cfgerr;
 }
 
-static void apply(button b) /* button callback */
+static void apply(button /*b*/) /* button callback */
 {
     do_apply(); /* to be used outside button callbacks */
 }
 
-static void cancel(button b)
+static void cancel(button /*b*/)
 {
     cleanup();
     show(RConsole);
 }
 
-static void ok(button b)
+static void ok(button /*b*/)
 {
     do_apply();
     cleanup();
     show(RConsole);
 }
 
-static void cMDI(button b)
+static void cMDI(button /*b*/)
 {
     enable(toolbar);
     enable(statusbar);
 }
 
-static void cSDI(button b)
+static void cSDI(button /*b*/)
 {
     disable(toolbar);
     disable(statusbar);
@@ -753,7 +753,7 @@ static rgb whichfg[numGuiColors] = { consolefg, consolefg, consoleuser,
 				     pagerfg, pagerfg, pagerhighlight,
 				     dataeditfg, dataeditfg, dataedituser,
 				     editorfg, editorfg, dataeditfg };
-static void clickColor(control c, int argument)
+static void clickColor(control /*c*/, int argument)
 {
     int element = cmatch(gettext(guielement), GuiElementNames);
     dialogColors[element] = nametorgb(ColorName[argument]);
@@ -761,7 +761,7 @@ static void clickColor(control c, int argument)
     setbackground(guisample, dialogColors[whichbg[element]]);
 }
 
-static void changeElement(control c, int argument)
+static void changeElement(control /*c*/, int argument)
 {   
     int newcolor = rgbtonum(dialogColors[argument]);
     setlistitem(guicolor, newcolor);
@@ -798,7 +798,7 @@ static void scrollPoints(scrollbar s, int position)
     changeFont(s);
 }
 
-static void scrollStyle(scrollbar s, int position)
+static void scrollStyle(scrollbar s, int /*position*/)
 {
     sampleStyle = Plain;
     if (streql(gettext(f_style), "bold")) sampleStyle = Bold;

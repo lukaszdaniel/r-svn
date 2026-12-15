@@ -171,8 +171,7 @@ static void drawbits(gadesc *xd)
 	gbitblt(xd->gawin, xd->bm, pt(0,0), getrect(xd->bm));
 }
 
-static VOID CALLBACK
-GA_timer_proc(HWND hwnd, UINT message, UINT_PTR tid, DWORD time)
+static VOID CALLBACK GA_timer_proc(HWND /*hwnd*/, UINT message, UINT_PTR tid, DWORD time)
 {
     if ((message != WM_TIMER) || tid != TimerNo || !GA_xd) return;
     drawbits(GA_xd);
@@ -851,7 +850,7 @@ static void HelpClose(window w)
     }
 }
 
-static void HelpExpose(window w, rect r)
+static void HelpExpose(window w, rect /*r*/)
 {
     if (AllDevicesKilled) return;
     {
@@ -1258,7 +1257,7 @@ static void menuprev(control m)
     PrintWarnings();
 }
 
-static void menugrclear(control m)
+static void menugrclear(control /*m*/)
 {
     defineVar(install(".SavedPlots"), R_NilValue, R_GlobalEnv);
 }
@@ -1283,7 +1282,7 @@ static void menugvar(control m)
     SETDL;
 }
 
-static void menusvar(control m)
+static void menusvar(control /*m*/)
 {
     GETDL;
     pMUSTEXIST;
@@ -1295,7 +1294,7 @@ static void menusvar(control m)
 }
 /* end of plot history */
 
-static void menuconsole(control m)
+static void menuconsole(control /*m*/)
 {
    show(RConsole);
 }
@@ -2837,7 +2836,7 @@ static void GA_Path(double *x, double *y,
 }
 
 static void doRaster(unsigned int *raster, int x, int y, int w, int h,
-                     double rot, pDevDesc dd)
+                     double /*rot*/, pDevDesc dd)
 {
     CXXR::RAllocStack::Scope rscope;
     gadesc *xd = (gadesc *) dd->deviceSpecific;
@@ -3246,27 +3245,27 @@ static Rboolean GA_Locator(double *x, double *y, pDevDesc dd)
 	/********************************************************/
 
 /* Set Graphics mode - not needed for X11 */
-static void GA_Mode(int mode, pDevDesc dd)
+static void GA_Mode(int /*mode*/, pDevDesc /*dd*/)
 {
 }
 
-static SEXP GA_setPattern(SEXP pattern, pDevDesc dd) {
+static SEXP GA_setPattern(SEXP /*pattern*/, pDevDesc /*dd*/) {
     return R_NilValue;
 }
 
-static void GA_releasePattern(SEXP ref, pDevDesc dd) {} 
+static void GA_releasePattern(SEXP /*ref*/, pDevDesc /*dd*/) {} 
 
-static SEXP GA_setClipPath(SEXP path, SEXP ref, pDevDesc dd) {
+static SEXP GA_setClipPath(SEXP /*path*/, SEXP /*ref*/, pDevDesc /*dd*/) {
     return R_NilValue;
 }
 
-static void GA_releaseClipPath(SEXP ref, pDevDesc dd) {}
+static void GA_releaseClipPath(SEXP /*ref*/, pDevDesc /*dd*/) {}
 
-static SEXP GA_setMask(SEXP path, SEXP ref, pDevDesc dd) {
+static SEXP GA_setMask(SEXP /*path*/, SEXP /*ref*/, pDevDesc /*dd*/) {
     return R_NilValue;
 }
 
-static void GA_releaseMask(SEXP ref, pDevDesc dd) {}
+static void GA_releaseMask(SEXP /*ref*/, pDevDesc /*dd*/) {}
 
 
 	/********************************************************/
@@ -3948,13 +3947,13 @@ static int Load_Rcairo_Dll()
 	strcat(szFullPath, "winCairo.dll");
 	if (((hRcairoDll = LoadLibrary(szFullPath)) != NULL) &&
 	    ((R_devCairo =
-	      (R_SaveAsBitmap)GetProcAddress(hRcairoDll, "in_Cairo"))
+	      (R_SaveAsBitmap) (void*) GetProcAddress(hRcairoDll, "in_Cairo"))
 	     != NULL)) {
-	    R_cairoVersion = (R_cairoVersion_t)
+	    R_cairoVersion = (R_cairoVersion_t)(void*)
 		GetProcAddress(hRcairoDll, "in_CairoVersion");
-	    R_pangoVersion = (R_pangoVersion_t)
+	    R_pangoVersion = (R_pangoVersion_t)(void*)
 		GetProcAddress(hRcairoDll, "in_PangoVersion");
-	    R_cairoFT = (R_cairoFT_t)
+	    R_cairoFT = (R_cairoFT_t)(void*)
 		GetProcAddress(hRcairoDll, "in_CairoFT");
 	    RcairoAlreadyLoaded = 1;
 	} else {

@@ -483,6 +483,7 @@ static void doprof(int sig)  /* sig is ignored in Windows */
     pb.left = PROFBUFSIZ;
 
 #ifdef Win32
+    (void) sig; /* unused */
     SuspendThread(MainThread);
 #elif defined(__APPLE__)
     if (R_Profiling_Event == RPE_CPU) {

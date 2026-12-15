@@ -471,7 +471,7 @@ static void checkNamespaceRegistered(DllInfo *dll, SEXP sSymbolList);
    This takes a list objects of any of the classes CRoutine, CallRoutine,
    FortranRoutine, ExternalRoutine containing registration info in either
    numParameters or nativeParamTypes and registers them using R_registerRoutines. */
-attribute_hidden SEXP do_registerNativeSymbols(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_registerNativeSymbols(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP sSymbolList = CAR(args);
@@ -1820,7 +1820,7 @@ static DllInfo *getDllInfoArg(SEXP sInfo)
    sets useDynamicSymbols on the DLL, info is the dll$info
    (like in getRegisteredRoutines(info)),
    value is TRUE or FALSE. Returns the previous value. */
-attribute_hidden SEXP do_setUseDynamicSymbols(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_setUseDynamicSymbols(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     DllInfo *info = getDllInfoArg(CAR(args));
@@ -1832,7 +1832,7 @@ attribute_hidden SEXP do_setUseDynamicSymbols(SEXP call, SEXP op, SEXP args, SEX
 
 /* .Internal(setForceSymbols(info, value))
    sets forceSymbols on the DLL (same interface as above). */
-attribute_hidden SEXP do_setForceSymbols(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_setForceSymbols(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     DllInfo *info = getDllInfoArg(CAR(args));

@@ -314,7 +314,7 @@ static int GuiReadConsole(const char *prompt, unsigned char *buf, int len,
 /* 2 and 3: reading in a thread */
 
 /* runs in the main R thread */
-static void RunCompletion(void *dummy)
+static void RunCompletion(void * /*dummy*/)
 {
     completionrequest.result = InThreadTabHook(
 			completionrequest.buf,
@@ -355,7 +355,7 @@ static int ReaderThreadTabHook(char *buf, int offset, size_t *loc)
 }
 
 /* 'Reader thread' main function */
-static void __cdecl ReaderThread(void *unused)
+static void __cdecl ReaderThread(void * /*unused*/)
 {
     while(1) {
 	WaitForSingleObject(EhiWakeUp,INFINITE);
@@ -441,7 +441,7 @@ static int CharReadConsole(const char *prompt, unsigned char *buf, int len,
 /*3: (as InThreadReadConsole) and 4: non-interactive */
 static void *cd = NULL;
 
-static int FileReadConsole(const char *prompt, unsigned char *buf, int len, int addhistory)
+static int FileReadConsole(const char *prompt, unsigned char *buf, int len, int /*addtohistory*/)
 {
     int ll, err = 0;
 
@@ -495,25 +495,25 @@ static int FileReadConsole(const char *prompt, unsigned char *buf, int len, int 
 
 
 /* Rgui */
-static void GuiWriteConsole(const char *buf,int len)
+static void GuiWriteConsole(const char *buf, int /*len*/)
 {
     if (RConsole) consolewrites(RConsole, buf);
     else MessageBox(NULL, buf, "Console not found", MB_OK | MB_ICONEXCLAMATION);
 }
 
-static void GuiWriteConsoleEx(const char *buf,int len, otype_t otype)
+static void GuiWriteConsoleEx(const char *buf,int /*len*/, otype_t /*otype*/)
 {
     if (RConsole) consolewrites(RConsole, buf);
     else MessageBox(NULL, buf, "Console not found", MB_OK | MB_ICONEXCLAMATION);
 }
 
 /* Rterm write */
-static void TermWriteConsole(const char *buf, int len)
+static void TermWriteConsole(const char *buf, int /*len*/)
 {
     printf("%s", buf);
 }
 
-static void TermWriteConsoleEx(const char *buf, int len, otype_t otype)
+static void TermWriteConsoleEx(const char *buf, int /*len*/, otype_t /*otype*/)
 {
     printf("%s", buf);
 }
@@ -567,7 +567,7 @@ static void GuiBusy(int which)
     if (which == 0) gsetcursor(RConsole, ArrowCursor);
 }
 
-static void CharBusy(int which)
+static void CharBusy(int /*which*/)
 {
 }
 

@@ -129,7 +129,7 @@ rgb ggetpixel(drawing d, point p)
     return c;
 }
 
-static COLORREF getwinrgb(drawing d, rgb c)
+static COLORREF getwinrgb(drawing /*d*/, rgb c)
 {
     int r, g, b;
 #ifdef UNUSED

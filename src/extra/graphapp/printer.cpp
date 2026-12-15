@@ -128,6 +128,7 @@ printer newprinter(double width, double height, const char *name)
 	switch(verinfo.dwPlatformId) {
 	case VER_PLATFORM_WIN32_NT:
 	    hDC = CreateDC("WINSPOOL", name, NULL, NULL);
+	/* fall through */
 	default:
 	    hDC = CreateDC(NULL, name, NULL, NULL);
 	}

@@ -52,17 +52,17 @@ static void cleanup(void)
 }
 
 
-static void cancel(button b)
+static void cancel(button /*b*/)
 {
     done = 2;
 }
 
-static void finish(button b)
+static void finish(button /*b*/)
 {
     done = 1;
 }
 
-static void key1(control c, int ch)
+static void key1(control /*c*/, int ch)
 {
     if(ch == '\n') finish(NULL);
     if(ch == ESC)  cancel(NULL);

@@ -817,11 +817,11 @@ static uintptr_t attribute_no_sanitizer_instrumentation almostFillStack() {
 
 #ifdef Win32
 static void invalid_parameter_handler_abort(
-    const wchar_t* expression,
-    const wchar_t* function,
-    const wchar_t* file,
-    unsigned int line,
-    uintptr_t reserved)
+    const wchar_t * /*expression*/,
+    const wchar_t * /*function*/,
+    const wchar_t * /*file*/,
+    unsigned int /*line*/,
+    uintptr_t /*reserved*/)
 {
     R_OutputCon = 2;
     R_ErrorCon = 2;

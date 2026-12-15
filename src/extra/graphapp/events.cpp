@@ -129,7 +129,7 @@ static void handle_mouse(object obj, HWND hwnd, UINT message,
     case WM_MBUTTONDOWN:
 	dble = 0;
 	setmousetimer(mouse_msec); /* restart timer */
-	/* fall through to next case */
+	/* fall through */
     case WM_LBUTTONDBLCLK:
     case WM_RBUTTONDBLCLK:
     case WM_MBUTTONDBLCLK:
@@ -326,7 +326,7 @@ static void handle_close(object obj)
     }
 }
 
-static void handle_destroy(object obj)
+static void handle_destroy(object /*obj*/)
 {
     /*
       drawto(obj);
@@ -370,7 +370,7 @@ static void handle_focus(object obj, int gained_focus)
  *  scrollbars.
  */
 static void handle_scroll(object obj, HWND hwnd, UINT message,
-				WPARAM wParam, LPARAM lParam)
+				WPARAM wParam, LPARAM /*lParam*/)
 {
     int size_shown = 10;
     int max_value = 100;
@@ -393,11 +393,11 @@ static void handle_scroll(object obj, HWND hwnd, UINT message,
     switch(LOWORD(wParam))
     {
     case SB_PAGEDOWN:	where += (size_shown-1);
-	/* fall through to next case */
+	/* fall through */
     case SB_LINEDOWN:	where = min(max_value, where+1);
 	break;
     case SB_PAGEUP:		where -= (size_shown-1);
-	/* fall through to next case */
+	/* fall through */
     case SB_LINEUP:		where = max(0, where-1);
 	break;
     case SB_TOP:		where = 0;
@@ -906,7 +906,7 @@ SEXP wndproc_unwind_fun(void *data)
 
 struct WndProcUnwindException {};
 
-void wndproc_unwind_clean(void *data, Rboolean jump)
+void wndproc_unwind_clean(void * /*data*/, Rboolean jump)
 {
     if (jump)
         throw WndProcUnwindException{};
@@ -1132,6 +1132,7 @@ app_control_procedure_real(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
 		send_char(obj, key);
 		return 0;
 	    }
+	/* fall through */
 	case FieldObject:
 	    if (key == '\t')
 		return 0;
@@ -1248,8 +1249,7 @@ edit_control_procedure_real(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
 
 /* R modification: propagation of R errors from window procedures. */
 
-LRESULT WINAPI
-edit_control_procedure(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
+LRESULT WINAPI edit_control_procedure(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     return wndproc_unwind(edit_control_procedure_real, hwnd, message, wParam, lParam);
 }

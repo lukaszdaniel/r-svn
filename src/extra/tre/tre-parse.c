@@ -395,7 +395,7 @@ tre_parse_bracket_items(tre_parse_ctx_t *ctx, int negate,
 	      if (tre_islower(min))
 		{
 		  cmin = ccurr = tre_toupper(min++);
-		  while (tre_islower(min) && tre_toupper(min) == ccurr + 1
+		  while (tre_islower(min) && tre_toupper(min) == (R_wchar_t) ccurr + 1
 			 && min <= max)
 		    ccurr = tre_toupper(min++);
 		  status = tre_new_item(ctx->mem, cmin, ccurr,
@@ -406,7 +406,7 @@ tre_parse_bracket_items(tre_parse_ctx_t *ctx, int negate,
 	      else if (tre_isupper(min))
 		{
 		  cmin = ccurr = tre_tolower(min++);
-		  while (tre_isupper(min) && tre_tolower(min) == ccurr + 1
+		  while (tre_isupper(min) && tre_tolower(min) == (R_wchar_t) ccurr + 1
 			 && min <= max)
 		    ccurr = tre_tolower(min++);
 		  status = tre_new_item(ctx->mem, cmin, ccurr,

@@ -998,13 +998,13 @@ static int Wpipe_fgetc(Rconnection con)
 }
 
 
-static double null_seek(Rconnection con, double where, int origin, int rw)
+static double null_seek(Rconnection /*con*/, double /*where*/, int /*origin*/, int /*rw*/)
 {
     error("%s", _("seek not enabled for this connection"));
     return 0; /* -Wall */
 }
 
-static void null_truncate(Rconnection con)
+static void null_truncate(Rconnection /*con*/)
 {
     error("%s", _("truncate not enabled for this connection"));
 }
@@ -1130,7 +1130,7 @@ Rconnection newWpipe(const char *description, int ienc, const char *mode)
 }
 
 
-SEXP do_syswhich(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP do_syswhich(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP nm = CAR(args);

@@ -165,7 +165,7 @@ const char *R_ExpandFileNameUTF8(const char *s)
  *  7) PLATFORM DEPENDENT FUNCTIONS
  */
 
-SEXP do_machine(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP do_machine(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     return mkString("Win32");
@@ -251,7 +251,7 @@ double R::R_getClockIncrement(void)
 #include "run.h"
 
 #define INTERN_BUFSIZE 8096
-SEXP do_system(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP do_system(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     rpipe *fp;
     char  buf[INTERN_BUFSIZE];

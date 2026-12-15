@@ -43,7 +43,7 @@ using namespace R;
    a separate thread for input.
 */
 static int myReadConsole(const char *prompt, unsigned char *buf, int len,
-			 int addtohistory)
+			 int /*addtohistory*/)
 {
     fputs(prompt, stdout);
     fflush(stdout);
@@ -51,7 +51,7 @@ static int myReadConsole(const char *prompt, unsigned char *buf, int len,
     else return 0;
 }
 
-static void myWriteConsole(const char *buf, int len)
+static void myWriteConsole(const char *buf, int /*len*/)
 {
     printf("%s", buf);
 }
@@ -61,12 +61,12 @@ static void myCallBack(void)
     /* called during i/o, eval, graphics in ProcessEvents */
 }
 
-static void myBusy(int which)
+static void myBusy(int /*which*/)
 {
     /* set a busy cursor ... if which = 1, unset if which = 0 */
 }
 
-static void my_onintr(int sig)
+static void my_onintr(int /*sig*/)
 {
     UserBreak = TRUE;
 }

@@ -242,7 +242,7 @@ static void pagerstayontop(control m)
     BringToTop(c, 2);
 }
 
-static void pagerconsole(control m)
+static void pagerconsole(control /*m*/)
 {
     show(RConsole);
 }

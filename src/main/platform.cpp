@@ -2106,7 +2106,7 @@ void R_CleanTempDir(void)
 # include <dos_wglob.h>
 #undef TRUE
 #undef FALSE
-attribute_hidden SEXP do_unlink(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_unlink(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP  fn;
     int nfiles, res, failures = 0;
@@ -2767,7 +2767,7 @@ end:
     return ScalarLogical(res == 0);
 }
 #else /* Win32 */
-attribute_hidden SEXP do_dircreate(SEXP call, SEXP op, SEXP args, SEXP env)
+attribute_hidden SEXP do_dircreate(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     SEXP  path;
     wchar_t *p, *dir;
@@ -2979,7 +2979,7 @@ copy_error:
 
 /* file.copy(from, to, overwrite, recursive, copy.mode, copy.date)
  * --------- Windows */
-attribute_hidden SEXP do_filecopy(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_filecopy(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     SEXP fn = CAR(args);
@@ -3571,7 +3571,7 @@ typedef struct TMN_REPARSE_DATA_BUFFER
     WCHAR  PathBuffer[1024];
 } TMN_REPARSE_DATA_BUFFER;
 
-attribute_hidden SEXP do_mkjunction(SEXP call, SEXP op, SEXP args, SEXP rho)
+attribute_hidden SEXP do_mkjunction(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     wchar_t from[10000];
     const wchar_t *to;

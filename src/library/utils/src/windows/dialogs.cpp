@@ -70,7 +70,7 @@ static void pbarFinalizer(SEXP ptr)
 
 
 /* winProgressBar(width, title, label, min, max, initial) */
-SEXP winProgressBar(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP winProgressBar(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP tmp, ptr;
     int width, iv;
@@ -120,13 +120,13 @@ SEXP winProgressBar(SEXP call, SEXP op, SEXP args, SEXP env)
     return ptr;
 }
 
-SEXP closeWinProgressBar(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP closeWinProgressBar(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     pbarFinalizer(CADR(args));
     return R_NilValue;
 }
 
-SEXP setWinProgressBar(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP setWinProgressBar(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     args = CDR(args);
     SEXP ptr = CAR(args);
@@ -167,7 +167,7 @@ SEXP setWinProgressBar(SEXP call, SEXP op, SEXP args, SEXP env)
     return RealVector::createScalar(value);
 }
 
-SEXP winDialog(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP winDialog(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP message;
     const char * type;
@@ -195,7 +195,7 @@ SEXP winDialog(SEXP call, SEXP op, SEXP args, SEXP env)
     return IntVector::createScalar(res);
 }
 
-SEXP winDialogString(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP winDialogString(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP  message, def;
     const char *string;
@@ -217,7 +217,7 @@ SEXP winDialogString(SEXP call, SEXP op, SEXP args, SEXP env)
 
 static char msgbuf[256];
 
-SEXP winMenuNames(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP winMenuNames(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP menuNames;
 
@@ -237,7 +237,7 @@ SEXP winMenuNames(SEXP call, SEXP op, SEXP args, SEXP env)
     return(menuNames);
 }
 
-SEXP winMenuItems(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP winMenuItems(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP mname, ans, ansnames;
     menuItems *items;
@@ -277,7 +277,7 @@ SEXP winMenuItems(SEXP call, SEXP op, SEXP args, SEXP env)
 }
 
 
-SEXP winMenuAdd(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP winMenuAdd(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP smenu, sitem;
     int res;
@@ -313,7 +313,7 @@ SEXP winMenuAdd(SEXP call, SEXP op, SEXP args, SEXP env)
     return (R_NilValue);
 }
 
-SEXP winMenuDel(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP winMenuDel(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP smenu, sitem;
     int res;

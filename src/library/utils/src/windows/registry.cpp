@@ -238,7 +238,7 @@ static SEXP readRegistryKey(HKEY hkey, int depth, int view)
 }
 
 
-SEXP readRegistry(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP readRegistry(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP ans;
     HKEY hive, hkey;

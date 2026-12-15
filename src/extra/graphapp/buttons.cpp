@@ -295,7 +295,7 @@ static void draw_shadow(rect r, rgb col1, rgb col2, int size)
 /*
  *  Various button call-backs.
  */
-static void button_mousedown(control c, int buttons, point xy)
+static void button_mousedown(control c, int /*buttons*/, point /*xy*/)
 {
     arm(c);
     highlight(c);
@@ -311,7 +311,7 @@ static void button_mousemove(control c, int buttons, point xy)
 	unhighlight(c);
 }
 
-static void button_mouseup(control c, int buttons, point xy)
+static void button_mouseup(control c, int /*buttons*/, point xy)
 {
     if (!isarmed(c))
 	return;
@@ -332,7 +332,7 @@ static void button_keydown(control c, int ch)
 /*
  *  Various checkbox call-backs.
  */
-static void checkbox_mousedown(control c, int buttons, point xy)
+static void checkbox_mousedown(control c, int /*buttons*/, point /*xy*/)
 {
     arm(c);
     highlight(c);
@@ -348,7 +348,7 @@ static void checkbox_mousemove(control c, int buttons, point xy)
 	unhighlight(c);
 }
 
-static void checkbox_mouseup(control c, int buttons, point xy)
+static void checkbox_mouseup(control c, int /*buttons*/, point xy)
 {
     if (!isenabled(c))
 	return;
@@ -1196,6 +1196,7 @@ void setlistitem(listbox obj, int index)
 	    count = (INT) sendmessage(obj->handle, LB_GETCOUNT, 0, 0L);
 	    sendmessage(obj->handle, LB_SELITEMRANGE, FALSE, MAKELPARAM(0,count-1));
 	}
+	/* fall through */
     case DroplistObject:
     case DropfieldObject:
 	sendmessage(obj->handle, CB_SETCURSEL, index, 0L);
@@ -1412,7 +1413,7 @@ void setprogressbar(progressbar obj, int n)
     sendmessage(obj->handle, PBM_SETPOS, (WPARAM) n, 0);
 }
 
-void stepprogressbar(progressbar obj, int n)
+void stepprogressbar(progressbar obj, int /*n*/)
 {
     if (!obj) return;
     sendmessage(obj->handle, PBM_STEPIT, 0, 0);

@@ -57,8 +57,7 @@ static DWORD CountSetBits(ULONG_PTR bitMask)
 // Detect CPUs using GetLogicaProcessInformationEx, if available.
 static bool ncpus_ex(int *ians)
 {
-    LPFN_GLPI_EX glpi;
-    BOOL done = FALSE;
+    bool done = false;
     PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX buffer = NULL;
     PSYSTEM_LOGICAL_PROCESSOR_INFORMATION_EX ptr = NULL;
     DWORD returnLength = 0;
@@ -68,7 +67,7 @@ static bool ncpus_ex(int *ians)
     DWORD ngroups = 0;
 
     /* 7/Server 2008 R2 */
-    glpi = (LPFN_GLPI_EX) 
+    LPFN_GLPI_EX glpi = (LPFN_GLPI_EX)(void*)
 	GetProcAddress(GetModuleHandle(TEXT("kernel32")),
 		       "GetLogicalProcessorInformationEx");
     if (NULL == glpi)
@@ -93,7 +92,7 @@ static bool ncpus_ex(int *ians)
 		error(_("in reading processor information, probable cause: %lu"),
 		      (unsigned long)GetLastError());
         } else
-	    done = TRUE;
+	    done = true;
     }
 
     for(byteOffset = 0; byteOffset < returnLength; byteOffset += ptr->Size) {
@@ -110,7 +109,7 @@ static bool ncpus_ex(int *ians)
 
     /* count the number of physical processors via RelationProcessorCore */
 
-    done = FALSE;
+    done = false;
     returnLength = 0;
 
     while (!done) {
@@ -127,7 +126,7 @@ static bool ncpus_ex(int *ians)
             } else
 		error(_("in reading processor information, probable cause: %lu"),
 		      (unsigned long)GetLastError());
-        } else done = TRUE;
+        } else done = true;
     }
 
     for(byteOffset = 0; byteOffset < returnLength; byteOffset += ptr->Size) {
@@ -143,10 +142,10 @@ static bool ncpus_ex(int *ians)
     ians[1] = logicalProcessorCount;
     free(buffer);
 
-    return TRUE;
+    return true;
 }
 
-SEXP ncpus(SEXP virtual_)
+SEXP ncpus(SEXP /*virtual_*/)
 {
     // int virt = asLogical(virtual_);
 
@@ -160,7 +159,7 @@ SEXP ncpus(SEXP virtual_)
 	return ans;
     }
 
-    BOOL done = FALSE;
+    bool done = false;
     PSYSTEM_LOGICAL_PROCESSOR_INFORMATION buffer = NULL;
     PSYSTEM_LOGICAL_PROCESSOR_INFORMATION ptr = NULL;
     DWORD returnLength = 0;
@@ -182,7 +181,7 @@ SEXP ncpus(SEXP virtual_)
             } else
 		error(_("in reading processor information, probable cause: %lu"),
 		      (unsigned long)GetLastError());
-        } else done = TRUE;
+        } else done = true;
     }
 
     ptr = buffer;

@@ -710,7 +710,7 @@ static int glob2(wchar_t *pathbuf, wchar_t *pathbuf_last, wchar_t *pathend, wcha
 }
 
 static int glob3(wchar_t *pathbuf, wchar_t *pathbuf_last, wchar_t *pathend, wchar_t *pathend_last,
-      wchar_t *pattern, wchar_t *pattern_last,
+      wchar_t *pattern, wchar_t * /*pattern_last*/,
       wchar_t *restpattern, wchar_t *restpattern_last, wglob_t *pglob, size_t *limitp)
 {
     Direntry_t *dp;
@@ -919,7 +919,7 @@ void dos_wglobfree(wglob_t *pglob)
     }
 }
 
-static R_WDIR *g_opendir(wchar_t *str, wglob_t *pglob)
+static R_WDIR *g_opendir(wchar_t *str, wglob_t * /*pglob*/)
 {
     wchar_t buf[MAXPATHLEN];
 
@@ -929,7 +929,7 @@ static R_WDIR *g_opendir(wchar_t *str, wglob_t *pglob)
     return R_wopendir(buf);
 }
 
-static int g_lstat(wchar_t *fn, Stat_t *sb, wglob_t *pglob)
+static int g_lstat(wchar_t *fn, Stat_t *sb, wglob_t * /*pglob*/)
 {
     wchar_t buf[MAXPATHLEN];
 

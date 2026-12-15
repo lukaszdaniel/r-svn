@@ -240,7 +240,7 @@ static void first_init(void)
 
     process_request_mutex = CreateMutex(NULL, FALSE, NULL);
     if (!process_request_mutex) 
-        DBG(printf("Mutex creation failed\n"));
+        {DBG(printf("Mutex creation failed\n"));}
 #endif
     needs_init = 0;
 }

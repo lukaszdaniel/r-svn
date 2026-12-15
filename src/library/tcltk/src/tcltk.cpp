@@ -691,9 +691,10 @@ SEXP dotTclcallback(SEXP args)
     return ans;
 }
 
-
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wvariadic-macros"
 #include <tk.h>
-
+#pragma GCC diagnostic pop
 
 void tcltk_init(int *TkUp)
 {

@@ -12,7 +12,7 @@
 void GA_startgraphapp(HINSTANCE Instance, HINSTANCE PrevInstance, int CmdShow);
 
 int PASCAL
-WinMain (HINSTANCE Instance, HINSTANCE PrevInstance, LPSTR CmdLine,
+WinMain (HINSTANCE Instance, HINSTANCE PrevInstance, LPSTR /*CmdLine*/,
 	 int CmdShow)
 {
     extern void AppMain(int argc, char **argv);

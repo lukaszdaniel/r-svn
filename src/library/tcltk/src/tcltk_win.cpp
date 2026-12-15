@@ -29,7 +29,7 @@ Rboolean R_ToplevelExec(void (*fun)(void *), void *data);
    has one -- it uses serviceMode, setting it to TCL_SERVICE_NONE
    whilst it is running.  Unlike TclDoOneEvent, it checks on entry.
  */
-static void TclSpinLoop(void *data)
+static void TclSpinLoop(void * /*data*/)
 {
     Tcl_ServiceAll();
 }

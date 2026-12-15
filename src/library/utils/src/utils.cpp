@@ -172,7 +172,7 @@ SEXP nsl(SEXP hostname)
     return ans;
 }
 #else
-SEXP nsl(SEXP hostname)
+SEXP nsl(SEXP /*hostname*/)
 {
     warning("%s", _("nsl() is not supported on this platform"));
     return R_NilValue;

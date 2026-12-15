@@ -643,7 +643,7 @@ static int writeline(control c, ConsoleData p, int i, int j)
     return len;
 }
 
-void drawconsole(control c, rect r) /* r is unused here */
+void drawconsole(control c, rect /*r*/) /* r is unused here */
 {
     ConsoleData p = (ConsoleData) getdata(c);
 
@@ -1323,7 +1323,7 @@ static void consoletoclipboardHelper(control c, int x0, int y0, int x1, int y1)
 
 /* end of system dependent part */
 
-int consolecanpaste(control c)
+int consolecanpaste(control /*c*/)
 {
     return clipboardhastext();
 }
@@ -2319,7 +2319,7 @@ void consoleprint(console c)
     setcursor(cur);
 }
 
-void consolesavefile(console c, int pager)
+void consolesavefile(console c, int /*pager*/)
 {
     ConsoleData p = (ConsoleData) getdata(c);
 

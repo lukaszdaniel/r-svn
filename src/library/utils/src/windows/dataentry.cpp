@@ -992,13 +992,13 @@ static void handlechar(DEstruct DE, const char *text)
 	    if (DE->nneg == 0)
 		DE->nneg++;
 	    else
-		goto donehc;
+		{ bell(); return; }
 	    break;
 	case '.':
 	    if (DE->ndecimal == 0)
 		DE->ndecimal++;
 	    else
-		goto donehc;
+		{ bell(); return; }
 	    break;
 	case 'e':
 	case 'E':
@@ -1007,31 +1007,29 @@ static void handlechar(DEstruct DE, const char *text)
 		DE->ne++;
 	    }
 	    else
-		goto donehc;
+		{ bell(); return; }
 	    break;
 	case 'N':
-	    if(DE->nneg) goto donehc;
+	    if(DE->nneg) { bell(); return; }
+	/* fall through */
 	case 'I':
 	    DE->inSpecial++;
 	    break;
 	default:
 	    if (!DE->inSpecial && !isdigit((int)text[0]))
-		goto donehc;
+		{ bell(); return; }
 	    break;
 	}
 
     if (DE->clength++ > 199) {
 	warning("%s", G_("dataentry: expression too long"));
 	DE->clength--;
-	goto donehc;
+	{ bell(); return; }
     }
 
     *(DE->bufp)++ = text[0];
     printstring(DE, DE->buf, DE->clength, DE->crow, DE->ccol, 1);
     return;
-
-donehc:
-    bell();
 }
 
 static void printlabs(DEstruct DE)
@@ -1353,7 +1351,7 @@ static void de_mousedown(control c, int buttons, point xy)
     }
 }
 
-static void de_mouseup(control c, int buttons, point xy)
+static void de_mouseup(control c, int /*buttons*/, point xy)
 {
     int xw, bw, w;
     DEstruct DE;
@@ -1372,7 +1370,7 @@ static void de_mouseup(control c, int buttons, point xy)
     }
 }
 
-static void de_redraw(control c, rect r)
+static void de_redraw(control c, rect /*r*/)
 {
     DEstruct DE = (DEstruct) getdata(c);
     if (DE->p->w != DE->oldWIDTH || DE->p->h != DE->oldHEIGHT) drawwindow(DE);
@@ -1530,7 +1528,7 @@ static void popupclose(control c)
     del(wconf);
 }
 
-static void nm_hit_key(window w, int key)
+static void nm_hit_key(window /*w*/, int key)
 {
     if(key == '\n') popupclose(wconf);
 }
@@ -1653,7 +1651,7 @@ static void vw_hit_key(window w, int key)
     if(key == '\n') vw_close(w);
 }
 
-static void vw_callback(control c)
+static void vw_callback(control /*c*/)
 {
     if (ischecked(varwidths)) disable(varname);
     else enable(varname);
@@ -1714,7 +1712,7 @@ static void deresize(console c, rect r)
 }
 
 
-static void menudehelp(control m)
+static void menudehelp(control /*m*/)
 {
     char s[] = GN_("Navigation.\n  Keyboard: cursor keys move selection\n\tTab move right, Shift+Tab moves left\n\tPgDn or Ctrl+F: move down one screenful\n\tPgUp or Ctrl+B: move up one screenful\n\tHome: move to (1,1) cell\n\tEnd: show last rows of last column.\n   Mouse: left-click in a cell, use the scrollbar(s).\n\nEditing.\n  Type in the currently hightlighted cell\n  Double-click in a cell for an editable field\n\nMisc.\n  Ctrl-L redraws the screen, auto-resizing the columns\n  Ctrl-C copies selected cell\n  Ctrl-V pastes to selected cell\n  Right-click menu for copy, paste, autosize currently selected column\n\n");
     askok(G_(s));
@@ -1722,19 +1720,19 @@ static void menudehelp(control m)
 
 
 static MenuItem DePopup[28] = {
-    {GN_("Help"), menudehelp, 0},
-    {"-", 0, 0},
-    {GN_("Copy selected cell"), de_copy, 0},
-    {GN_("Paste to selected cell"), de_paste, 0},
-    {GN_("Autosize column"), de_autosize, 0},
-    {"-", 0, 0},
-    {GN_("Stay on top"), de_stayontop, 0},
-    {"-", 0, 0},
-    {GN_("Close"), declose, 0},
+    {GN_("Help"), menudehelp, 0, 0},
+    {"-", 0, 0, 0},
+    {GN_("Copy selected cell"), de_copy, 0, 0},
+    {GN_("Paste to selected cell"), de_paste, 0, 0},
+    {GN_("Autosize column"), de_autosize, 0, 0},
+    {"-", 0, 0, 0},
+    {GN_("Stay on top"), de_stayontop, 0, 0},
+    {"-", 0, 0, 0},
+    {GN_("Close"), declose, 0, 0},
     LASTMENUITEM
 };
 
-static void demenuact(control m)
+static void demenuact(control /*m*/)
 {
     /* use this to customize the menu */
 }

@@ -381,7 +381,7 @@ static void editorprint(control m)
     del(lpr);
 }
 
-static void editorconsole(editor c)
+static void editorconsole(editor /*c*/)
 {
     show(RConsole);
 }
@@ -467,7 +467,7 @@ static void editornew(void)
     Rgui_Edit("", CE_NATIVE, "", false);
 }
 
-void menueditornew(control m)
+void menueditornew(control /*m*/)
 {
     editornew();
 }
@@ -597,7 +597,7 @@ static void editorrunline(textbox t)
    clipboard. Wasteful, but currently consolecmd only allows a maximum
    of 8K of text */
 
-static void editorrunselection(textbox t, long start, long end)
+static void editorrunselection(textbox t, long /*start*/, long end)
 {
     copytext(t);
     if (consolecanpaste(RConsole)) {
@@ -696,7 +696,7 @@ static void editorcontrolkeydown(textbox t, int key)
     }
 }
 
-static void editorasciikeydown(textbox t, int key)
+static void editorasciikeydown(textbox t, int /*key*/)
 {
     /* check whether the text limit is about to be exceeded and
        increase it if necessary.  Ugh - this callback is called after
@@ -733,7 +733,7 @@ static void editorhelp(void)
 }
 
 
-static void menueditorhelp(control m)
+static void menueditorhelp(control /*m*/)
 {
     editorhelp();
 }
@@ -936,7 +936,7 @@ void editorsetfont(font f)
     }
 }
 
-static void eventloop(editor c)
+static void eventloop(editor /*c*/)
 {
     while (fix_editor_up) {
 	/* avoid consuming 100% CPU time here */

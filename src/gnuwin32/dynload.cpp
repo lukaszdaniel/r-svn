@@ -102,7 +102,7 @@ _CRTIMP unsigned int __cdecl _clearfp (void);
 #define	_MCW_PC		0x00030000	/* Precision */
 #endif
 
-HINSTANCE R_loadLibrary(const char *path, int asLocal, int now,
+HINSTANCE R_loadLibrary(const char *path, int /*asLocal*/, int /*now*/,
 			const char *search)
 {
     HINSTANCE tdlh;
@@ -124,11 +124,17 @@ HINSTANCE R_loadLibrary(const char *path, int asLocal, int now,
     return(tdlh);
 }
 
+#ifdef __clang__
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wcast-function-type-mismatch"
+#else
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wcast-function-type"
+#endif
+
 static DL_FUNC getRoutine(DllInfo *info, char const *name)
 {
-    DL_FUNC f;
-    f = (DL_FUNC) GetProcAddress(info->handle, name);
-    return(f);
+    return (DL_FUNC) GetProcAddress(info->handle, name);
 }
 
 static void R_getDLLError(char *buf, int len)

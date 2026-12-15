@@ -39,7 +39,7 @@ using namespace R;
 using namespace CXXR;
 
 #ifdef Win32
-SEXP savehistory(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP savehistory(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP sfile;
     CXXR::RAllocStack::Scope rscope;
@@ -60,7 +60,7 @@ SEXP savehistory(SEXP call, SEXP op, SEXP args, SEXP env)
     return R_NilValue;
 }
 
-SEXP loadhistory(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP loadhistory(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP sfile;
     CXXR::RAllocStack::Scope rscope;
@@ -78,7 +78,7 @@ SEXP loadhistory(SEXP call, SEXP op, SEXP args, SEXP env)
     return R_NilValue;
 }
 
-SEXP addhistory(SEXP call, SEXP op, SEXP args, SEXP env)
+SEXP addhistory(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     SEXP stamp;
     CXXR::RAllocStack::Scope rscope; // wtransChar
@@ -100,19 +100,19 @@ SEXP addhistory(SEXP call, SEXP op, SEXP args, SEXP env)
 SEXP Win_dataentry(SEXP args);
 SEXP Win_dataviewer(SEXP args);
 
-SEXP dataentry(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP dataentry(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     return Win_dataentry(CDR(args));
 }
 
-SEXP dataviewer(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP dataviewer(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     return Win_dataviewer(CDR(args));
 }
 
 SEXP Win_selectlist(SEXP args);
 
-SEXP selectlist(SEXP call, SEXP op, SEXP args, SEXP rho)
+SEXP selectlist(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP /*rho*/)
 {
     return Win_selectlist(CDR(args));
 }

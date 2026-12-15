@@ -50,7 +50,7 @@ void gabeep(void);
 /*
  *  Initialise application. Returns zero on failure.
  */
-int initapp(int argc, char **argv)
+int initapp(int argc, char ** /*argv*/)
 {
     if (!app_initialised)
     {
@@ -182,7 +182,7 @@ static void getappname(HANDLE Instance)
 /*
  *  The main Windows entry point is the WinMain function.
  */
-void startgraphapp(HINSTANCE Instance, HINSTANCE PrevInstance, int CmdShow)
+void startgraphapp(HINSTANCE Instance, HINSTANCE /*PrevInstance*/, int /*CmdShow*/)
 {
     /*
      *  Save some variables for later.

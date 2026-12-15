@@ -594,7 +594,7 @@ attribute_hidden SEXP do_unsetenv(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 #ifdef HAVE_ICONVLIST
 static unsigned int cnt;
 
-static int count_one(unsigned int namescount, const char * const *names, void *data)
+static int count_one(unsigned int namescount, const char * const * /*names*/, void * /*data*/)
 {
     cnt += namescount;
     return 0;

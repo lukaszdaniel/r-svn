@@ -62,7 +62,7 @@ int delstatusbar(void)
     return 1;
 }
 
-PROTECTED void updatestatus(const char *text)
+PROTECTED void updatestatus(const char * /*text*/)
 {
     /* strncpy(MDIStatusText, text, 255); */
     if (!MDIStatus) return;
