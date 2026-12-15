@@ -484,7 +484,7 @@ typedef struct {
     int pc;
 } winprogressbar;
 
-static winprogressbar pbar = {NULL, NULL, NULL};
+static winprogressbar pbar{}; //  = {NULL, NULL, NULL};
 # endif // Win32
 
 #if LIBCURL_VERSION_NUM >= 0x072000

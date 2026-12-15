@@ -473,14 +473,19 @@ static void menukillall(control /*m*/)
 
 static bool isdebuggerpresent(void)
 {
-    typedef BOOL (*R_CheckDebugger)(void);
-    R_CheckDebugger entry;
+    typedef BOOL (WINAPI *R_CheckDebugger)(void);
+
+    FARPROC proc = GetProcAddress(GetModuleHandle(TEXT("KERNEL32")),"IsDebuggerPresent");
+
     /* XP or later */
-    entry =
-	(R_CheckDebugger) GetProcAddress((HMODULE)GetModuleHandle("KERNEL32"),
-					 "IsDebuggerPresent");
+    R_CheckDebugger entry = NULL;
+    static_assert(sizeof(entry) == sizeof(proc));
+    memcpy(&entry, &proc, sizeof(entry));
+
     if (entry == NULL) return(FALSE);
-    else return entry();
+
+
+    return entry() != FALSE;
 }
 
 void breaktodebugger(void)

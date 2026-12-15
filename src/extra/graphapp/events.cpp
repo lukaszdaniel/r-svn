@@ -1264,14 +1264,13 @@ LRESULT WINAPI edit_control_procedure(HWND hwnd, UINT message, WPARAM wParam, LP
  *  a mouse button down for longer than mouse_msec milliseconds, and
  *  it causes the last mouse event to repeat.
  */
-UINT WINAPI
-app_timer_procedure(HWND hwnd, UINT message, UINT tid, DWORD time)
+VOID CALLBACK app_timer_procedure(HWND /*hwnd*/, UINT message, UINT_PTR tid, DWORD /*time*/)
 {
     object obj;
-    UINT id = LOWORD(tid);
+    UINT_PTR id = tid;
 
     if ((id == 0) || (message != WM_TIMER))
-	return 0;
+	return;
 
     if (id == mouse_timer_id) {
 	obj = frontwindow;
@@ -1285,8 +1284,6 @@ app_timer_procedure(HWND hwnd, UINT message, UINT tid, DWORD time)
 	if (do_timer)
 	    do_timer(timer_data);
     }
-
-    return 0;
 }
 
 /*
@@ -1478,14 +1475,11 @@ PROTECTED
 void init_events(void)
 {
     uFindReplaceMsg = RegisterWindowMessage(FINDMSGSTRING);
-    app_timer_proc = (TIMERPROC) MakeProcInstance((FARPROC) app_timer_procedure,
-						  this_instance);
+    app_timer_proc = app_timer_procedure; //(TIMERPROC) MakeProcInstance((FARPROC) app_timer_procedure, this_instance);
     setmousetimer(100); /* start 1/10 second mouse-down auto-repeat */
 
-    app_control_proc = (WNDPROC) MakeProcInstance((FARPROC) app_control_procedure,
-						  this_instance);
-    edit_control_proc = (WNDPROC) MakeProcInstance((FARPROC) edit_control_procedure,
-						  this_instance);
+    app_control_proc = app_control_procedure; //(WNDPROC) MakeProcInstance((FARPROC) app_control_procedure, this_instance);
+    edit_control_proc = edit_control_procedure; // (WNDPROC) MakeProcInstance((FARPROC) edit_control_procedure, this_instance);
 }
 
 /*

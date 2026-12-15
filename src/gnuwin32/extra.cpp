@@ -274,8 +274,6 @@ SEXP do_sysinfo(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 	     (int)osvi.dwMajorVersion, (int)osvi.dwMinorVersion);
 
     if((int)osvi.dwMajorVersion >= 5) {
-	PGNSI pGNSI;
-	SYSTEM_INFO si;
 	if(osvi.dwMajorVersion == 10 && osvi.dwMinorVersion == 0) {
 	    if(osvi.wProductType == VER_NT_WORKSTATION) strcpy(ver, "10");
 	    else strcpy(ver, "Server");
@@ -307,9 +305,11 @@ SEXP do_sysinfo(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 	    else strcpy(ver, "Server 2003");
 	}
 	/* GetNativeSystemInfo is XP or later */
-	pGNSI = (PGNSI)
-	    GetProcAddress(GetModuleHandle(TEXT("kernel32.dll")),
-			   "GetNativeSystemInfo");
+	FARPROC proc = GetProcAddress(GetModuleHandle(TEXT("kernel32.dll")), "GetNativeSystemInfo");
+	PGNSI pGNSI = NULL;
+	static_assert(sizeof(pGNSI) == sizeof(proc));
+	memcpy(&pGNSI, &proc, sizeof(pGNSI));
+	SYSTEM_INFO si;
 	if(NULL != pGNSI) pGNSI(&si); else GetSystemInfo(&si);
 	if(si.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_AMD64)
 	    strcat(ver, " x64");

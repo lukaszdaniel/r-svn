@@ -310,7 +310,7 @@ typedef struct {
     int pc;
 } winprogressbar;
 
-static winprogressbar pbar = {NULL, NULL, NULL};
+static winprogressbar pbar{}; //  = {NULL, NULL, NULL};
 
 static void doneprogressbar(void *data)
 {

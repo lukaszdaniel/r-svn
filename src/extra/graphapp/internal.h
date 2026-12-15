@@ -445,7 +445,7 @@ extern HWND hwndClient;
   LRESULT WINAPI app_doc_proc (HWND, UINT, WPARAM, LPARAM);
   LRESULT WINAPI app_work_proc (HWND, UINT, WPARAM, LPARAM);
   LRESULT WINAPI app_control_procedure (HWND, UINT, WPARAM, LPARAM);
-  UINT WINAPI app_timer_procedure(HWND, UINT, UINT, DWORD);
+  VOID CALLBACK app_timer_procedure(HWND, UINT, UINT_PTR, DWORD);
   extern WNDPROC app_control_proc;
   LRESULT WINAPI edit_control_procedure (HWND, UINT, WPARAM, LPARAM);
   extern WNDPROC edit_control_proc;

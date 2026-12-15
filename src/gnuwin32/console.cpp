@@ -1741,7 +1741,8 @@ static void wcstobuf(char **buf, const wchar_t *in)
 	       the original result (it does not with best-fit transliteration)
 	       NOTE: WideCharToMultiByte may be faster */
 	    memset(&mb_st, 0, sizeof(mbstate_t));
-	    if (mbrtowc(&wc_check, tmp, used, &mb_st) < 0 || wc_check != *wc)
+	    mbrtowc(&wc_check, tmp, used, &mb_st);
+	    if (/*mbrtowc(&wc_check, tmp, used, &mb_st) < 0 || */wc_check != *wc)
 		used = -1;
 	}
 	if (used < 0)
@@ -1760,7 +1761,8 @@ static void wcstobuf(char **buf, const wchar_t *in)
 	used = wctomb(p, *wc);
 	if (used >= 0) {
 	    memset(&mb_st, 0, sizeof(mbstate_t));
-	    if (mbrtowc(&wc_check, p, used, &mb_st) < 0 || wc_check != *wc) 
+	    mbrtowc(&wc_check, p, used, &mb_st);
+	    if (/*mbrtowc(&wc_check, p, used, &mb_st) < 0 || */wc_check != *wc) 
 		used = -1;
 	}
 	if (used < 0) {
