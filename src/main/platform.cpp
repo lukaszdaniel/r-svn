@@ -1896,7 +1896,7 @@ static int delReparsePoint(const wchar_t *name)
 		name, formatError(GetLastError()));
 	return 1;
     }
-    REPARSE_GUID_DATA_BUFFER rgdb = {0};
+    REPARSE_GUID_DATA_BUFFER rgdb{}; // = {0};
     rgdb.ReparseTag = IO_REPARSE_TAG_MOUNT_POINT;
     DWORD dwBytes;
     BOOL res = DeviceIoControl(hd, FSCTL_DELETE_REPARSE_POINT, &rgdb,

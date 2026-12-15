@@ -1392,7 +1392,7 @@ static Rboolean fifo_open(Rconnection con)
     this_->hdl_namedpipe = NULL;
     this_->overlapped_write = (LPOVERLAPPED) CreateEventA(NULL, TRUE, TRUE, NULL);
     if (con->canwrite) {
-	SECURITY_ATTRIBUTES win_namedpipe_secattr = {0};
+	SECURITY_ATTRIBUTES win_namedpipe_secattr{}; // = {0};
 	win_namedpipe_secattr.nLength = sizeof(SECURITY_ATTRIBUTES);
 	win_namedpipe_secattr.lpSecurityDescriptor = NULL;
 	win_namedpipe_secattr.bInheritHandle = FALSE;
