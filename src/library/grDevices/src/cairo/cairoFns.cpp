@@ -194,7 +194,7 @@ static int CairoNewPatternIndex(pX11Desc xd)
     return -1;
 }
 
-static cairo_pattern_t* CairoLinearGradient(SEXP gradient, pX11Desc xd)
+static cairo_pattern_t* CairoLinearGradient(SEXP gradient, pX11Desc /*xd*/)
 {
     unsigned int col;
     unsigned int alpha;
@@ -230,7 +230,7 @@ static cairo_pattern_t* CairoLinearGradient(SEXP gradient, pX11Desc xd)
     return cairo_gradient;
 }
 
-static cairo_pattern_t* CairoRadialGradient(SEXP gradient, pX11Desc xd)
+static cairo_pattern_t* CairoRadialGradient(SEXP gradient, pX11Desc /*xd*/)
 {
     unsigned int col;
     unsigned int alpha;
@@ -435,7 +435,7 @@ static int CairoNewClipPathIndex(pX11Desc xd)
     return -1;
 }
 
-static cairo_path_t* CairoCreateClipPath(SEXP clipPath, int index, pX11Desc xd)
+static cairo_path_t* CairoCreateClipPath(SEXP clipPath, int /*index*/, pX11Desc xd)
 {
     cairo_t *cc = xd->cc;
     SEXP R_fcall;
@@ -1247,7 +1247,7 @@ static void Cairo_Polygon(int n, double *x, double *y,
 }
 
 static void cairoPathPath(double *x, double *y, int npoly, int *nper,
-                          Rboolean winding,
+                          Rboolean /*winding*/,
                           pX11Desc xd) 
 {
     int n = 0;
@@ -1337,7 +1337,7 @@ static void Cairo_Raster(unsigned int *raster, int w, int h,
                          double width, double height,
                          double rot, 
                          Rboolean interpolate,
-                         const pGEcontext gc, pDevDesc dd)
+                         const pGEcontext /*gc*/, pDevDesc dd)
 {
     int imageWidth, imageHeight;
     CXXR::RAllocStack::Scope rscope; // createImageSurface
@@ -2260,8 +2260,8 @@ static void Cairo_Fill(SEXP path, int rule, const pGEcontext gc, pDevDesc dd)
 }
 
 static void CairoFillStrokePath(SEXP path,
-                                int rule,
-                                const pGEcontext gc, 
+                                int /*rule*/,
+                                const pGEcontext /*gc*/,
                                 pX11Desc xd)
 {
     cairo_t *cc = xd->cc;

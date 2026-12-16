@@ -96,7 +96,7 @@ static void cbm_Size(double *left, double *right,
 #undef TRUE
 #undef FALSE
 
-static bool BM_Open(pDevDesc dd, pX11Desc xd, int width, int height)
+static bool BM_Open(pDevDesc /*dd*/, pX11Desc xd, int /*width*/, int /*height*/)
 {
     char buf[R_PATH_MAX];
     cairo_status_t res;
