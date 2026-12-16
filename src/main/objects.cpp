@@ -1679,8 +1679,8 @@ std::pair<bool, SEXP> R::R_possible_dispatch(SEXP call, SEXP op, SEXP args, SEXP
 				     suppliedvars, false);
 		for (SEXP a = args; a != R_NilValue; a = CDR(a))
 		    DECREMENT_REFCNT(CAR(a));
-	    }
-	    std::pair<bool, SEXP>(true, value);
+            }
+            return std::pair<bool, SEXP>(true, value);
 	}
 	/* else, need to perform full method search */
     }
