@@ -7260,7 +7260,7 @@ attribute_hidden SEXP do_memDecompress(SEXP call, SEXP op, SEXP args,
 
     checkArity(op, args);
     ans = from = CAR(args);
-    if(TYPEOF(from) != RAWSXP) error("'from' must be raw or character");
+    if(TYPEOF(from) != RAWSXP) error("%s", _("'from' must be raw or character"));
     type = asInteger(CADR(args));
     if (type == 5) {/* type = 5 is "unknown" */
 	char *p = (char *) RAW(from);

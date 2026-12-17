@@ -1991,10 +1991,11 @@ Rcomplex Rf_asComplex(SEXP x)
 attribute_hidden SEXP do_typeof(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
-    if (TYPEOF(CAR(args)) == OBJSXP && !IS_S4_OBJECT(CAR(args)))
+    SEXP x_ = CAR(args);
+    if (TYPEOF(x_) == OBJSXP && !IS_S4_OBJECT(x_))
 	return mkString("object");
     else
-	return type2rstr(TYPEOF(CAR(args)));
+	return type2rstr(TYPEOF(x_));
 }
 
 /* Define many of the <primitive> "is.xxx" functions :
@@ -2027,83 +2028,84 @@ attribute_hidden SEXP do_is(SEXP call, SEXP op, SEXP args, SEXP rho)
 
     GCStackRoot<LogicalVector> ans;
     ans = LogicalVector::create(1);
+    SEXP x_ = CAR(args);
 
     switch (PRIMVAL(op)) {
     case NILSXP:	/* is.null */
-	LOGICAL0(ans)[0] = isNull(CAR(args));
+	LOGICAL0(ans)[0] = isNull(x_);
 	break;
     case LGLSXP:	/* is.logical */
-	LOGICAL0(ans)[0] = (TYPEOF(CAR(args)) == LGLSXP);
+	LOGICAL0(ans)[0] = (TYPEOF(x_) == LGLSXP);
 	break;
     case INTSXP:	/* is.integer */
-	LOGICAL0(ans)[0] = (TYPEOF(CAR(args)) == INTSXP)
-	    && !inherits(CAR(args), "factor");
+	LOGICAL0(ans)[0] = ((TYPEOF(x_) == INTSXP)
+	    && !inherits(x_, "factor"));
 	break;
     case REALSXP:	/* is.double */
-	LOGICAL0(ans)[0] = (TYPEOF(CAR(args)) == REALSXP);
+	LOGICAL0(ans)[0] = (TYPEOF(x_) == REALSXP);
 	break;
     case CPLXSXP:	/* is.complex */
-	LOGICAL0(ans)[0] = (TYPEOF(CAR(args)) == CPLXSXP);
+	LOGICAL0(ans)[0] = (TYPEOF(x_) == CPLXSXP);
 	break;
     case STRSXP:	/* is.character */
-	LOGICAL0(ans)[0] = (TYPEOF(CAR(args)) == STRSXP);
+	LOGICAL0(ans)[0] = (TYPEOF(x_) == STRSXP);
 	break;
     case SYMSXP:	/* is.symbol === is.name */
-	if(IS_S4_OBJECT(CAR(args)) && (TYPEOF(CAR(args)) == OBJSXP)) {
-	    SEXP dot_xData = R_getS4DataSlot(CAR(args), SYMSXP);
+	if(IS_S4_OBJECT(x_) && (TYPEOF(x_) == OBJSXP)) {
+	    SEXP dot_xData = R_getS4DataSlot(x_, SYMSXP);
 	    LOGICAL0(ans)[0] = (TYPEOF(dot_xData) == SYMSXP);
 	}
 	else
-	    LOGICAL0(ans)[0] = (TYPEOF(CAR(args)) == SYMSXP);
+	    LOGICAL0(ans)[0] = (TYPEOF(x_) == SYMSXP);
 	break;
     case ENVSXP:	/* is.environment */
-	if(IS_S4_OBJECT(CAR(args)) && (TYPEOF(CAR(args)) == OBJSXP)) {
-	    SEXP dot_xData = R_getS4DataSlot(CAR(args), ENVSXP);
+	if(IS_S4_OBJECT(x_) && (TYPEOF(x_) == OBJSXP)) {
+	    SEXP dot_xData = R_getS4DataSlot(x_, ENVSXP);
 	    LOGICAL0(ans)[0] = (TYPEOF(dot_xData) == ENVSXP);
 	}
 	else
-	    LOGICAL0(ans)[0] = (TYPEOF(CAR(args)) == ENVSXP);
+	    LOGICAL0(ans)[0] = (TYPEOF(x_) == ENVSXP);
 	break;
     case VECSXP:	/* is.list */
-	LOGICAL0(ans)[0] = (TYPEOF(CAR(args)) == VECSXP ||
-			    TYPEOF(CAR(args)) == LISTSXP);
+	LOGICAL0(ans)[0] = (TYPEOF(x_) == VECSXP ||
+			    TYPEOF(x_) == LISTSXP);
 	break;
     case LISTSXP:	/* is.pairlist */
-	LOGICAL0(ans)[0] = (TYPEOF(CAR(args)) == LISTSXP ||
-			    TYPEOF(CAR(args)) == NILSXP);/* pairlist() -> NULL */
+	LOGICAL0(ans)[0] = (TYPEOF(x_) == LISTSXP ||
+			    TYPEOF(x_) == NILSXP);/* pairlist() -> NULL */
 	break;
     case EXPRSXP:	/* is.expression */
-	LOGICAL0(ans)[0] = (TYPEOF(CAR(args)) == EXPRSXP);
+	LOGICAL0(ans)[0] = (TYPEOF(x_) == EXPRSXP);
 	break;
     case RAWSXP:	/* is.raw */
-	LOGICAL0(ans)[0] = (TYPEOF(CAR(args)) == RAWSXP);
+	LOGICAL0(ans)[0] = (TYPEOF(x_) == RAWSXP);
 	break;
 
     case 50:		/* is.object */
-	LOGICAL0(ans)[0] = OBJECT(CAR(args));
+	LOGICAL0(ans)[0] = OBJECT(x_);
 	break;
     case 51:		/* isS4 */
-	LOGICAL0(ans)[0] = IS_S4_OBJECT(CAR(args)) != 0;
+	LOGICAL0(ans)[0] = (IS_S4_OBJECT(x_) != 0);
 	break;
 /* no longer used: is.data.frame is R code
     case 80:
-	LOGICAL0(ans)[0] = isDataFrame(CAR(args));
+	LOGICAL0(ans)[0] = isDataFrame(x_);
 	break;
 */
 
     case 100:		/* is.numeric */
-	LOGICAL0(ans)[0] = isNumeric(CAR(args)) &&
-	    !isLogical(CAR(args));  /* isNumeric excludes factors */
+	LOGICAL0(ans)[0] = (isNumeric(x_) &&
+	    !isLogical(x_));  /* isNumeric excludes factors */
 	break;
     case 101:		/* is.matrix */
-	LOGICAL0(ans)[0] = isMatrix(CAR(args));
+	LOGICAL0(ans)[0] = isMatrix(x_);
 	break;
     case 102:		/* is.array */
-	LOGICAL0(ans)[0] = isArray(CAR(args));
+	LOGICAL0(ans)[0] = isArray(x_);
 	break;
 
     case 200:		/* is.atomic */
-	switch(TYPEOF(CAR(args))) {
+	switch(TYPEOF(x_)) {
 #ifdef S_compatible_BUT_UNDESIRABLE
 	case NILSXP:
 	    /* NULL is atomic (S compatibly), but not in isVectorAtomic(.) */
@@ -2123,7 +2125,7 @@ attribute_hidden SEXP do_is(SEXP call, SEXP op, SEXP args, SEXP rho)
 	}
 	break;
     case 201:		/* is.recursive */
-	switch(TYPEOF(CAR(args))) {
+	switch(TYPEOF(x_)) {
 	case VECSXP:
 	case LISTSXP:
 	case CLOSXP:
@@ -2148,15 +2150,15 @@ attribute_hidden SEXP do_is(SEXP call, SEXP op, SEXP args, SEXP rho)
 	break;
 
     case 300:		/* is.call */
-	LOGICAL0(ans)[0] = (TYPEOF(CAR(args)) == LANGSXP);
+	LOGICAL0(ans)[0] = (TYPEOF(x_) == LANGSXP);
 	break;
     case 301:		/* is.language */
-	LOGICAL0(ans)[0] = (TYPEOF(CAR(args)) == SYMSXP ||
-			    TYPEOF(CAR(args)) == LANGSXP ||
-			    TYPEOF(CAR(args)) == EXPRSXP);
+	LOGICAL0(ans)[0] = (TYPEOF(x_) == SYMSXP ||
+			    TYPEOF(x_) == LANGSXP ||
+			    TYPEOF(x_) == EXPRSXP);
 	break;
     case 302:		/* is.function */
-	LOGICAL0(ans)[0] = FunctionBase::isA(CAR(args));
+	LOGICAL0(ans)[0] = FunctionBase::isA(x_);
 	break;
 
     case 999:		/* is.single */
