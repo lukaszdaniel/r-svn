@@ -685,7 +685,7 @@ const char *R::EncodeStringWithQuote(SEXP s, int w, char quote, Rprt_adj justify
 	} else if(WinUTF8out) {
 	    if(ienc == CE_UTF8) {
 		p = CHAR(s);
-		i = Rstrlen(s, quote);
+		ii = Rstrlen(s, quote);
 		cnt = LENGTH(s);
 	    } else {
 		p = translateCharUTF8(s);
