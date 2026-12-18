@@ -634,7 +634,7 @@ const char *R::EncodeString(SEXP s, int w, bool quote, Rprt_adj justify)
 attribute_hidden
 const char *R::EncodeStringWithQuote(SEXP s, int w, char quote, Rprt_adj justify)
 {
-    int i, cnt;
+    int ii, cnt;
     const char *p; char *q;
     cetype_t ienc = getCharCE(s);
     bool useUTF8 = (w < 0);
@@ -653,7 +653,7 @@ const char *R::EncodeStringWithQuote(SEXP s, int w, char quote, Rprt_adj justify
 	p = quote ? CHAR(R_print.na_string) : CHAR(R_print.na_string_noquote);
 	cnt = (int)(quote ? strlen(CHAR(R_print.na_string)) :
 		strlen(CHAR(R_print.na_string_noquote)));
-	i = (quote ? Rstrlen(R_print.na_string, 0) :
+	ii = (quote ? Rstrlen(R_print.na_string, 0) :
 		Rstrlen(R_print.na_string_noquote, 0));
 	quote = 0;
     } else {
@@ -680,7 +680,7 @@ const char *R::EncodeStringWithQuote(SEXP s, int w, char quote, Rprt_adj justify
 	    }
 	    *qq = '\0';
 	    p = pp;
-	    i = cnt;
+	    ii = cnt;
 #ifdef Win32
 	} else if(WinUTF8out) {
 	    if(ienc == CE_UTF8) {
@@ -690,11 +690,11 @@ const char *R::EncodeStringWithQuote(SEXP s, int w, char quote, Rprt_adj justify
 	    } else {
 		p = translateCharUTF8(s);
 		if(p == CHAR(s)) {
-		    i = Rstrlen(s, quote);
+		    ii = Rstrlen(s, quote);
 		    cnt = LENGTH(s);
 		} else {
 		    cnt = (int) strlen(p);
-		    i = Rstrwid(p, cnt, CE_UTF8, quote);
+		    ii = Rstrwid(p, cnt, CE_UTF8, quote);
 		}
 		ienc = CE_UTF8;
 	    }
@@ -702,17 +702,17 @@ const char *R::EncodeStringWithQuote(SEXP s, int w, char quote, Rprt_adj justify
 	} else {
 	    if (useUTF8 && ienc == CE_UTF8) {
 		p = CHAR(s);
-		i = Rstrlen(s, quote);
+		ii = Rstrlen(s, quote);
 		cnt = LENGTH(s);
 	    } else {
 		ienc = CE_NATIVE;
 		p = translateChar(s);
 		if(p == CHAR(s)) {
-		    i = Rstrlen(s, quote);
+		    ii = Rstrlen(s, quote);
 		    cnt = LENGTH(s);
 		} else {
 		    cnt = (int) strlen(p);
-		    i = Rstrwid(p, cnt, CE_NATIVE, quote);
+		    ii = Rstrwid(p, cnt, CE_NATIVE, quote);
 		}
 	    }
 	}
@@ -735,7 +735,7 @@ const char *R::EncodeStringWithQuote(SEXP s, int w, char quote, Rprt_adj justify
     if(q_len < (size_t) w) q_len = (size_t) w;
     q = (char *) R_AllocStringBuffer(q_len, buffer);
 
-    int b = w - i - (quote ? 2 : 0); /* total amount of padding */
+    int b = w - ii - (quote ? 2 : 0); /* total amount of padding */
     if(justify == Rprt_adj_none) b = 0;
     if(b > 0 && justify != Rprt_adj_left) {
 	int b0 = (justify == Rprt_adj_centre) ? b/2 : b;
@@ -746,26 +746,30 @@ const char *R::EncodeStringWithQuote(SEXP s, int w, char quote, Rprt_adj justify
     if(quote) *q++ = (char) quote;
     if(mbcslocale || ienc == CE_UTF8) {
 	bool useUTF8 = (ienc == CE_UTF8);
-	bool wchar_is_ucs_or_utf16 = TRUE;
+#if !defined (__STDC_ISO_10646__) && !defined (Win32)
+	constexpr bool wchar_is_ucs_or_utf16 = false;
+#else
+	constexpr bool wchar_is_ucs_or_utf16 = true;
+#endif
 	mbstate_t mb_st;
 #ifndef __STDC_ISO_10646__
-	bool Unicode_warning = FALSE;
+	bool Unicode_warning = false;
 #endif
-# if !defined (__STDC_ISO_10646__) && !defined (Win32)
-	wchar_is_ucs_or_utf16 = FALSE;
-# endif
-	if(!useUTF8)  mbs_init(&mb_st);
+	if(!useUTF8) mbs_init(&mb_st);
 #ifdef Win32
 	else if(WinUTF8out) { memcpy(q, UTF8in, 3); q += 3; }
 #endif
-	for (i = 0; i < cnt; i++) {
+	for (int i = 0; i < cnt; i++) {
 	    wchar_t wc;
 	    int res = (int)(useUTF8 ? utf8toucs(&wc, p):
 			    mbrtowc(&wc, p, R_MB_CUR_MAX, &mb_st));
 	    /* res = 0 is a terminator
 	     * some mbrtowc implementations return wc past end of UCS */
-	    if(res >= 0 &&
-	       ((0 <= wc && (unsigned long)wc <= 0x10FFFF) || !wchar_is_ucs_or_utf16)) {
+	    if (res >= 0 && (
+#ifndef Win32
+	       (0 <= wc && (unsigned long)wc <= 0x10FFFF) || 
+#endif
+	       !wchar_is_ucs_or_utf16)) {
 		unsigned int k; /* not wint_t as it might be signed */
 		if (useUTF8 && IS_HIGH_SURROGATE(wc))
 		    k = utf8toucs32(wc, p);
@@ -823,7 +827,7 @@ const char *R::EncodeStringWithQuote(SEXP s, int w, char quote, Rprt_adj justify
 			for(int j = 0; j < res; j++) *q++ = *p++;
 		    } else {
 # if !defined (__STDC_ISO_10646__) && !defined (Win32)
-			Unicode_warning = TRUE;
+			Unicode_warning = true;
 # endif
 			if(k > 0xffff) {
 			    *q++ = '\\';
@@ -853,7 +857,7 @@ const char *R::EncodeStringWithQuote(SEXP s, int w, char quote, Rprt_adj justify
 #endif
 
     } else
-	for (i = 0; i < cnt; i++) {
+	for (int i = 0; i < cnt; i++) {
 
 	    /* ASCII */
 	    if((unsigned char) *p < 0x80) {
@@ -1057,11 +1061,11 @@ void Rvprintf(const char *format, va_list arg)
     int i=0, con_num=R_OutputCon;
     Rconnection con;
     va_list argcopy;
-    static int printcount = 0;
+    static unsigned int s_printcount = 0;
 
-    if (++printcount > 100) {
+    if (++s_printcount > 100) {
 	R_CheckUserInterrupt();
-	printcount = 0;
+	s_printcount = 0;
     }
 
     do{
@@ -1074,8 +1078,6 @@ void Rvprintf(const char *format, va_list arg)
       con->fflush(con);
       con_num = getActiveSink(i++);
     } while(con_num>0);
-
-
 }
 
 /*
