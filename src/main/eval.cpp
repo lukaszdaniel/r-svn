@@ -5438,6 +5438,9 @@ static R_INLINE void* BCNALLOC(size_t size)
     return ans;
 }
 
+/* Allocate R context on the node stack */
+#define BCNALLOC_CNTXT() nullptr
+
 static SEXP bytecodeExpr(SEXP e)
 {
     if (isByteCode(e)) {
@@ -7186,28 +7189,34 @@ struct bcEval_loop_context_stack {
 struct CXXR::R_bcFrame {
     struct bcEval_globals globals;
     struct bcEval_locals locals;
+    RCNTXT *pcntxt; // NULL means this is a promise frame
     GCRoot<> promise;
 };
 
 #define BCFRAME_LOCALS() (&(R_BCFrame->locals))
 #define BCFRAME_GLOBALS() (&(R_BCFrame->globals))
+#define BCFRAME_CNTXT() (R_BCFrame->pcntxt)
 #define BCFRAME_PROMISE() (R_BCFrame->promise)
 #define SET_BCFRAME_PROMISE(val) (R_BCFrame->promise = (val))
 
 /* Allocate activation frame for inline calls on the node stack */
-static R_INLINE R_bcFrame_type *PUSH_BCFRAME()
+static R_INLINE R_bcFrame_type *PUSH_BCFRAME(bool need_cntxt)
 {
     size_t oldtop = R_BCNodeStackTopSize;
+    RCNTXT *pcntxt = need_cntxt ? BCNALLOC_CNTXT() : nullptr;
     R_bcFrame_type *rec = (R_bcFrame_type *) BCNALLOC(sizeof(R_bcFrame_type));
     save_bcEval_globals(&(rec->globals));
     /* modify saved stack top to the value before pushing the frame */
     rec->globals.oldntop = oldtop; // must come after save_bcEval_globals!!
+    rec->pcntxt = pcntxt;
     return rec;
 }
 
 static R_INLINE R_bcstack_t POP_BCFRAME()
 {
-    R_bcstack_t val = R_BCNodeStackTop[-1];
+    R_bcstack_t val = BCFRAME_CNTXT() != nullptr
+        ? BCFRAME_CNTXT()->returnValue
+        : R_BCNodeStackTop[-1];
     restore_bcEval_globals(BCFRAME_GLOBALS());
     return val;
 }
@@ -7270,7 +7279,7 @@ static R_INLINE struct bcEval_locals bcode_setup_locals(SEXP body, SEXP rho)
 static R_INLINE struct bcEval_locals setup_bcframe_prom(SEXP prom)
 {
     SET_PRSEEN(prom, UNDER_EVALUATION);
-    R_BCFrame = PUSH_BCFRAME();
+    R_BCFrame = PUSH_BCFRAME(false);
     INCREMENT_EVAL_DEPTH();
     SET_BCFRAME_PROMISE(prom);
     Evaluator::enableResultPrinting(true);
@@ -7299,6 +7308,11 @@ static R_INLINE void finish_force_promise(void)
 	finish_force_promise();					\
 	NEXT();							\
     } while (0)
+
+#define INLINE_CLOSURE_CALL_OK(fun)					\
+    (!ByteCode::ByteCodeDisabled() && TYPEOF(BODY(fun)) == BCODESXP &&	\
+     R_BCVersionOK(BODY(fun)) && !RDEBUG(fun) && !RSTEP(fun) &&		\
+     !RDEBUG(rho) && R_GlobalContext->callflag != CTXT_GENERIC)
 
 SEXP ByteCode::interpret(SEXP body, SEXP rho)
 {
@@ -7388,8 +7402,12 @@ SEXP ByteCode::bcEval_loop(struct bcEval_locals *ploc)
 	  SEXP retvalue = GETSTACK(-1);
 	  return retvalue;
       }
-      else
+      else if (BCFRAME_CNTXT() != nullptr) {
+          BCFRAME_CNTXT()->returnValue = R_BCNodeStackTop[-1];
+          return R_NilValue;
+      } else {
 	  DO_GETVAR_FORCE_PROMISE_RETURN();
+      }
     OP(GOTO, 1):
       {
 	int label = GETOP();
@@ -7902,7 +7920,10 @@ SEXP ByteCode::bcEval_loop(struct bcEval_locals *ploc)
 	  break;
 	case CLOSXP:
 	  args = CLOSURE_CALL_FRAME_ARGS();
-	  value = applyClosure(call, fun, args, rho, R_NilValue, true);
+	  if (false && INLINE_CLOSURE_CALL_OK(fun)) {
+	  }
+	  else
+	      value = applyClosure(call, fun, args, rho, R_NilValue, true);
 	  break;
 	default: error("%s", _("bad function"));
 	}
@@ -9341,3 +9362,4 @@ SEXP R_TailCall(SEXP call, SEXP fun, SEXP rho, SEXP callrho)
 
     return val;
 }
+
