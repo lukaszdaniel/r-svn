@@ -746,13 +746,8 @@ const char *R::EncodeStringWithQuote(SEXP s, int w, char quote, Rprt_adj justify
     if(quote) *q++ = (char) quote;
     if(mbcslocale || ienc == CE_UTF8) {
 	bool useUTF8 = (ienc == CE_UTF8);
-#if !defined (__STDC_ISO_10646__) && !defined (Win32)
-	constexpr bool wchar_is_ucs_or_utf16 = false;
-#else
-	constexpr bool wchar_is_ucs_or_utf16 = true;
-#endif
 	mbstate_t mb_st;
-#ifndef __STDC_ISO_10646__
+#if !defined(__STDC_ISO_10646__) && !defined(Win32)
 	bool Unicode_warning = false;
 #endif
 	if(!useUTF8) mbs_init(&mb_st);
@@ -765,11 +760,11 @@ const char *R::EncodeStringWithQuote(SEXP s, int w, char quote, Rprt_adj justify
 			    mbrtowc(&wc, p, R_MB_CUR_MAX, &mb_st));
 	    /* res = 0 is a terminator
 	     * some mbrtowc implementations return wc past end of UCS */
-	    if (res >= 0 && (
-#ifndef Win32
-	       (0 <= wc && (unsigned long)wc <= 0x10FFFF) || 
+#if defined(__STDC_ISO_10646__) && !defined(Win32)
+	    if (res >= 0 && static_cast<unsigned long>(wc) <= 0x10FFFFUL) {
+#else
+	    if (res >= 0) {
 #endif
-	       !wchar_is_ucs_or_utf16)) {
 		unsigned int k; /* not wint_t as it might be signed */
 		if (useUTF8 && IS_HIGH_SURROGATE(wc))
 		    k = utf8toucs32(wc, p);
@@ -851,7 +846,7 @@ const char *R::EncodeStringWithQuote(SEXP s, int w, char quote, Rprt_adj justify
 		p++;
 	    }
 	}
-#ifndef __STDC_ISO_10646__
+#if !defined(__STDC_ISO_10646__) && !defined(Win32)
 	if(Unicode_warning)
 	    warning("%s", _("it is not known that wchar_t is Unicode on this platform"));
 #endif
