@@ -1493,6 +1493,7 @@ int winaddmenuitem(const char * item, const char * menu,
 		return 4;
 	    }
 	    strcpy(p, action);
+	    umitems[i]->action = p;
 	}
     } else {
 	addto(usermenus[im]);

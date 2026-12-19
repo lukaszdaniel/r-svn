@@ -135,13 +135,14 @@ int findInterval2(double *xt, int n, double x,
 	if (X_smlr(xt[1]))		left_boundary;
 	ilo = 1;
     }
-    ihi = ilo + 1;
-    if (ihi >= n) {
+    /* NB: n may be as large as INT_MAX; all index arithmetic below is written
+       such that no intermediate (e.g., ilo + istep) can overflow an int */
+    if (ilo >= n - 1) { /* <==> ilo + 1 >= n */
 	if (X_grtr(xt[n]))		right_boundary;
 	if (n <= 1) /* x < xt[1] */	left_boundary;
 	ilo = n - 1;
-	ihi = n;
     }
+    ihi = ilo + 1;
 
     if (X_smlr(xt[ihi])) {
 	if (X_grtr(xt[ilo])) {
@@ -169,16 +170,16 @@ int findInterval2(double *xt, int n, double x,
 	/* **** now x >= xt[ihi] .	increase  ihi  to capture  x */
 	if(!left_open) for(istep = 1; ; istep *= 2) {
 	    ilo = ihi;
-	    ihi = ilo + istep;
-	    if (ihi >= n)
+	    if (istep >= n - ilo) /* <==> ilo + istep >= n */
 		break;
+	    ihi = ilo + istep;
 	    if (x < xt[ihi])		goto L50;
 	}
 	else for(istep = 1; ; istep *= 2) {
 	    ilo = ihi;
-	    ihi = ilo + istep;
-	    if (ihi >= n)
+	    if (istep >= n - ilo)
 		break;
+	    ihi = ilo + istep;
 	    if (x <= xt[ihi])		goto L51;
 	}
 	if (X_grtr(xt[n]))		right_boundary;
@@ -190,7 +191,7 @@ int findInterval2(double *xt, int n, double x,
 L50: // ! left_open
     /* **** now xt[ilo] <= x < xt[ihi] . narrow the interval. */
     for(;;) {
-	middle = (ilo + ihi) / 2;
+	middle = ilo + (ihi - ilo) / 2; /* not (ilo + ihi)/2 which may overflow */
 	if (middle == ilo) {
 	    *mflag = 0;	   return ilo;
 	}
@@ -204,7 +205,7 @@ L50: // ! left_open
 L51: // left_open
     /* **** now xt[ilo] < x <= xt[ihi] . narrow the interval. */
     for(;;) {
-	middle = (ilo + ihi) / 2;
+	middle = ilo + (ihi - ilo) / 2; /* not (ilo + ihi)/2 which may overflow */
 	if (middle == ilo) {
 	    *mflag = 0;	   return ilo;
 	}
