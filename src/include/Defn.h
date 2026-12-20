@@ -1556,6 +1556,7 @@ SEXP R_lsInternal(SEXP, Rboolean); // envir.c
 # define DispatchGroup		Rf_DispatchGroup
 # define DispatchOrEval		Rf_DispatchOrEval
 # define DispatchAnyOrEval      Rf_DispatchAnyOrEval
+# define DispatchAnyOrEvalBind	Rf_DispatchAnyOrEvalBind
 # define dynamicfindVar		Rf_dynamicfindVar
 # define EncodeChar             Rf_EncodeChar
 # define EncodeRaw              Rf_EncodeRaw
@@ -1843,6 +1844,8 @@ R_xlen_t dim2total(SEXP, bool *err);
 SEXP R_DispatchClosure(SEXP generic, SEXP mname, SEXP method, SEXP rho, SEXP callrho);
 std::pair<bool, SEXP> DispatchAnyOrEval(SEXP, SEXP, const char *, SEXP, SEXP, bool, bool);
 bool DispatchAnyOrEval(SEXP, SEXP, const char *, SEXP, SEXP, SEXP*, bool, bool);
+std::pair<bool, SEXP> DispatchAnyOrEvalBind(SEXP, SEXP, const char *, SEXP, SEXP);
+bool DispatchAnyOrEvalBind(SEXP, SEXP, const char *, SEXP, SEXP, SEXP *);
 std::pair<bool, SEXP> DispatchOrEval(SEXP, SEXP, const char *, SEXP, SEXP, bool, bool);
 bool DispatchOrEval(SEXP, SEXP, const char *, SEXP, SEXP, SEXP*, bool, bool);
 std::pair<bool, SEXP> DispatchGroup(const char *, SEXP, SEXP, SEXP, SEXP);

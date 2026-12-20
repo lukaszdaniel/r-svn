@@ -4051,6 +4051,142 @@ std::pair<bool, RObject *> R::DispatchAnyOrEval(SEXP call, SEXP op, const char *
     return DispatchOrEval(call, op, generic, args, rho, dropmissing, argsevald);
 }
 
+/* This function differs from 'DispatchAnyOrEval' not only in that the
+   dispatch rules differ but also in that *ans is set to a pairlist of
+   evaluated *promises* when dispatch fails.  It is intended for usage
+   only by 'do_bind' [bind.c].  See the comments there. */
+attribute_hidden
+bool R::DispatchAnyOrEvalBind(SEXP call, SEXP op /* for now unused */,
+                          const char *genericName,
+                          SEXP args, SEXP rho, SEXP *ans)
+{
+    std::pair<bool, RObject *> result = R::DispatchAnyOrEvalBind(call, op, genericName, args, rho);
+
+    *ans = result.second;
+    return result.first;
+}
+
+attribute_hidden 
+std::pair<bool, RObject *> R::DispatchAnyOrEvalBind(SEXP call_, SEXP /*op*/ /* for now unused */,
+                          const char *genericName,
+                          SEXP args, SEXP rho)
+{
+    GCStackRoot<> call(call_);
+    GCStackRoot<> pargs;
+    pargs = promiseArgs(args, rho);
+    /* Since R 2.2.0: first argument 'deparse.level' */
+    static SEXP deparseLevelSymbol = NULL;
+    if (!deparseLevelSymbol)
+	deparseLevelSymbol = install("deparse.level");
+    /* Were we called from .Internal(NextMethod())? */
+    if (TYPEOF(CAR(call)) == SYMSXP) {
+	const char *s = CHAR(PRINTNAME(CAR(call)));
+	size_t nc = strlen(genericName); /* currently always 5 */
+	if (streqln(s, genericName, nc) &&
+	    streql(s + nc, ".default")) {
+	    /* "OrEval": dispatch failed (in 'do_nextmethod') */
+	    /* Evaluate the promises and fix up the pairlist so that
+	       'deparse.level' appears in the first position.  We use
+	       the fact that 'deparse.level' is matched exactly. */
+	    SEXP deparseLevel = NULL;
+	    bool deparse_level_present = false;
+	    for (SEXP t = pargs, tt = NULL; t != R_NilValue; t = CDR(t)) {
+		if (TAG(t) == deparseLevelSymbol) {
+		    deparseLevel = CAR(t);
+		    deparse_level_present = true;
+		    if (tt)
+			SETCDR(tt, CDR(t));
+		    else
+			pargs = CDR(t);
+		} else {
+		    eval(CAR(t), rho);
+		    tt = t;
+		}
+	    }
+	    if (deparse_level_present)
+		eval(deparseLevel, rho);
+	    else {
+		GCStackRoot<> u;
+		u = ScalarReal(1.0);
+		deparseLevel = R_mkEVPROMISE_NR(u, u);
+	    }
+	    pargs = CONS(deparseLevel, pargs);
+	    SET_TAG(pargs, deparseLevelSymbol);
+	    return std::pair<bool, RObject *>(false, pargs);
+	}
+    }
+    /* No, we were called from .Internal([cr]bind()).  Try dispatch. */
+    bool deparseLevelMissing =
+	/* The first condition below distinguishes between
+	   base::[cr]bind and S4 methods for methods::[cr]bind2;
+	   see, e.g., showMethods(cbind2, includeDefs = TRUE). */
+	CAR(args) == deparseLevelSymbol &&
+	R_missing(deparseLevelSymbol, rho) == TRUE;
+	GCStackRoot<> class_(R_NilValue);
+	GCStackRoot<> method(R_UnboundValue);
+	SEXP methodSymbol = R_NilValue;
+    int dl = asInteger(eval(CAR(pargs), rho)), j = 0, n;
+    bool tryS4 = dl >= 0, anyS4 = false;
+    for (SEXP t = CDR(pargs.get()); t != R_NilValue; t = CDR(t)) {
+	GCStackRoot<> object;
+	object = eval(CAR(t), rho);
+	if (isObject(object)) {
+	    if (isS4(object))
+		anyS4 = true;
+	    class_ = R_data_class2(object);
+	    for (j = 0, n = LENGTH(class_); j < n; ++j) {
+		CXXR::RAllocStack::Scope rscope;
+		const char *className = translateChar(STRING_ELT(class_, j));
+		methodSymbol = installS3Signature(genericName, className);
+		method = R_LookupMethod(methodSymbol, rho, rho, R_BaseNamespace);
+		if (method != R_UnboundValue)
+		    break;
+	    }
+	    if (method != R_UnboundValue)
+		break;
+	}
+    }
+    tryS4 = tryS4 && anyS4 && method == R_UnboundValue;
+    if (tryS4)
+	/* use methods:::cbind, methods:::rbind */
+	method = findFun(install(genericName), R_MethodsNamespace);
+    if (method == R_UnboundValue) {
+	/* "OrEval": dispatch failed */
+	return std::pair<bool, RObject *>(false, pargs);
+    }
+
+    if (deparseLevelMissing) {
+	call = LCONS(CAR(call), CDDR(call.get()));
+	pargs = CDR(pargs.get());
+    } else {
+	call = LCONS(CAR(call), LCONS(CADR(call.get()), CDDR(call.get())));
+	SET_TAG(CDR(call.get()), deparseLevelSymbol);
+	SET_TAG(pargs, deparseLevelSymbol);
+    }
+
+    SEXP ans = R_NilValue;
+    if (tryS4)
+	ans = applyClosure(call, method, pargs, rho, R_NilValue, TRUE);
+    else {
+	GCStackRoot<> dotGeneric, dotClass, dotMethod;
+	dotGeneric = mkString(genericName);
+	dotClass = (j > 0) ? stringSuffix(class_, j) : class_;
+	dotMethod = ScalarString(PRINTNAME(methodSymbol));
+	if (j > 0)
+	    setAttrib(dotClass, R_PreviousSymbol, class_);
+	GCStackRoot<> suppliedvars;
+	suppliedvars = createS3Vars(dotGeneric,
+	                                         R_BlankScalarString,
+	                                         dotClass,
+	                                         dotMethod,
+	                                         rho,
+	                                         R_BaseNamespace);
+	SETCAR(call, methodSymbol);
+	ans = applyClosure(call, method, pargs, rho, suppliedvars, TRUE);
+    }
+
+    return std::pair<bool, RObject *>(true, ans);
+}
 
 /* DispatchOrEval is used in internal functions which dispatch to
  * object methods (e.g. "[" or "[[").  The code either builds promises
