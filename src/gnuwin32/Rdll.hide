@@ -93,7 +93,6 @@
  IF_PROMSXP_SET_PRVALUE
  INCREMENT_REFCNT
  INIT_BNDCELL
- IF_PROMSXP_SET_PRVALUE
  IS_ACTIVE_BINDING
  IS_ASSIGNMENT_CALL
  IS_BYTES
@@ -513,11 +512,9 @@
  Rf_makeSubscript
  Rf_markKnown
  Rf_mat2indsub
- Rf_matchArg
  Rf_matchArgExact
  Rf_matchArgs_NR
  Rf_matchArgs_RC
- Rf_matchPar
  Rf_mbtoucs
  Rf_mkCLOSXP
  Rf_mkCharWUTF8
@@ -778,13 +775,13 @@
  do_arrangeWindows
  do_array
  do_asCharacterFactor
- do_asplit
  do_asPOSIXct
  do_asPOSIXlt
  do_as_environment
  do_asatomic
  do_ascall
  do_asfunction
+ do_asplit
  do_assign
  do_asvector
  do_attach
