@@ -204,12 +204,13 @@ attribute_hidden R_xlen_t R::OneIndex(SEXP x, SEXP s, R_xlen_t nx, int partial, 
 	names = getAttrib(x, R_NamesSymbol);
 	if (names != R_NilValue) {
 	    PROTECT(names);
-	    for (i = 0; i < nx; i++)
+	    for (i = 0; i < nx; i++) {
 		if (streql(translateChar(STRING_ELT(names, i)),
 			   CHAR(PRINTNAME(s)))) {
 		    indx = i;
 		    break;
 		}
+	    }
 	    UNPROTECT(1); /* names */
 	}
 	if (indx == -1)

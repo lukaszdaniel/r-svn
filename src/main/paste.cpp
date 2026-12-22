@@ -276,7 +276,7 @@ attribute_hidden SEXP do_paste(SEXP call, SEXP op, SEXP args, SEXP env)
 		    buf += sepw;
 		}
 	    }
-	    vmax = vmaxget();
+	    vmaxset(vmax);
 	}
 	cetype_t ienc = CE_NATIVE;
 	if(use_UTF8) ienc = CE_UTF8;

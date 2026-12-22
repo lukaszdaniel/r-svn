@@ -3569,13 +3569,14 @@ static void text_init(Rconnection con, SEXP text, int type)
     Rtextconn this_ = (Rtextconn) con->connprivate;
     CXXR::RAllocStack::Scope rscope;
 
-    for(R_xlen_t i = 0; i < nlines; i++)
+    for(R_xlen_t i = 0; i < nlines; i++) {
 	dnc +=
 	    /*     type =  1 |    2    |    3    <==>
 	     * encoding = "" | "bytes" | "UTF-8" */
 	    (double) strlen(type == 1 ? translateChar(STRING_ELT(text, i))
 			    : ((type == 3) ?translateCharUTF8(STRING_ELT(text, i))
 			       : CHAR(STRING_ELT(text, i))) ) + 1;
+    }
     if (dnc >= (double) SIZE_MAX)
 	error("%s", _("too many characters for text connection"));
     else nchars = (size_t) dnc;
@@ -4617,18 +4618,20 @@ attribute_hidden SEXP do_writelines(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 	Rconnection con0;
 	do {
 	    con0 = getConnection(con_num);
-	    for(R_xlen_t i = 0; i < XLENGTH(text); i++)
+	    for(R_xlen_t i = 0; i < XLENGTH(text); i++) {
 		Rconn_printf(con0, "%s%s",
 			     useBytes ? CHAR(STRING_ELT(text, i)) :
 			     translateChar0(STRING_ELT(text, i)), ssep);
+	    }
 	    con0->fflush(con0);
 	    con_num = getActiveSink(j++);
 	} while (con_num > 0);
     } else {
-	for(R_xlen_t i = 0; i < XLENGTH(text); i++)
+	for(R_xlen_t i = 0; i < XLENGTH(text); i++) {
 	    Rconn_printf(con, "%s%s",
 			 useBytes ? CHAR(STRING_ELT(text, i)) :
 			 translateChar0(STRING_ELT(text, i)), ssep);
+	}
     }
     } catch (...) {
         if (!wasopen)
@@ -5028,8 +5031,9 @@ attribute_hidden SEXP do_writebin(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 		for(i = 0; i < len; i++)
 		    outlen += strlen(CHAR(STRING_ELT(object, i))) + 1;
 	    else
-		for(i = 0; i < len; i++)
+		for(i = 0; i < len; i++) {
 		    outlen += strlen(translateChar0(STRING_ELT(object, i))) + 1;
+        }
 	    ans = RawVector::create(outlen);
 	    bytes = RAW(ans);
 	    /* translateChar0() is the same as CHAR for IS_BYTES strings */
