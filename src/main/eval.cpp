@@ -4088,14 +4088,15 @@ std::pair<bool, RObject *> R::DispatchAnyOrEvalBind(SEXP call_, SEXP /*op*/ /* f
 	    /* Evaluate the promises and fix up the pairlist so that
 	       'deparse.level' appears in the first position.  We use
 	       the fact that 'deparse.level' is matched exactly. */
-	    SEXP deparseLevel = NULL;
+	    GCStackRoot<> deparseLevel(NULL);
 	    bool deparse_level_present = false;
 	    for (SEXP t = pargs, tt = NULL; t != R_NilValue; t = CDR(t)) {
 		if (TAG(t) == deparseLevelSymbol) {
 		    deparseLevel = CAR(t);
 		    deparse_level_present = true;
-		    if (tt)
+		    if (tt) {
 			SETCDR(tt, CDR(t));
+		    }
 		    else
 			pargs = CDR(t);
 		} else {
@@ -4181,7 +4182,10 @@ std::pair<bool, RObject *> R::DispatchAnyOrEvalBind(SEXP call_, SEXP /*op*/ /* f
 	                                         dotMethod,
 	                                         rho,
 	                                         R_BaseNamespace);
+#if 0
+	/* Awaiting revised CRAN packages 'quantities', 'units' */
 	SETCAR(call, methodSymbol);
+#endif
 	ans = applyClosure(call, method, pargs, rho, suppliedvars, TRUE);
     }
 
