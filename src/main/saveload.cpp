@@ -505,10 +505,10 @@ attribute_hidden SEXP do_saveToConn(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 	error(_("invalid '%s' argument"), "version");
     if (version < 2)
 	error(_("cannot save to connections in version %d format"), version);
-    source = CAR(nthcdr(args,4));
+    source = CAD4R(args);
     if (source != R_NilValue && TYPEOF(source) != ENVSXP)
 	error(_("invalid '%s' argument"), "environment");
-    bool ep = asLogicalNoNA(CAR(nthcdr(args,5)), "eval.promises");
+    bool ep = asLogicalNoNA(CAD5R(args), "eval.promises");
 
     bool wasopen = con->isopen;
     if(!wasopen) {
@@ -628,7 +628,7 @@ attribute_hidden SEXP do_loadFromConn2(SEXP call, SEXP op, SEXP args, SEXP /*rho
 	    res = RestoreToEnv(R_Unserialize(&in), aenv);
 	    R_InitReadItemDepth = old_InitReadItemDepth;
 	    R_ReadItemDepth = old_ReadItemDepth;
-	} else 
+	} else
 	    res = R_SerializeInfo(&in);
 	if(!wasopen) {
 	    con->close(con);
