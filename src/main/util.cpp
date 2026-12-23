@@ -900,6 +900,7 @@ attribute_hidden SEXP do_basename(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 	error("%s", _("a character vector argument expected"));
     PROTECT(ans = StringVector::create(n = LENGTH(s)));
     for(i = 0; i < n; i++) {
+	CXXR::RAllocStack::Scope rscope;
 	if (STRING_ELT(s, i) == NA_STRING)
 	    SET_STRING_ELT(ans, i, NA_STRING);
 	else {
@@ -931,6 +932,7 @@ attribute_hidden SEXP do_basename(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 	error("%s", _("a character vector argument expected"));
     PROTECT(ans = StringVector::create(n = LENGTH(s)));
     for (int i = 0; i < n; i++) {
+	CXXR::RAllocStack::Scope rscope;
 	if (STRING_ELT(s, i) == NA_STRING)
 	    SET_STRING_ELT(ans, i, NA_STRING);
 	else {
@@ -2398,6 +2400,7 @@ attribute_hidden SEXP do_enc2(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 	errorcall(call, _("'%s' is not a character vector"), "x");
     ans = CAR(args);
     for (i = 0; i < XLENGTH(ans); i++) {
+	CXXR::RAllocStack::Scope rscope;
 	el = STRING_ELT(ans, i);
 	if (el == NA_STRING) continue;
 	if (PRIMVAL(op) || known_to_be_utf8) { /* enc2utf8 */

@@ -4619,6 +4619,7 @@ attribute_hidden SEXP do_writelines(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 	do {
 	    con0 = getConnection(con_num);
 	    for(R_xlen_t i = 0; i < XLENGTH(text); i++) {
+		CXXR::RAllocStack::Scope rscope;
 		Rconn_printf(con0, "%s%s",
 			     useBytes ? CHAR(STRING_ELT(text, i)) :
 			     translateChar0(STRING_ELT(text, i)), ssep);
@@ -4628,6 +4629,7 @@ attribute_hidden SEXP do_writelines(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 	} while (con_num > 0);
     } else {
 	for(R_xlen_t i = 0; i < XLENGTH(text); i++) {
+	    CXXR::RAllocStack::Scope rscope;
 	    Rconn_printf(con, "%s%s",
 			 useBytes ? CHAR(STRING_ELT(text, i)) :
 			 translateChar0(STRING_ELT(text, i)), ssep);

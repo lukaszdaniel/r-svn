@@ -541,6 +541,7 @@ attribute_hidden SEXP do_startsWith(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 	    cp y0 = need_translate ? translateCharUTF8(el) : CHAR(el);
 	    int ylen = (int) strlen(y0);
 	    for (R_xlen_t i = 0; i < n1; i++) {
+		CXXR::RAllocStack::Scope rscope;
 		SEXP el = STRING_ELT(x, i);
 		if (el == NA_STRING) {
 		    LOGICAL(ans)[i] = NA_LOGICAL;
@@ -580,6 +581,7 @@ attribute_hidden SEXP do_startsWith(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 
 	R_xlen_t i, j;
 	MOD_ITERATE1(n, ns, i, j, {
+		CXXR::RAllocStack::Scope rscope;
 		// translate every non-NA element, as this may signal an error
 		cp s;
 		size_t sl;
@@ -696,9 +698,8 @@ attribute_hidden SEXP do_substrgets(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 	if (!isString(value) || v == 0)
 	    error("%s", _("invalid value"));
 
-	CXXR::RAllocStack::Scope rscope;
 	for (R_xlen_t i = 0; i < len; i++) {
-
+	    CXXR::RAllocStack::Scope rscope;
 	    int start = starts[i % k],
 		stop  = stops [i % l];
 	    SEXP el = STRING_ELT(x, i);
@@ -737,6 +738,7 @@ attribute_hidden SEXP do_substrgets(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 		SET_STRING_ELT(s, i, mkCharCE(buf, ienc2));
 	    }
 	}
+
 	R_FreeStringBufferL(&cbuff);
     }
     SHALLOW_DUPLICATE_ATTRIB(s, x);

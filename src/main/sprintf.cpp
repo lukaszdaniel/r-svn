@@ -204,6 +204,7 @@ attribute_hidden SEXP do_sprintf(SEXP /*call*/, SEXP /*op*/, SEXP args, SEXP env
 
     /* We do the format analysis a row at a time */
     for(ns = 0; ns < maxlen; ns++) {
+	CXXR::RAllocStack::Scope rscope;
 	outputString[0] = '\0';
 	outputLength = 0;
 	use_UTF8 = (getCharCE(STRING_ELT(format, ns % nfmt)) == CE_UTF8);
