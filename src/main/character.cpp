@@ -103,6 +103,7 @@ abbreviate chartr make.names strtrim tolower toupper give error.
 #include <CXXR/GCStackRoot.hpp>
 #include <CXXR/String.hpp>
 #include <CXXR/StringVector.hpp>
+#include <CXXR/LogicalVector.hpp>
 #include <CXXR/BuiltInFunction.hpp>
 #include <Defn.h>
 #include <Internal.h>
@@ -524,8 +525,9 @@ attribute_hidden SEXP do_startsWith(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 	n1 = XLENGTH(x),
 	n2 = XLENGTH(Xfix),
 	n = (n1 > 0 && n2 > 0) ? ((n1 >= n2) ? n1 : n2) : 0;
-    if (n == 0) return allocVector(LGLSXP, 0);
-    SEXP ans = PROTECT(allocVector(LGLSXP, n));
+    if (n == 0) return LogicalVector::create(0);
+    GCStackRoot<> ans;
+    ans = LogicalVector::create(n);
 
     using cp = const char *;
     if (n2 == 1) { // optimize the most common case
@@ -613,7 +615,7 @@ attribute_hidden SEXP do_startsWith(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 		}
 	    });
     }
-    UNPROTECT(1);
+
     return ans;
 }
 
@@ -622,7 +624,7 @@ static void substrset(char *buf, const char *const str, cetype_t ienc, int sa, i
           R_xlen_t xidx, R_xlen_t vidx)
 {
     /* Replace the substring buf[sa:so] by str[] */
-    int i, in = 0, out = 0;
+    int in = 0, out = 0;
 
     if (ienc == CE_UTF8) {
 	if (!utf8Valid(buf)) {
@@ -631,8 +633,8 @@ static void substrset(char *buf, const char *const str, cetype_t ienc, int sa, i
 	if (!utf8Valid(str)) {
 	    error(_("invalid multibyte string, value element %lld"), (long long)vidx+1);
 	}
-	for (i = 1; i < sa; i++) buf += utf8clen(*buf);
-	for (i = sa; i <= so && buf[out] && str[in]; i++) {
+	for (int i = 1; i < sa; i++) buf += utf8clen(*buf);
+	for (int i = sa; i <= so && buf[out] && str[in]; i++) {
 	    in +=  utf8clen(str[in]);
 	    out += utf8clen(buf[out]);
 	}
@@ -647,12 +649,12 @@ static void substrset(char *buf, const char *const str, cetype_t ienc, int sa, i
 	if (mbcslocale) {
 	    mbstate_t mb_st_in;
 	    mbs_init(&mb_st_in);
-	    for (i = 1; i < sa; i++)
+	    for (int i = 1; i < sa; i++)
 		buf += Rf_mbrtowc(NULL, buf, R_MB_CUR_MAX, &mb_st_in);
 	    /* now work out how many bytes to replace by how many */
 	    mbstate_t mb_st_out;
 	    mbs_init(&mb_st_out);
-	    for (i = sa; i <= so && buf[out] && str[in]; i++) {
+	    for (int i = sa; i <= so && buf[out] && str[in]; i++) {
 		in  += (int) Rf_mbrtowc(NULL, str+in,  R_MB_CUR_MAX, &mb_st_in);
 		out += (int) Rf_mbrtowc(NULL, buf+out, R_MB_CUR_MAX, &mb_st_out);
 	    }

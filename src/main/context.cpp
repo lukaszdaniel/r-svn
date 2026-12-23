@@ -221,7 +221,7 @@ namespace CXXR
 {
     void RCNTXT::runOnExit(bool intermediate_jump)
     {
-        GCStackRoot<> s(this->conexit);
+        GCStackRoot<> onx(this->conexit);
         bool savevis = Evaluator::resultPrinted();
         RCNTXT *savecontext = R_ExitContext;
         R_ExitContext = this;
@@ -244,9 +244,9 @@ namespace CXXR
             StackChecker::extraDepth(true);
             R_CheckStack();
         }
-        for (; s != R_NilValue; s = CDR(s.get())) {
-            this->conexit = CDR(s.get());
-            Evaluator::evaluate(CAR(s), cloenv);
+        for (; onx != R_NilValue; onx = CDR(onx.get())) {
+            this->conexit = CDR(onx.get());
+            Evaluator::evaluate(CAR(onx), cloenv);
         }
         if (cptr_retval) // why is this needed???
             DECREMENT_LINKS(cptr_retval);

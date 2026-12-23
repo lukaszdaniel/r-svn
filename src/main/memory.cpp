@@ -1445,15 +1445,19 @@ SEXP R::allocVector3(SEXPTYPE type, R_xlen_t n_elem, R_allocator_t *allocator)
     case VECSXP:
         return ListVector::create(n_elem, allocator);
     case LANGSXP:
+    {
 #ifdef LONG_VECTOR_SUPPORT
         if (n_elem > R_SHORT_LEN_MAX) error("%s", _("invalid length for pairlist"));
 #endif
         return Rf_allocLang((int)n_elem);
+    }
     case LISTSXP:
+    {
 #ifdef LONG_VECTOR_SUPPORT
         if (n_elem > R_SHORT_LEN_MAX) error("%s", _("invalid length for pairlist"));
 #endif
         return Rf_allocList((int)n_elem);
+    }
     default:
         error(_("invalid type/length (%s/%lld) in vector allocation"),
             type2char(type), (long long)n_elem);

@@ -3291,7 +3291,7 @@ static R_INLINE SEXP mkRHSPROMISE(SEXP expr, SEXP rhs)
 }
 
 static SEXP GET_BINDING_CELL(SEXP, SEXP);
-static SEXP BINDING_VALUE(SEXP);
+static SEXP BINDING_VALUE(SEXP loc);
 
 static R_INLINE SEXP try_assign_unwrap(SEXP value, SEXP sym, SEXP rho, SEXP cell)
 {
