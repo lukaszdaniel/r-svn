@@ -2282,7 +2282,24 @@ static R_INLINE SEXP R_execClosure(SEXP call, SEXP newrho, SEXP sysparent,
     /* Debugging */
     bool dbg = ((RDEBUG(op) && R_current_debug_state()) || RSTEP(op)
          || (ENV_RDEBUG(rho) && R_BrowserLastCommand == 's'));
+#define CXXR_CR_DEBUG_SCOPE
+#ifdef CXXR_CR_DEBUG_SCOPE
+    if (dbg) {
+        SET_RSTEP(op, 0);
+        SET_ENV_RDEBUG(newrho, 1);
+        cntxt.browserfinish = false; /* Don't want to inherit the "f" */
+        /* switch to interpreted version when debugging compiled code */
+        if (ByteCode::isA(body))
+            body = bytecodeExpr(body);
+        Rprintf("debugging in: ");
+        PrintCall(call, rho);
+        SrcrefPrompt("debug", R_Srcref);
+        PrintValue(body);
+        do_browser(call, op, R_NilValue, newrho);
+    }
+#else
     Closure::DebugScope debugscope(op, call, rho, dbg);
+#endif
 
     /*  Set a longjmp target which will catch any explicit returns
 	from the function body.  */
@@ -2312,6 +2329,12 @@ static R_INLINE SEXP R_execClosure(SEXP call, SEXP newrho, SEXP sysparent,
             cntxt.returnValue = SEXP_TO_STACKVAL(e.value());
         }
     } while (redo);
+#ifdef CXXR_CR_DEBUG_SCOPE
+    if (dbg) {
+        Rprintf("exiting from: ");
+        PrintCall(call, rho);
+    }
+#endif
     }
 
     return retValue;
