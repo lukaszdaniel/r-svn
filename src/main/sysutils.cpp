@@ -1721,7 +1721,7 @@ static R_INLINE nttype_t needsTranslation(SEXP x)
 }
 
 static void *latin1_obj = NULL, *utf8_obj=NULL, *ucsmb_obj=NULL,
-    *ucsutf8_obj=NULL;
+    *ucsutf8_obj=NULL, *latin1_utf8_obj=NULL, *native_utf8_obj=NULL;
 
 /* Copy a translated string into a fixed-size message buffer, truncating
    long ones, so that the string buffer can be released before the
@@ -1747,9 +1747,12 @@ static bool reEncodeIconv(const char *x, size_t length, R_StringBuffer *cbuff,
    buffer "cbuff".  Returns non-zero if some of it could not be translated
    (and was escaped instead); with mustWork == 2 that is also warned about,
    with mustWork == 1 it is an error.  In both of those cases the buffer
-   has been released before the condition is signalled. */
-static bool translateToNative(const char *ans, R_StringBuffer *cbuff,
-			     nttype_t ttype, int mustWork)
+   has been released before the condition is signalled.
+   "inlen" is the byte length of "ans"; if "outlen" is non-NULL, the output
+   byte length is stored in *outlen. */
+static bool translateToNative(const char *ans, size_t inlen,
+			     R_StringBuffer *cbuff,
+			     nttype_t ttype, int mustWork, size_t *outlen)
 {
     if (ttype == NT_NONE)
 	error("%s", _("internal error: no translation needed"));
@@ -1759,6 +1762,7 @@ static bool translateToNative(const char *ans, R_StringBuffer *cbuff,
     char *outbuf;
     size_t inb, outb, res;
     bool failed = false;
+    int errsv = errno;
 
     if(ttype == NT_FROM_LATIN1) {
 	if(!latin1_obj) {
@@ -1797,19 +1801,22 @@ static bool translateToNative(const char *ans, R_StringBuffer *cbuff,
 	obj = utf8_obj;
     }
 
-    R_AllocStringBuffer(0, cbuff);
+    R_AllocStringBuffer(inlen, cbuff);
 top_of_loop:
-    inbuf = ans; inb = strlen(inbuf);
+    inbuf = ans; inb = inlen;
     outbuf = cbuff->data; outb = cbuff->bufsize - 1;
     /* First initialize output */
     Riconv (obj, NULL, NULL, &outbuf, &outb);
 next_char:
     /* Then convert input  */
     res = Riconv(obj, &inbuf , &inb, &outbuf, &outb);
-    if((int) res == -1 && errno == E2BIG) {
+    if(res == (size_t) -1 && errno == E2BIG) {
+	size_t off = (size_t) (outbuf - cbuff->data);
 	R_AllocStringBuffer(2*cbuff->bufsize, cbuff);
-	goto top_of_loop;
-    } else if((int) res == -1 && (errno == EILSEQ || errno == EINVAL)) {
+	outbuf = cbuff->data + off;
+	outb = cbuff->bufsize - 1 - off;
+	goto next_char;
+    } else if(res == (size_t) -1 && (errno == EILSEQ || errno == EINVAL)) {
 	res = Riconv(obj, NULL, NULL, &outbuf, &outb);
 	if(((int) res == -1 && errno == E2BIG) || outb < 13) {
 	    R_AllocStringBuffer(2*cbuff->bufsize, cbuff);
@@ -1850,6 +1857,7 @@ next_char:
 	goto next_char;
     }
     *outbuf = '\0';
+    errno = errsv;
     if (mustWork && failed) {
 	/* Release the buffer before signalling: options(warn = 2) turns
 	   the warning into an error, and the unwind would leak it. */
@@ -1864,13 +1872,14 @@ next_char:
 	    error(_("unable to translate '%s' to native encoding"), err_buff);
 	}
     }
+    if (outlen) *outlen = (size_t) (outbuf - cbuff->data);
     return failed;
 }
 
 // @note Caller has to manage the R_alloc stack
-static const char *copyAndFreeStringBuffer(R_StringBuffer *cbuff)
+static const char *copyAndFreeStringBuffer(R_StringBuffer *cbuff, size_t len)
 {
-    size_t res = strlen(cbuff->data) + 1;
+    size_t res = len + 1;
     char *p = R_alloc(res, 1);
     memcpy(p, cbuff->data, res);
     R_FreeStringBuffer(cbuff);
@@ -1888,8 +1897,9 @@ const char *Rf_translateChar(SEXP x)
     if (t == NT_NONE) return ans;
 
     R_StringBuffer cbuff = R_StringBuffer();
-    translateToNative(ans, &cbuff, t, 0);
-    return copyAndFreeStringBuffer(&cbuff);
+    size_t outlen;
+    translateToNative(ans, (size_t) LENGTH(x), &cbuff, t, 0, &outlen);
+    return copyAndFreeStringBuffer(&cbuff, outlen);
 }
 
 /* Variant which does not return escaped string (which must work, throwing
@@ -1903,8 +1913,9 @@ const char *R::translateCharFP(SEXP x)
     if (t == NT_NONE) return ans;
 
     R_StringBuffer cbuff = R_StringBuffer();
-    translateToNative(ans, &cbuff, t, 1);
-    return copyAndFreeStringBuffer(&cbuff);
+    size_t outlen;
+    translateToNative(ans, (size_t) LENGTH(x), &cbuff, t, 1, &outlen);
+    return copyAndFreeStringBuffer(&cbuff, outlen);
 }
 
 /* Variant which returns NULL (with a warning) when conversion fails,
@@ -1919,9 +1930,10 @@ const char *R::translateCharFP2(SEXP x)
     if (t == NT_NONE) return ans;
 
     R_StringBuffer cbuff = R_StringBuffer();
-    if (translateToNative(ans, &cbuff, t, 2))
+    size_t outlen;
+    if (translateToNative(ans, (size_t) LENGTH(x), &cbuff, t, 2, &outlen))
 	return NULL; /* buffer already released */
-    return copyAndFreeStringBuffer(&cbuff);
+    return copyAndFreeStringBuffer(&cbuff, outlen);
 }
 
 SEXP Rf_installTrChar(SEXP x)
@@ -1935,7 +1947,8 @@ SEXP Rf_installTrChar(SEXP x)
     // symbols with escapes, with a warning.  The warning is signalled
     // once the buffer has been released, as options(warn = 2) makes it
     // an error.
-    bool failed = translateToNative(CHAR(x), &cbuff, t, 0);
+    bool failed = translateToNative(CHAR(x), (size_t) LENGTH(x), &cbuff, t, 0,
+				    NULL);
     char err_buff[256];
     if (failed)
 	truncateForMessage(err_buff, cbuff.data);
@@ -1981,19 +1994,25 @@ static R_INLINE nttype_t needsTranslationUTF8(SEXP x)
 }
 
 /* Translates string in "ans" to UTF-8 returning it in string
-   buffer "cbuff".  Return value and mustWork as for translateToNative(). */
-static bool translateToUTF8(const char *ans, R_StringBuffer *cbuff,
-			     nttype_t ttype, int mustWork)
+   buffer "cbuff".  Return value, inlen, mustWork, and outlen as for
+   translateToNative(). */
+static bool translateToUTF8(const char *ans, size_t inlen,
+			   R_StringBuffer *cbuff,
+			   nttype_t ttype, int mustWork, size_t *outlen)
 {
     if (ttype == NT_NONE)
 	error("%s", _("internal error: no translation needed"));
 
-    void *obj;
+    void **cache = (ttype == NT_FROM_LATIN1) ?
+	&latin1_utf8_obj : &native_utf8_obj;
+    void *obj = *cache;
     const char *inbuf, *from = "";
     char *outbuf;
     size_t inb, outb, res;
     bool failed = false;
+    int errsv = errno;
 
+    if (obj) goto have_obj;
     if (ttype == NT_FROM_LATIN1)
 #ifdef HAVE_ICONV_CP1252
 	from = "CP1252";
@@ -2010,19 +2029,24 @@ static bool translateToUTF8(const char *ans, R_StringBuffer *cbuff,
 	error(_("unsupported conversion from '%s' to '%s'"),
 	      from, "UTF-8");
 #endif
-    R_AllocStringBuffer(0, cbuff);
+    *cache = obj;
+have_obj:
+    R_AllocStringBuffer(inlen, cbuff);
 top_of_loop:
-    inbuf = ans; inb = strlen(inbuf);
+    inbuf = ans; inb = inlen;
     outbuf = cbuff->data; outb = cbuff->bufsize - 1;
     /* First initialize output */
     Riconv(obj, NULL, NULL, &outbuf, &outb);
 next_char:
     /* Then convert input  */
     res = Riconv(obj, &inbuf , &inb, &outbuf, &outb);
-    if((int) res == -1 && errno == E2BIG) {
+    if(res == (size_t) -1 && errno == E2BIG) {
+	size_t off = (size_t) (outbuf - cbuff->data);
 	R_AllocStringBuffer(2*cbuff->bufsize, cbuff);
-	goto top_of_loop;
-    } else if((int) res == -1 && (errno == EILSEQ || errno == EINVAL)) {
+	outbuf = cbuff->data + off;
+	outb = cbuff->bufsize - 1 - off;
+	goto next_char;
+    } else if(res == (size_t) -1 && (errno == EILSEQ || errno == EINVAL)) {
 	res = Riconv(obj, NULL, NULL, &outbuf, &outb);
 	if(((int) res == -1 && errno == E2BIG) || outb < 5) {
 	    R_AllocStringBuffer(2*cbuff->bufsize, cbuff);
@@ -2035,7 +2059,7 @@ next_char:
 	goto next_char;
     }
     *outbuf = '\0';
-    Riconv_close(obj);
+    errno = errsv;
     if (mustWork && failed) {
 	/* Escape the string for the message into a second buffer rather
 	   than R_alloc() it with reEnc(): an allocation error there would
@@ -2058,6 +2082,7 @@ next_char:
 	    error(_("unable to translate '%s' to UTF-8"), err_buff);
 	}
     }
+    if (outlen) *outlen = (size_t) (outbuf - cbuff->data);
     return failed;
 }
 
@@ -2072,8 +2097,9 @@ const char *Rf_translateCharUTF8(SEXP x)
     if (t == NT_NONE) return ans;
 
     R_StringBuffer cbuff = R_StringBuffer();
-    translateToUTF8(ans, &cbuff, t, 0);
-    return copyAndFreeStringBuffer(&cbuff);
+    size_t outlen;
+    translateToUTF8(ans, (size_t) LENGTH(x), &cbuff, t, 0, &outlen);
+    return copyAndFreeStringBuffer(&cbuff, outlen);
 }
 
 /* Variant which does not return escaped string (which must work, throwing
@@ -2088,8 +2114,9 @@ const char *R::trCharUTF8(SEXP x)
     if (t == NT_NONE) return ans;
 
     R_StringBuffer cbuff = R_StringBuffer();
-    translateToUTF8(ans, &cbuff, t, 1);
-    return copyAndFreeStringBuffer(&cbuff);
+    size_t outlen;
+    translateToUTF8(ans, (size_t) LENGTH(x), &cbuff, t, 1, &outlen);
+    return copyAndFreeStringBuffer(&cbuff, outlen);
 }
 
 /* Variant which returns NULL (with a warning) when conversion fails. */
@@ -2103,9 +2130,10 @@ const char *R::trCharUTF82(SEXP x)
     if (t == NT_NONE) return ans;
 
     R_StringBuffer cbuff = R_StringBuffer();
-    if (translateToUTF8(ans, &cbuff, t, 2))
+    size_t outlen;
+    if (translateToUTF8(ans, (size_t) LENGTH(x), &cbuff, t, 2, &outlen))
 	return NULL; /* buffer already released */
-    return copyAndFreeStringBuffer(&cbuff);
+    return copyAndFreeStringBuffer(&cbuff, outlen);
 }
 
 /* Decides type of translation needed to get wchar_t*. */
@@ -2168,6 +2196,7 @@ static bool translateToWchar(const char *ans, R_StringBuffer *cbuff,
     char *outbuf;
     size_t inb, outb, res;
     bool failed = false;
+    int errsv = errno;
 
     if(ttype == NT_FROM_LATIN1) {
 	if(!latin1_wobj) {
@@ -2230,6 +2259,7 @@ next_char:
     }
     *((wchar_t *) outbuf) = L'\0'; /* terminate wide string */
     if(ttype == NT_FROM_NATIVE) Riconv_close(obj);
+    errno = errsv;
     if (mustWork && failed) {
 	/* As in translateToUTF8(): no R_alloc() while the buffers are
 	   live, and release them before signalling. */
@@ -2294,9 +2324,13 @@ static bool reEncodeIconv(const char *x, size_t length, R_StringBuffer *cbuff,
     char *outbuf;
     size_t inb, outb, res;
     bool fromWchar = streql(fromcode, TO_WCHAR);
+    int errsv = errno;
 
     obj = Riconv_open(tocode, fromcode);
-    if(obj == (void *)(-1)) return true;
+    if(obj == (void *)(-1)) {
+	errno = errsv;
+	return true;
+    }
     R_AllocStringBuffer(0, cbuff);
 top_of_loop:
     inbuf = x;
@@ -2361,6 +2395,7 @@ next_char:
     }
     Riconv_close(obj);
     *outbuf = '\0';
+    errno = errsv;
     return false;
 }
 
@@ -2483,6 +2518,14 @@ attribute_hidden void R::invalidate_cached_recodings(void)
     if (ucsmb_obj) {
 	Riconv_close(ucsmb_obj);
 	ucsmb_obj = NULL;
+    }
+    if (latin1_utf8_obj) {
+	Riconv_close(latin1_utf8_obj);
+	latin1_utf8_obj = NULL;
+    }
+    if (native_utf8_obj) {
+	Riconv_close(native_utf8_obj);
+	native_utf8_obj = NULL;
     }
 #ifdef Win32
     if (latin1_wobj) {

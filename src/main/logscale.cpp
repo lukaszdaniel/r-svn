@@ -271,44 +271,63 @@ SEXP do_logsumexp(SEXP call, SEXP op, SEXP args_, SEXP env)
     }
     double value, mx = R_NegInf;
     for (SEXP a = args; a != R_NilValue; a = CDR(a)) {
-	SEXP x = CAR(a);
-	if (TYPEOF(x) == VECSXP) {
+	SEXP x = CAR(a), s = R_NilValue;
+	R_xlen_t nx = 0, ns = 0, jx, js;
+	bool anySignZero = false;
+	switch (TYPEOF(x)) {
+	case NILSXP:
+	    continue;
+	case LGLSXP:
+	case INTSXP:
+	case REALSXP:
+	    nx = XLENGTH(x);
+	    break;
+	case CPLXSXP:
+	    errorcall(call, "%s", _("unimplemented complex summation"));
+	    break;
+	case VECSXP:
 	    if (XLENGTH(x) != 2)
 		errorcall(call, _("list argument has length not equal to %d"), 2);
-	    SEXP s;
 	    if (!isNumeric(s = VECTOR_ELT(x, 1)) ||
 	        !isNumeric(x = VECTOR_ELT(x, 0)))
 		errorcall(call, "%s", _("list argument has non-numeric components"));
-	    R_xlen_t nx = XLENGTH(x), ns = XLENGTH(s);
+	    nx = XLENGTH(x);
+	    ns = XLENGTH(s);
 	    if (ns > nx)
 		ns = nx;
 	    else if (ns == 0 && nx > 0)
 		errorcall(call, "%s", _("list argument has second component of length 0; cannot recycle"));
-	    R_xlen_t js = 0;
+	    js = 0;
 	    if (TYPEOF(s) != REALSXP) {
 		const int *ps = INTEGER_RO(s);
-		while (js < ns && ps[js++] != NA_INTEGER) ;
+		while (js < ns && ps[js] != NA_INTEGER)
+		    if (ps[js++] == 0)
+			anySignZero = true;
 	    } else {
-		double ts;
 		const double *ps = REAL_RO(s);
-		while (js < ns && (ts = ps[js++], !ISNAN(ts))) ;
+		while (js < ns && !ISNAN(ps[js]))
+		    if (ps[js++] == 0.0)
+			anySignZero = true;
 	    }
 	    if (js < ns)
-		errorcall(call, _("list argument has second component with NA/NaN"));
-	}
-	switch (TYPEOF(x)) {
-	case NILSXP:
+		errorcall(call, "%s", _("list argument has second component with NA/NaN"));
 	    break;
+	default:
+	    errorcall(call, _("argument has invalid type \"%s\""),
+	              type2char((SEXPTYPE) TYPEOF(x)));
+	    break;
+	}
+#define TEST0(s, js) ((TYPEOF(s) == REALSXP) ? REAL_RO(s)[js] == 0.0 : INTEGER_RO(s)[js] == 0)
+	switch (TYPEOF(x)) {
 	case LGLSXP:
 	case INTSXP:
 	{
 	    double tx;
-	    R_xlen_t nx = XLENGTH(x), jx;
 	    const int *px = INTEGER_RO(x);
 	    R_ITERATE(nx, jx, {
 		if (px[jx] != NA_INTEGER) {
 		    tx = (double) px[jx];
-		    if (mx < tx)
+		    if (mx < tx && !(anySignZero && TEST0(s, jx % ns)))
 			mx = tx;
 		}
 		else if (!narm) {
@@ -321,12 +340,11 @@ SEXP do_logsumexp(SEXP call, SEXP op, SEXP args_, SEXP env)
 	case REALSXP:
 	{
 	    double tx;
-	    R_xlen_t nx = XLENGTH(x), jx;
 	    const double *px = REAL_RO(x);
 	    R_ITERATE(nx, jx, {
 		tx = px[jx];
 		if (!ISNAN(tx)) {
-		    if (mx < tx)
+		    if (mx < tx && !(anySignZero && TEST0(s, jx % ns) && tx != R_PosInf))
 			mx = tx;
 		}
 		else if (!narm) {
@@ -336,14 +354,10 @@ SEXP do_logsumexp(SEXP call, SEXP op, SEXP args_, SEXP env)
 	    });
 	    break;
 	}
-	case CPLXSXP:
-	    errorcall(call, "%s", _("unimplemented complex summation"));
-	    break;
 	default:
-	    errorcall(call, _("argument has invalid type \"%s\""),
-	              type2char((SEXPTYPE) TYPEOF(x)));
 	    break;
 	}
+#undef TEST0
     }
     /* NA/NaN values are ignored from here, but care is still needed */
     /* for infinite offsets, as x-x=NaN if x=-Inf or x=Inf           */

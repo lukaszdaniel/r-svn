@@ -196,8 +196,10 @@ function(dir, recursive = FALSE, files = NULL, verbose = FALSE)
 }
 
 url_db_from_package_Rd_db <-
-function(db)
+function(db, installed = FALSE)
 {
+    if(installed)
+        db <- lapply(db, .Rd_drop_nodes_from_macros, "\\doi")
     urls <- Filter(length, lapply(db, .get_urls_from_Rd))
     url_db(unlist(urls, use.names = FALSE),
            rep.int(file.path("man", names(urls)),
@@ -364,18 +366,17 @@ function(dir, add = FALSE) {
 }
 
 url_db_from_installed_packages <-
-function(packages, lib.loc = NULL, verbose = FALSE)
+function(packages, lib.loc = NULL,
+         verbose = interactive(), Ncpus = .Ncpus_default())         
 {
     if(!length(packages)) return()
     one <- function(p) {
-        if(verbose)
-            message(sprintf("processing %s", p))
         dir <- system.file(package = p, lib.loc = lib.loc)
         if(dir == "") return()
         meta <- .read_description(file.path(dir, "DESCRIPTION"))
         rddb <- Rd_db(p, lib.loc = dirname(dir))
         db <- rbind(url_db_from_package_metadata(meta),
-                    url_db_from_package_Rd_db(rddb),
+                    url_db_from_package_Rd_db(rddb, installed = TRUE),
                     url_db_from_package_citation(dir, meta,
                                                  installed = TRUE),
                     url_db_from_package_news(dir, installed = TRUE))
@@ -395,7 +396,8 @@ function(packages, lib.loc = NULL, verbose = FALSE)
         db
     }
     do.call(rbind,
-            c(lapply(packages, one),
+            c(.parLapply_on_strings(packages, one,
+                                    verbose = verbose, Ncpus = Ncpus),
               list(make.row.names = FALSE)))
 }
 
@@ -583,7 +585,7 @@ function(db, remote = TRUE, verbose = FALSE, parallel = FALSE, pool = NULL)
                  startsWith(ul, "http://cran.r-project.org") ||
                  any(startsWith(ul, mirrors) &
                      (sub("/$", "", ul) != mirrors) &
-                     ## Need to allow expanions of \manual:
+                     ## Need to allow expansions of \manual:
                      !startsWith(ul, "https://cloud.r-project.org/bin/windows/base/") &
                      !startsWith(ul, "https://cloud.r-project.org/doc/manuals/")
                      ))
