@@ -1563,8 +1563,6 @@ static R_INLINE bool R_CheckJIT(SEXP fun)
 
 
 /* FIXME: this should not depend on internals from envir.c but does for now. */
-/* copied from envir.c for now */
-#define IS_USER_DATABASE(rho)  (OBJECT((rho)) && inherits((rho), "UserDefinedDatabase"))
 #define IS_STANDARD_UNHASHED_FRAME(e) (!IS_USER_DATABASE(e) && HASHTAB(e) == R_NilValue)
 #define IS_STANDARD_HASHED_FRAME(e) (!IS_USER_DATABASE(e) && HASHTAB(e) != R_NilValue)
 
@@ -2658,9 +2656,6 @@ attribute_hidden SEXP do_if(SEXP call, SEXP op, SEXP args, SEXP rho)
     }
     return (eval(Stmt, rho));
 }
-
-#define IS_USER_DATABASE(rho)					\
-    (OBJECT((rho)) && inherits((rho), "UserDefinedDatabase"))
 
 static R_INLINE SEXP GET_BINDING_CELL(SEXP symbol, SEXP rho)
 {
@@ -4305,8 +4300,13 @@ R::DispatchOrEval(SEXP call, SEXP op, const char *generic, SEXP args,
 	else
 	    pt = NULL;
 
-	if (pt == NULL || !streql(pt,".default")) {
+	/* Most classed objects have no method for an internal generic,
+	   so look for it before setting up the dispatch. */
+	R_S3lookup_t found;
+	if ((pt == NULL || !streql(pt,".default")) &&
+	    R_LookupInternalMethod(generic, x, rho, &found)) {
 	    GCStackRoot<> pargs;
+	    GCStackRoot<> fun_rt(found.fun);
 	    pargs = promiseArgs(args, rho);
 	    /* The context set up here is needed because of the way
 	       usemethod() is written.  DispatchGroup() repeats some
@@ -4329,7 +4329,7 @@ R::DispatchOrEval(SEXP call, SEXP op, const char *generic, SEXP args,
 	    std::pair<bool, RObject *> dispatched{false, R_NilValue};
 	    {
 	    RCNTXT cntxt(CTXT_RETURN, call, rho1, rho, pargs, op);
-	    dispatched = usemethod(generic, x, call, pargs, rho1, rho, R_BaseEnv);
+	    dispatched = R_DispatchInternalMethod(generic, x, call, pargs, rho1, rho, &found);
 	    endcontext(&cntxt);
 	    }
 	    if (dispatched.first)
@@ -6083,13 +6083,37 @@ static R_INLINE SEXP CLOSURE_CALL_FRAME_ARGS(void)
 	    SET_TAG(__cell__, t);			\
     } while (0)
 
-static bool tryDispatch(const char *generic, SEXP call, SEXP x, SEXP rho, SEXP *pv)
+/* Dispatch for the instructions of the internal generics.  rhs is the
+   value for an assignment function, which its method gets as a promise
+   in a copy of the call, and NULL otherwise.
+
+   Most classed objects have no method for an internal generic, so the
+   method is looked up before anything is set up for the dispatch. */
+static bool tryDispatchRHS(const char *generic, SEXP call_, SEXP x, SEXP rho,
+			  SEXP *pv, SEXP rhs)
 {
   GCStackRoot<> pargs, rho1;
   bool dispatched = false;
+  R_S3lookup_t found;
+
+  if (!R_LookupInternalMethod(generic, x, rho, &found))
+    return false;
+  
+  GCStackRoot<> fun_rt(found.fun);
+  GCStackRoot<> call(call_);
+
+  if (rhs != NULL) {
+    SEXP last;
+    call = duplicate(call);
+    last = call;
+    while (CDR(last) != R_NilValue)
+      last = CDR(last);
+    SETCAR(last, mkRHSPROMISE(CAR(last), rhs));
+  }
+
   SEXP op = SYMVALUE(install(generic)); /**** avoid this */
 
-  pargs = promiseArgs(CDR(call), rho);
+  pargs = promiseArgs(CDR(call.get()), rho);
   IF_PROMSXP_SET_PRVALUE(CAR(pargs), x);
 
   /**** Minimal hack to try to handle the S4 case.  If we do the check
@@ -6108,7 +6132,7 @@ static bool tryDispatch(const char *generic, SEXP call, SEXP x, SEXP rho, SEXP *
   rho1 = NewEnvironment(R_NilValue, R_NilValue, rho);
   {
   RCNTXT cntxt(CTXT_RETURN, call, rho1, rho, pargs, op);
-  if (usemethod(generic, x, call, pargs, rho1, rho, R_BaseEnv, pv))
+  if (R_DispatchInternalMethod(generic, x, call, pargs, rho1, rho, &found, pv))
     dispatched = true;
   endcontext(&cntxt);
   }
@@ -6122,22 +6146,15 @@ static bool tryDispatch(const char *generic, SEXP call, SEXP x, SEXP rho, SEXP *
   return dispatched;
 }
 
+static bool tryDispatch(const char *generic, SEXP call, SEXP x, SEXP rho, SEXP *pv)
+{
+    return tryDispatchRHS(generic, call, x, rho, pv, NULL);
+}
+
 static bool tryAssignDispatch(const char *generic, SEXP call, SEXP lhs, SEXP rhs,
 			     SEXP rho, SEXP *pv)
 {
-    bool result;
-    SEXP last, prom;
-    GCStackRoot<> ncall;
-
-    ncall = duplicate(call);
-    last = ncall;
-    while (CDR(last) != R_NilValue)
-	last = CDR(last);
-    prom = mkRHSPROMISE(CAR(last), rhs);
-    SETCAR(last, prom);
-    result = tryDispatch(generic, ncall, lhs, rho, pv);
-
-    return result;
+    return tryDispatchRHS(generic, call, lhs, rho, pv, rhs);
 }
 
 #define DO_STARTDISPATCH(generic) do { \

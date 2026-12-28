@@ -200,6 +200,8 @@ namespace CXXR
          */
         static Symbol *obtainDotDotSymbol(int n);
 
+        static std::pair<bool, Symbol *> findSymbol(const std::string &signature);
+
         /** @brief Get a pointer to a Symbol for an S3 method.
          *
          * If no Symbol with the specified signature currently exists, one

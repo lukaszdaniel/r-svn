@@ -1283,6 +1283,18 @@ attribute_hidden void R::InitNames(void)
 }
 
 
+/* The symbol named "name" in the symbol table, or NULL if
+   that symbol does not exist. */
+std::pair<bool, Symbol *> Symbol::findSymbol(const std::string &signature)
+{
+    auto found = Symbol::s_symbol_table.find(signature);
+    if (found != Symbol::s_symbol_table.end())
+    {
+        return std::pair<bool, Symbol *>(true, found->second);
+    }
+    return std::pair<bool, Symbol *>(false, CXXR_NilValue);
+}
+
 /*  install - probe the symbol table */
 /*  If "name" is not found, it is installed in the symbol table.
     The symbol corresponding to the string "name" is returned. */
@@ -1298,11 +1310,8 @@ Symbol *Symbol::obtain(/*const*/ String *charSXP_)
 
     /* Check to see if the symbol is already present;  if it is, return it. */
     std::string name(CHAR(charSXP.get()));
-    auto found = Symbol::s_symbol_table.find(name);
-    if (found != Symbol::s_symbol_table.end())
-    {
-        return found->second;
-    }
+    const auto &[found, value] = findSymbol(name);
+    if (found) return value;
 
     /* Create a new symbol node and link it into the table. */
     int hashcode = R_Newhashpjw(CHAR(charSXP.get()));
@@ -1364,6 +1373,20 @@ attribute_hidden
 SEXP R::installS3Signature(const char *className, const char *methodName) {
 
     return Symbol::obtainS3Signature(className, methodName);
+}
+
+/* The symbol installS3Signature() would return, if it exists already,
+   and NULL otherwise: the symbol is not created.  A name that is too
+   long will result in the error. */
+attribute_hidden
+SEXP R::R_findS3Signature(const char *className, const char *methodName)
+{
+    std::string signature = std::string(className) + "." + std::string(methodName);
+    constexpr int maxLength = MAXS3SIGSIZE;
+    if (signature.length() >= maxLength)
+        Rf_error(_("signature is too long in '%s'"), signature.c_str());
+
+    return Symbol::findSymbol(signature).second;
 }
 
 

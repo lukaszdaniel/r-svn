@@ -738,6 +738,10 @@
       next method including the internal default method (\PR{18779}).
       Thanks to \I{Aidan Lakshman} for investigating during the 2026
       \I{R Project Sprint}.
+
+      \item \code{parse(text = "some(call)")} with default
+      \code{keep.source = TRUE} is now reproducible by no longer storing a
+      time stamp, fixing \PR{19434}.
     }
   }
 }
@@ -830,6 +834,8 @@
       \item \code{findInterval(x, vec)} now also works when
       \code{length(vec)} and the location found exceed \eqn{2^{30}}{2^30},
       thanks to \I{Eric Brown}'s \PR{19424}.
+      In addition, \code{checkNA = FALSE} now also \dQuote{works} thanks to
+      the remark in the PR.
     }
   }
 }

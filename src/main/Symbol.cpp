@@ -123,7 +123,7 @@ namespace CXXR
         assert(methodName != nullptr);
 
         std::string signature = std::string(className) + "." + std::string(methodName);
-        constexpr int maxLength = 512;
+        constexpr int maxLength = MAXS3SIGSIZE;
         if (signature.length() >= maxLength)
             Rf_error(_("signature is too long in '%s'"), signature.c_str());
         return obtain(signature);
