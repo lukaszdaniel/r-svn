@@ -163,10 +163,9 @@ namespace CXXR
         public:
             /** @brief Constructor.
              *
-             * @param closure Non-null pointer to the Closure being
-             *          executed.
+             * @param body Body associated with the Closure.
              *
-             * @param call Calling expression.
+             * @param rho Calling environment.
              *
              * @param debug_on Should debugging be enabled?
              *
@@ -174,8 +173,8 @@ namespace CXXR
              * uses the innermost ClosureContext to obtain any further
              * information it requires.
              */
-            DebugScope(RObject *closure, RObject *call, RObject *rho, bool debug_on = false)
-                : m_closure(closure), m_call(call), m_env(rho), m_debug(debug_on)
+            DebugScope(RObject *body, RObject *rho, bool debug_on = false)
+                : m_body(body), m_env(rho), m_debug(debug_on)
             {
                 if (m_debug)
                     startDebugging();
@@ -188,8 +187,7 @@ namespace CXXR
             }
 
         private:
-            RObject *m_closure;
-            RObject *m_call;
+            RObject *m_body;
             RObject *m_env;
             bool m_debug;
 

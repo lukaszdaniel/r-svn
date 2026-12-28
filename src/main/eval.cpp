@@ -2282,24 +2282,12 @@ static R_INLINE SEXP R_execClosure(SEXP call, SEXP newrho, SEXP sysparent,
     /* Debugging */
     bool dbg = ((RDEBUG(op) && R_current_debug_state()) || RSTEP(op)
          || (ENV_RDEBUG(rho) && R_BrowserLastCommand == 's'));
-#define CXXR_CR_DEBUG_SCOPE
-#ifdef CXXR_CR_DEBUG_SCOPE
-    if (dbg) {
-        SET_RSTEP(op, 0);
-        SET_ENV_RDEBUG(newrho, 1);
-        cntxt.browserfinish = false; /* Don't want to inherit the "f" */
-        /* switch to interpreted version when debugging compiled code */
-        if (ByteCode::isA(body))
-            body = bytecodeExpr(body);
-        Rprintf("debugging in: ");
-        PrintCall(call, rho);
-        SrcrefPrompt("debug", R_Srcref);
-        PrintValue(body);
-        do_browser(call, op, R_NilValue, newrho);
-    }
-#else
-    Closure::DebugScope debugscope(op, call, rho, dbg);
-#endif
+
+    // switch to interpreted version when debugging compiled code
+    if (dbg && ByteCode::isA(body))
+        body = bytecodeExpr(body);
+
+    Closure::DebugScope debugscope(body, rho, dbg);
 
     /*  Set a longjmp target which will catch any explicit returns
 	from the function body.  */
@@ -2329,12 +2317,6 @@ static R_INLINE SEXP R_execClosure(SEXP call, SEXP newrho, SEXP sysparent,
             cntxt.returnValue = SEXP_TO_STACKVAL(e.value());
         }
     } while (redo);
-#ifdef CXXR_CR_DEBUG_SCOPE
-    if (dbg) {
-        Rprintf("exiting from: ");
-        PrintCall(call, rho);
-    }
-#endif
     }
 
     return retValue;
@@ -2343,28 +2325,28 @@ static R_INLINE SEXP R_execClosure(SEXP call, SEXP newrho, SEXP sysparent,
 void Closure::DebugScope::startDebugging() const
 {
     Evaluator::RContext *cntxt = R_GlobalContext;
-    SEXP body = BODY(m_closure);
     SEXP newrho = cntxt->cloenv;
+    SEXP closure = cntxt->callfun;
+    SEXP call_ = cntxt->call;
 
-    SET_RSTEP(m_closure, 0);
+    SET_RSTEP(closure, 0);
     SET_ENV_RDEBUG(newrho, 1);
     cntxt->browserfinish = false; // Don't want to inherit the "f"
-    // switch to interpreted version when debugging compiled code
-    if (ByteCode::isA(body))
-        body = bytecodeExpr(body);
     Rprintf("debugging in: ");
-    PrintCall(m_call, m_env);
+    PrintCall(call_, m_env);
     SrcrefPrompt("debug", R_Srcref);
-    Rf_PrintValue(body);
-    do_browser(m_call, m_closure, R_NilValue, newrho);
+    Rf_PrintValue(m_body);
+    do_browser(call_, closure, R_NilValue, newrho);
 }
 
 void Closure::DebugScope::endDebugging() const
 {
+    Evaluator::RContext *cntxt = R_GlobalContext;
+    SEXP call_ = cntxt->call;
     try
     {
         Rprintf("exiting from: ");
-        PrintCall(m_call, m_env);
+        PrintCall(call_, m_env);
     }
     // Don't allow exceptions to escape destructor:
     catch (...)
