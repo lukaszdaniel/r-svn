@@ -816,6 +816,23 @@ local({
 ## took time quadratic in the length of the run in R <= 4.6.2
 
 
+## deparseLatex() and latexToUtf8() of many items
+local({
+    x <- strrep("\\'{e} ", 10000L)
+    p <- tools::parseLatex(x)
+    print(system.time({ # 4 s in R <= 4.6.2
+        d <- tools::deparseLatex(p)
+        u <- tools::latexToUtf8(p)
+    }))
+    stopifnot(identical(d, x),
+              identical(tools::deparseLatex(u), strrep("\u00e9 ", 10000L)))
+    ## arguments used only in part, or of a macro that is not translated
+    u <- tools::latexToUtf8(tools::parseLatex("\\'ea \\c{c}{b} \\'\\i \\'{q}x \\foo{z}"))
+    stopifnot(identical(tools::deparseLatex(u), "\u00e9a \u00e7{b} \u00ed\\'{q}x \\foo{z}"))
+})
+## took time quadratic in the number of items in R <= 4.6.2
+
+
 ## getParseData() of long strings on a line with tabs
 local({
     str <- paste0('"', strrep("a\tbb\t", 250), '"') # over the ~1000 bytes kept
@@ -825,6 +842,41 @@ local({
 })
 ## took time quadratic in the length of the line for every such string, in
 ## R-devel since r90660
+
+
+## ARMAacf() with lag.max < 1, or less than the MA order -- PR#19305, PR#19400
+local({
+    lisE <- list(tryCid(ARMAacf(ar = 0.5, lag.max = 0, pacf = TRUE)),
+                 tryCid(ARMAacf(ma = 6, lag.max = 0.5, pacf = TRUE)))
+    stopifnot(vapply(lisE, inherits, NA, what = "error"),
+              identical(vapply(lisE, conditionMessage, ""),
+                        rep(gettext("'lag.max' must be at least 1",
+                                    domain = "R-stats"), 2)),
+              all.equal(ARMAacf(ar = 0.5, lag.max = 2, pacf = TRUE), c(0.5, 0)))
+    ma <- c(0.5, 0.3, 0.2)
+    stopifnot(identical(ARMAacf(c(0.6, 0.3, -0.2), lag.max = 0), c("0" = 1)),
+              identical(ARMAacf(ma = ma, lag.max = 0), c("0" = 1)),
+              identical(ARMAacf(ma = ma, lag.max = 1), ARMAacf(ma = ma)[1:2]))
+})
+## segfaulted for pacf = TRUE, and returned extra values named NA otherwise,
+## in R <= 4.6.2
+
+
+## optim(method = "L-BFGS-B") used recursively, in 'fn' or 'gr' -- PR#19333
+local({
+    fr <- function(x) 100 * (x[2] - x[1]^2)^2 + (1 - x[1])^2
+    grr <- function(x) c(-400 * x[1] * (x[2] - x[1]^2) - 2 * (1 - x[1]),
+                         200 * (x[2] - x[1]^2))
+    opt <- function(fn, gr)
+        optim(c(-1.2, 1), fn, gr, method = "L-BFGS-B", lower = -1.5)
+    inner <- function(n) optim(rep(1, n), function(x) sum((x - 2)^2),
+                               method = "L-BFGS-B", upper = 3)
+    r <- opt(fr, grr)
+    for(n in c(1L, 50L))
+        stopifnot(identical(r, opt(function(x) { inner(n); fr(x) }, grr)),
+                  identical(r, opt(fr, function(x) { inner(n); grr(x) })))
+})
+## stopped at the start values (n = 1) or segfaulted (n = 50) in R <= 4.6.2
 
 
 

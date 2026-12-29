@@ -160,6 +160,7 @@ SEXP Rsockconnect(SEXP sport, SEXP shost)
     CXXR::RAllocStack::Scope rscope; // translateCharFP
     if (length(sport) != 1) error(_("invalid '%s' argument"), "socket");
     int port = asInteger(sport);
+    checkValidPort(port);
     char *host[1];
     host[0] = (char *) translateCharFP(STRING_ELT(shost, 0));
     internet_Init();
@@ -211,6 +212,7 @@ SEXP Rsockopen(SEXP sport)
 {
     if (length(sport) != 1) error(_("invalid '%s' argument"), "port");
     int port = asInteger(sport);
+    checkValidPort(port);
     internet_Init();
     if (s_initialized > 0)
 	(*s_ptr->sockopen)(&port);

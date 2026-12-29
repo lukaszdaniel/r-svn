@@ -3987,6 +3987,13 @@ attribute_hidden SEXP do_textconvalue(SEXP call, SEXP op, SEXP args,
 
 /* ------------------- socket connections  --------------------- */
 
+/* a TCP port number: NA_INTEGER is negative, so it is an error too */
+attribute_hidden void checkValidPort(int port)
+{
+    if(port < 0 || port > 65535)
+	error(_("invalid '%s' argument"), "port");
+}
+
 
 /* socketConnection(host, port, server, blocking, open, encoding, timeout, options) */
 /* socketAccept(socket, blocking, open, encoding, timeout, options) */
@@ -4008,8 +4015,7 @@ attribute_hidden SEXP do_sockconn(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 	host = translateCharFP(STRING_ELT(scmd, 0));
 	args = CDR(args);
 	port = asInteger(CAR(args));
-	if(port == NA_INTEGER || port < 0)
-	    error(_("invalid '%s' argument"), "port");
+	checkValidPort(port);
 	args = CDR(args);
 	server = asLogicalNoNA(CAR(args), "server");
 	serverfd = -1;
@@ -6930,8 +6936,7 @@ attribute_hidden SEXP do_serversocket(SEXP call, SEXP op, SEXP args,
     checkArity(op, args);
 
     port = asInteger(CAR(args));
-    if(port == NA_INTEGER || port < 0)
-	error(_("invalid '%s' argument"), "port");
+    checkValidPort(port);
 
     ncon = NextConnection();
     con = R_newservsock(port);

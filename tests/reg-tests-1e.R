@@ -5074,6 +5074,42 @@ stopifnot(eq.parsed(pp, p.), is.null(tstmp), inherits(tstamp, "POSIXct"))
 ## both were FALSE in  R < 4.7.0
 
 
+## Sys.getenv(character(0)) -- PR#19437
+ch0 <- character(0)
+stopifnot(identical(Sys.getenv(ch0), ch0))
+## did return *all* env.vars in -- R <= 4.6.2
+
+
+## Socket functions with a port number above 65535
+for(port in c(65536L, 1e9L, NA_integer_, -1L)) {
+    msgs <- c(tryCmsg(socketConnection(port = port, open = "")),
+              tryCmsg(serverSocket(port)),
+              tryCmsg(make.socket(port = port)),
+              tryCmsg(make.socket(port = port, server = TRUE)))
+    stopifnot(is.character(msgs), length(msgs) == 4L,
+              !englishMsgs || all(grepl("invalid 'port'", msgs)))
+}
+close(socketConnection(port = 65535L, open = ""))
+## used the low 16 bits of the port; socketConnection() then wrote its
+## description past the end of the buffer for ports above 999999, in R <= 4.6.2
+
+
+
+## source(echo = TRUE, deparseCtrl = *) without srcrefs -- PR#19352
+local({
+    exprs <- as.expression(list(quote(x <- "a"), call("=", quote(`a b`), "b"),
+                                quote(`a b`), structure("c", foo = "bar")))
+    for(ctrl in list("showAttributes", "quoteExpressions", "quoteExpr", "all",
+                     "exact", c("all", "hexNumeric"), character())) {
+        out <- capture.output(source(exprs = exprs, local = TRUE, echo = TRUE,
+                                     print.eval = FALSE, spaced = FALSE,
+                                     prompt.echo = "> ", deparseCtrl = ctrl))
+        stopifnot(identical(out, c('> x <- "a"', '> `a b` = "b"',
+                                   '> `a b`', '> "c"')))
+    }
+})
+## "all" and "exact" echoed  quote(x <- "a")  etc in R-devel since r91172
+
 
 ## keep at end
 rbind(last =  proc.time() - .pt,
