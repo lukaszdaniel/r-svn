@@ -222,13 +222,12 @@ AC_SUBST([rsharedir])
 config_opts="${ac_configure_args}"
 AC_SUBST(config_opts)
 
-## Compile with '-Werror'.
-## WERROR_FLAGS="-Wall -Werror -Wno-error=switch -Wno-error=sign-compare -Wno-error=attributes"
+## Compile with '-Wall -Wextra -Werror -pedantic'.
 AC_ARG_ENABLE([werror],
 	[AS_HELP_STRING([--enable-werror],
-		[compile src/main with -Wall -Werror @<:@no@:>@])],
+		[compile src/main with -Wall -Wextra -Werror -pedantic @<:@no@:>@])],
 		[if test "${enable_werror}" = "yes";
-		     then WERROR_FLAGS="-Wall -Werror"; fi ], [])
+		     then WERROR_FLAGS="-Wall -Wextra -Werror -pedantic"; fi ], [])
 AC_SUBST(WERROR_FLAGS)
 
 ### ** Optional features.

@@ -129,7 +129,7 @@ endif
 ## -std=c99 would force __STRICT_ANSI__ disabling strdup etc, and also alloca
 C99FLAG=
 CXXFLAG=-std=gnu++20 -fpermissive
-WERROR_FLAGS = -Wall -Werror
+WERROR_FLAGS = -Wall -Wextra -Werror -pedantic
 
 BINDIR=bin$(R_ARCH)
 

@@ -1848,7 +1848,8 @@ Optional Features:
   --disable-option-checking  ignore unrecognized --enable/--with options
   --disable-FEATURE       do not include FEATURE (same as --enable-FEATURE=no)
   --enable-FEATURE[=ARG]  include FEATURE [ARG=yes]
-  --enable-werror         compile src/main with -Wall -Werror [no]
+  --enable-werror         compile src/main with -Wall -Wextra -Werror
+                          -pedantic [no]
   --enable-R-profiling    attempt to compile support for Rprof() [yes]
   --enable-memory-profiling
                           attempt to compile support for Rprofmem(),
@@ -4457,13 +4458,12 @@ fi
 config_opts="${ac_configure_args}"
 
 
-## Compile with '-Werror'.
-## WERROR_FLAGS="-Wall -Werror -Wno-error=switch -Wno-error=sign-compare -Wno-error=attributes"
+## Compile with '-Wall -Wextra -Werror -pedantic'.
 # Check whether --enable-werror was given.
 if test ${enable_werror+y}
 then :
   enableval=$enable_werror; if test "${enable_werror}" = "yes";
-		     then WERROR_FLAGS="-Wall -Werror"; fi
+		     then WERROR_FLAGS="-Wall -Wextra -Werror -pedantic"; fi
 fi
 
 
