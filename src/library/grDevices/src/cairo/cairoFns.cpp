@@ -1566,7 +1566,7 @@ static PangoLayout *PG_layout(PangoFontDescription *desc, cairo_t *cc, const cha
     return layout;
 }
 
-static void PG_text_extents(cairo_t *cc, PangoLayout *layout,
+static void PG_text_extents(cairo_t * /*cc*/, PangoLayout *layout,
 		gint *lbearing, gint *rbearing,
 		gint *width, gint *ascent, gint *descent, int ink)
 {

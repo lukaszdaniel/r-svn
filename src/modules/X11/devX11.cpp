@@ -3539,7 +3539,7 @@ static unsigned int Sbitgp(void *xi, int x, int y)
 
 
 /* savePlot(filename, type, device) */
-static SEXP in_do_saveplot(SEXP call, SEXP op, SEXP args, SEXP env)
+static SEXP in_do_saveplot(SEXP call, SEXP op, SEXP args, SEXP /*env*/)
 {
     int devNr;
     const char *fn, *type;
