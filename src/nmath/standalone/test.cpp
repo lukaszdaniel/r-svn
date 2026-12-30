@@ -34,7 +34,7 @@ extern "C"
 #endif
 void set_seed(unsigned int i1, unsigned int i2); // from sunif.c
 
-int main(int argc, char** argv)
+int main(int /*argc*/, char** argv)
 {
 /* something to force the library to be included */
     printf("*** loaded '%s'\n", argv[0]);

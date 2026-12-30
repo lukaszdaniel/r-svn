@@ -227,7 +227,7 @@ static double DO_SEARCH_FUN(_dist_PARS_DECL_)
 	do {								\
 	    oldincr = incr;						\
 	    y = DO_SEARCH_(y, incr, _dist_PARS_); /* also updating *z */ \
-	    if(++qIt % 10000 == 0) MAYBE_R_CheckUserInterrupt();	\
+	    if (++qIt % 10000 == 0) {MAYBE_R_CheckUserInterrupt();}	\
 	    incr = fmax2(1, floor(incr / _iShrink_));			\
 	} while(oldincr > 1 && incr > y * _relTol_);			\
 	R_DBG_printf("  \\--> oldincr=%.0f, after %d \"outer\" search() iterations\n", \
