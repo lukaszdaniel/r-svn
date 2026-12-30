@@ -249,7 +249,7 @@ static int R_SocketWait(int sockfd, int write, int timeout)
 	FD_ZERO(&rfd);
 #endif
 	FD_ZERO(&wfd);
-	if(write) FD_SET(sockfd, &wfd); else FD_SET(sockfd, &rfd);
+	if(write) FD_SET((SOCKET)sockfd, &wfd); else FD_SET((SOCKET)sockfd, &rfd);
 	if(maxfd < sockfd) maxfd = sockfd;
 
 	/* increment used value _before_ the select in case select
@@ -340,8 +340,8 @@ int R_SocketWaitMultiple(int nsock, int *insockfd, int *ready, int *write,
 	    if (insockfd[i] >= FD_SETSIZE)
 		return -EINVAL;
 #endif
-	    if(write[i]) FD_SET(insockfd[i], &wfd);
-	    else FD_SET(insockfd[i], &rfd);
+	    if(write[i]) FD_SET((SOCKET)insockfd[i], &wfd);
+	    else FD_SET((SOCKET)insockfd[i], &rfd);
 	    if(maxfd < insockfd[i]) maxfd = insockfd[i];
 	}
 
@@ -598,7 +598,7 @@ int R_SockListen(int sockp, char *buf, int len, int timeout)
 #else
 	FD_ZERO(&rfd);
 #endif
-	FD_SET(sockp, &rfd);
+	FD_SET((SOCKET)sockp, &rfd);
 	if(maxfd < sockp) maxfd = sockp;
 
 	/* increment used value _before_ the select in case select
