@@ -356,6 +356,9 @@ namespace R
     {
 #ifdef R_MEMORY_PROFILING
         dest->maybeTraceMemory(src);
+#else
+        (void) dest;
+        (void) src;
 #endif
     }
 
@@ -363,6 +366,10 @@ namespace R
     {
 #ifdef R_MEMORY_PROFILING
         dest->maybeTraceMemory(src1, src2);
+#else
+        (void) dest;
+        (void) src1;
+        (void) src2;
 #endif
     }
 } // namespace R

@@ -3107,7 +3107,7 @@ attribute_hidden void (SET_CACHED)(SEXP x) { (void ) x; CR_ASSERT(x); SET_CACHED
 
 #ifndef R_MEMORY_PROFILING
 
-NORET SEXP do_Rprofmem(SEXP args)
+NORET SEXP do_Rprofmem(SEXP /*args*/)
 {
     error("%s", _("memory profiling is not available on this system"));
 }

@@ -182,14 +182,14 @@ attribute_hidden SEXP do_untracemem(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 
 #else
 
-NORET attribute_hidden SEXP do_tracemem(SEXP call, SEXP op, SEXP args, SEXP rho)
+NORET attribute_hidden SEXP do_tracemem(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     check1arg(args, call, "x");
     errorcall(call, "%s", _("R was not compiled with support for memory profiling"));
 }
 
-NORET attribute_hidden SEXP do_untracemem(SEXP call, SEXP op, SEXP args, SEXP rho)
+NORET attribute_hidden SEXP do_untracemem(SEXP call, SEXP op, SEXP args, SEXP /*rho*/)
 {
     checkArity(op, args);
     check1arg(args, call, "x");
@@ -199,7 +199,7 @@ NORET attribute_hidden SEXP do_untracemem(SEXP call, SEXP op, SEXP args, SEXP rh
 #endif /* R_MEMORY_PROFILING */
 
 #ifndef R_MEMORY_PROFILING
-void R::memtrace_report(void* old, void *_new) {
+void R::memtrace_report(void * /*old*/, void * /*_new*/) {
     return;
 }
 #else
@@ -305,6 +305,8 @@ attribute_hidden SEXP do_retracemem(SEXP call, SEXP /*op*/, SEXP args, SEXP /*rh
     Evaluator::enableResultPrinting(visible);
     return ans;
 #else
+    (void) call;
+    (void) args;
     Evaluator::enableResultPrinting(false); /* for consistency with other case */
     return R_NilValue;
 #endif
