@@ -25,7 +25,7 @@
 #include "nmath.h"
 #include "dpq.h"
 
-double pchisq(double x, double df, int lower_tail, int log_p)
+double pchisq(double x, double df, bool lower_tail, bool log_p)
 {
     return pgamma(x, df/2., 2., lower_tail, log_p);
 }

@@ -36,7 +36,7 @@ double atanpi(double) noexcept;
 #include "dpq.h"
 
 double pcauchy(double x, double location, double scale,
-	       int lower_tail, int log_p)
+	       bool lower_tail, bool log_p)
 {
 #ifdef IEEE_754
     if (ISNAN(x) || ISNAN(location) || ISNAN(scale))

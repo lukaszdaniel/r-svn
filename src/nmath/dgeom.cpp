@@ -29,7 +29,7 @@
 #include "nmath.h"
 #include "dpq.h"
 
-double dgeom(double x, double p, int give_log)
+double dgeom(double x, double p, bool give_log)
 {
 #ifdef IEEE_754
     if (ISNAN(x) || ISNAN(p)) return x + p;

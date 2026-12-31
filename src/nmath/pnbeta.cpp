@@ -84,7 +84,7 @@ attribute_hidden LDOUBLE Rf_pnbeta_raw(double x, double o_x, double a, double b,
 
 attribute_hidden double Rf_pnbeta2(double x, double o_x, double a, double b, double ncp,
 	/* o_x  == 1 - x  but maybe more accurate */
-	int lower_tail, int log_p)
+	bool lower_tail, bool log_p)
 {
     LDOUBLE ans = pnbeta_raw(x, o_x, a,b, ncp);
 
@@ -108,7 +108,7 @@ attribute_hidden double Rf_pnbeta2(double x, double o_x, double a, double b, dou
 }
 
 double pnbeta(double x, double a, double b, double ncp,
-	      int lower_tail, int log_p)
+	      bool lower_tail, bool log_p)
 {
 #ifdef IEEE_754
     if (ISNAN(x) || ISNAN(a) || ISNAN(b) || ISNAN(ncp))

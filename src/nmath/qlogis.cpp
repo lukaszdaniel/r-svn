@@ -22,7 +22,7 @@
 #include "nmath.h"
 #include "dpq.h"
 
-double qlogis(double p, double location, double scale, int lower_tail, int log_p)
+double qlogis(double p, double location, double scale, bool lower_tail, bool log_p)
 {
 #ifdef IEEE_754
     if (ISNAN(p) || ISNAN(location) || ISNAN(scale))

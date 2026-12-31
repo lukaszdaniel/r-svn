@@ -25,7 +25,7 @@
 #include "nmath.h"
 #include "dpq.h"
 
-double pbinom(double x, double n, double p, int lower_tail, int log_p)
+double pbinom(double x, double n, double p, bool lower_tail, bool log_p)
 {
 #ifdef IEEE_754
     if (ISNAN(x) || ISNAN(n) || ISNAN(p))

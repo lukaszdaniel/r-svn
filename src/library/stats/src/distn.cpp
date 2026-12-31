@@ -75,7 +75,7 @@
 	else if (ISNAN(a) || ISNAN(b)) y = R_NaN;
 
 
-static SEXP math2_1(SEXP sa, SEXP sb, SEXP sI, double (*f)(double, double, int))
+static SEXP math2_1(SEXP sa, SEXP sb, SEXP sI, double (*f)(double, double, bool))
 {
     SEXP sy;
     R_xlen_t i, ia, ib, n, na, nb;
@@ -99,7 +99,7 @@ static SEXP math2_1(SEXP sa, SEXP sb, SEXP sI, double (*f)(double, double, int))
 } /* math2_1() */
 
 static SEXP math2_2(SEXP sa, SEXP sb, SEXP sI1, SEXP sI2,
-		    double (*f)(double, double, int, int))
+		    double (*f)(double, double, bool, bool))
 {
     SEXP sy;
     R_xlen_t i, ia, ib, n, na, nb;
@@ -195,7 +195,7 @@ DEFMATH2_2(qsignrank)
     UNPROTECT(4)
 
 static SEXP math3_1(SEXP sa, SEXP sb, SEXP sc, SEXP sI,
-		    double (*f)(double, double, double, int))
+		    double (*f)(double, double, double, bool))
 {
     SEXP sy;
     R_xlen_t i, ia, ib, ic, n, na, nb, nc;
@@ -221,7 +221,7 @@ static SEXP math3_1(SEXP sa, SEXP sb, SEXP sc, SEXP sI,
 } /* math3_1 */
 
 static SEXP math3_2(SEXP sa, SEXP sb, SEXP sc, SEXP sI, SEXP sJ,
-		    double (*f)(double, double, double, int, int))
+		    double (*f)(double, double, double, bool, bool))
 {
     SEXP sy;
     R_xlen_t i, ia, ib, ic, n, na, nb, nc;
@@ -350,7 +350,7 @@ DEFMATH3_2(qwilcox)
     else if (n == nd) SHALLOW_DUPLICATE_ATTRIB(sy, sd);	\
     UNPROTECT(5)
 
-static SEXP math4_1(SEXP sa, SEXP sb, SEXP sc, SEXP sd, SEXP sI, double (*f)(double, double, double, double, int))
+static SEXP math4_1(SEXP sa, SEXP sb, SEXP sc, SEXP sd, SEXP sI, double (*f)(double, double, double, double, bool))
 {
     SEXP sy;
     R_xlen_t i, ia, ib, ic, id, n, na, nb, nc, nd;
@@ -376,7 +376,7 @@ static SEXP math4_1(SEXP sa, SEXP sb, SEXP sc, SEXP sd, SEXP sI, double (*f)(dou
 } /* math4_1() */
 
 static SEXP math4_2(SEXP sa, SEXP sb, SEXP sc, SEXP sd, SEXP sI, SEXP sJ,
-		    double (*f)(double, double, double, double, int, int))
+		    double (*f)(double, double, double, double, bool, bool))
 {
     SEXP sy;
     R_xlen_t i, ia, ib, ic, id, n, na, nb, nc, nd;

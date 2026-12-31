@@ -43,7 +43,7 @@ constexpr double _dbl_min_exp = M_LN2 * DBL_MIN_EXP;
 /*= -708.3964 for IEEE double precision */
 
 /* This is the public interface in Rmath.h, so has to use 'int' */
-double pnchisq(double x, double df, double ncp, int lower_tail, int log_p)
+double pnchisq(double x, double df, double ncp, bool lower_tail, bool log_p)
 {
     double ans;
 #ifdef IEEE_754
@@ -90,7 +90,7 @@ double pnchisq(double x, double df, double ncp, int lower_tail, int log_p)
 // Used in this file and in qnchisq.c
 attribute_hidden double pnchisq_raw(double x, double f, double theta /* = ncp */,
 	    double errmax, double reltol, int itrmax,
-	    Rboolean lower_tail, Rboolean log_p)
+	    bool lower_tail, bool log_p)
 {
     double lam, x2, f2, term, bound, f_x_2n, f_2n;
     double l_lam = -1., l_x = -1.; /* initialized for -Wall */

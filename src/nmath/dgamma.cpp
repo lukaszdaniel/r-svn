@@ -39,7 +39,7 @@
 #include "nmath.h"
 #include "dpq.h"
 
-double dgamma(double x, double shape, double scale, int give_log)
+double dgamma(double x, double shape, double scale, bool give_log)
 {
 #ifdef IEEE_754
     if (ISNAN(x) || ISNAN(shape) || ISNAN(scale))

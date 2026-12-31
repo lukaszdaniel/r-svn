@@ -62,7 +62,7 @@
 #include "nmath.h"
 #include "dpq.h"
 
-double dnt(double x, double df, double ncp, int give_log)
+double dnt(double x, double df, double ncp, bool give_log)
 {
     double u;
 #ifdef IEEE_754

@@ -27,7 +27,7 @@
 #include "nmath.h"
 #include "dpq.h"
 
-double dnchisq(double x, double df, double ncp, int give_log)
+double dnchisq(double x, double df, double ncp, bool give_log)
 {
     constexpr double eps = 5e-15;
 

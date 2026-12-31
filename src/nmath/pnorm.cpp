@@ -22,11 +22,11 @@
  *
  *   #include <Rmath.h>
  *
- *   double pnorm5(double x, double mu, double sigma, int lower_tail,int log_p);
+ *   double pnorm5(double x, double mu, double sigma, bool lower_tail,bool log_p);
  *	   {pnorm (..) is synonymous and preferred inside R}
  *
  *   void   pnorm_both(double x, double *cum, double *ccum,
- *		       int i_tail, int log_p);
+ *		       int i_tail, bool log_p);
  *
  *  DESCRIPTION
  *
@@ -59,7 +59,7 @@
 
 #include "nmath.h"
 #include "dpq.h"
-double pnorm5(double x, double mu, double sigma, int lower_tail, int log_p)
+double pnorm5(double x, double mu, double sigma, bool lower_tail, bool log_p)
 {
     double p, cp;
 
@@ -87,7 +87,7 @@ double pnorm5(double x, double mu, double sigma, int lower_tail, int log_p)
 }
 
 
-void pnorm_both(double x, double *cum, double *ccum, int i_tail, int log_p)
+void pnorm_both(double x, double *cum, double *ccum, int i_tail, bool log_p)
 {
 /* i_tail in {0,1,2} means: "lower", "upper", or "both" :
    if(lower) return  *cum := P[X <= x]
@@ -144,7 +144,7 @@ void pnorm_both(double x, double *cum, double *ccum, int i_tail, int log_p)
     };
 
     double xden, xnum, temp, del, eps, xsq, y;
-    int i, lower, upper;
+    bool lower, upper;
 
 #ifdef IEEE_754
     if(ISNAN(x)) { *cum = *ccum = x; return; }
@@ -163,7 +163,7 @@ void pnorm_both(double x, double *cum, double *ccum, int i_tail, int log_p)
 	    xsq = x * x;
 	    xnum = a[4] * xsq;
 	    xden = xsq;
-	    for (i = 0; i < 3; ++i) {
+	    for (int i = 0; i < 3; ++i) {
 		xnum = (xnum + a[i]) * xsq;
 		xden = (xden + b[i]) * xsq;
 	    }
@@ -183,7 +183,7 @@ void pnorm_both(double x, double *cum, double *ccum, int i_tail, int log_p)
 
 	xnum = c[8] * y;
 	xden = y;
-	for (i = 0; i < 7; ++i) {
+	for (int i = 0; i < 7; ++i) {
 	    xnum = (xnum + c[i]) * y;
 	    xden = (xden + d[i]) * y;
 	}
@@ -255,7 +255,7 @@ void pnorm_both(double x, double *cum, double *ccum, int i_tail, int log_p)
 	xsq = 1.0 / (x * x); /* (1./x)*(1./x) might be better */
 	xnum = p[5] * xsq;
 	xden = xsq;
-	for (i = 0; i < 4; ++i) {
+	for (int i = 0; i < 4; ++i) {
 	    xnum = (xnum + p[i]) * xsq;
 	    xden = (xden + q[i]) * xsq;
 	}

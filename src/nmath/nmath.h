@@ -254,18 +254,18 @@ attribute_hidden double Rf_lfastchoose(double, double);
 attribute_hidden double Rf_bd0(double, double);
 attribute_hidden void Rf_ebd0(double, double, double*, double*);
 
-attribute_hidden double Rf_pnchisq_raw(double, double, double, double, double, int, Rboolean, Rboolean);
-attribute_hidden double Rf_pgamma_raw(double, double, int, int);
-attribute_hidden double pbeta_raw(double, double, double, int, int);
+attribute_hidden double Rf_pnchisq_raw(double, double, double, double, double, int, bool, bool);
+attribute_hidden double Rf_pgamma_raw(double, double, bool, bool);
+attribute_hidden double pbeta_raw(double, double, double, bool, bool);
 attribute_hidden double qchisq_appr(double, double, double, int, int, double tol);
 attribute_hidden LDOUBLE Rf_pnbeta_raw(double, double, double, double, double);
-attribute_hidden double Rf_pnbeta2(double, double, double, double, double, int, int);
+attribute_hidden double Rf_pnbeta2(double, double, double, double, double, bool, bool);
 
 int Rf_i1mach(int);
 
 /* From toms708.c */
 attribute_hidden void Rf_bratio(double a, double b, double x, double y,
-	    		     double *w, double *w1, int *ierr, int log_p);
+	    		     double *w, double *w1, int *ierr, bool log_p);
 
 
 #endif /* MATHLIB_PRIVATE_H */

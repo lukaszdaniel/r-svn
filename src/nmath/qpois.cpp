@@ -47,7 +47,7 @@
 #include "qDiscrete_search.h"
 //        ------------------>  do_search() and all called by q_DISCRETE_*() below
 
-double qpois(double p, double lambda, int lower_tail, int log_p)
+double qpois(double p, double lambda, bool lower_tail, bool log_p)
 {
 #ifdef IEEE_754
     if (ISNAN(p) || ISNAN(lambda))

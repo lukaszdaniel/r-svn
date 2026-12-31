@@ -46,27 +46,27 @@ using namespace std;
 #define R_Log1_Exp(x)   ((x) > -M_LN2 ? log(-rexpm1(x)) : log1p(-exp(x)))
 
 
-static double bfrac(double, double, double, double, double, double, int log_p);
+static double bfrac(double, double, double, double, double, double, bool log_p);
 static void bgrat(double, double, double, double, double *, double, int *, Rboolean log_w);
 static double grat_r(double a, double x, double r, double eps);
 static double apser(double, double, double, double);
-static double bpser(double, double, double, double, int log_p);
-static double basym(double, double, double, double, int log_p);
-static double fpser(double, double, double, double, int log_p);
-static double bup(double, double, double, double, int, double, int give_log);
+static double bpser(double, double, double, double, bool log_p);
+static double basym(double, double, double, double, bool log_p);
+static double fpser(double, double, double, double, bool log_p);
+static double bup(double, double, double, double, int, double, bool give_log);
 static double exparg(int);
 static double psi(double);
 static double gam1(double);
 static double gamln1(double);
 static double betaln(double, double);
 static double algdiv(double, double);
-static double brcmp1(int, double, double, double, double, int give_log);
-static double brcomp(double, double, double, double, int log_p);
+static double brcmp1(int, double, double, double, double, bool give_log);
+static double brcomp(double, double, double, double, bool log_p);
 static double rlog1(double);
 static double bcorr(double, double);
 static double gamln(double);
 static double alnrel(double);
-static double esum(int, double, int give_log);
+static double esum(int, double, bool give_log);
 static double erf__(double);
 static double rexpm1(double);
 static double erfc1(int, double);
@@ -84,7 +84,7 @@ static double gsumln(double, double);
 
 attribute_hidden
 void Rf_bratio(double a, double b, double x, double y, double *w, double *w1,
-       int *ierr, int log_p)
+       int *ierr, bool log_p)
 {
 /* -----------------------------------------------------------------------
 
@@ -436,7 +436,7 @@ L_end:
 #undef SET_0_noswap
 #undef SET_0_swap
 
-double fpser(double a, double b, double x, double eps, int log_p)
+double fpser(double a, double b, double x, double eps, bool log_p)
 {
 /* ----------------------------------------------------------------------- *
 
@@ -518,7 +518,7 @@ static double apser(double a, double b, double x, double eps)
     return -a * (c + s);
 } /* apser */
 
-static double bpser(double a, double b, double x, double eps, int log_p)
+static double bpser(double a, double b, double x, double eps, bool log_p)
 {
 /* -----------------------------------------------------------------------
  * Power SERies expansion for evaluating I_x(a,b) when
@@ -660,7 +660,7 @@ static double bpser(double a, double b, double x, double eps, int log_p)
 } /* bpser */
 
 static double bup(double a, double b, double x, double y, int n, double eps,
-		  int give_log)
+		  bool give_log)
 {
 /* ----------------------------------------------------------------------- */
 /*     EVALUATION OF I_x(A,B) - I_x(A+N,B) WHERE N IS A POSITIVE INT. */
@@ -738,7 +738,7 @@ static double bup(double a, double b, double x, double y, int n, double eps,
 } /* bup */
 
 static double bfrac(double a, double b, double x, double y, double lambda,
-		    double eps, int log_p)
+		    double eps, bool log_p)
 {
 /* -----------------------------------------------------------------------
        Continued fraction expansion for I_x(a,b) when a, b > 1.
@@ -836,7 +836,7 @@ static double bfrac(double a, double b, double x, double y, double lambda,
 #undef bfrac_MAXIT
 
 // only called once from bfrac()
-static double brcomp(double a, double b, double x, double y, int log_p)
+static double brcomp(double a, double b, double x, double y, bool log_p)
 {
 /* -----------------------------------------------------------------------
  *		 Evaluation of x^a * y^b / Beta(a,b)
@@ -969,7 +969,7 @@ static double brcomp(double a, double b, double x, double y, int log_p)
 /* A version of brcomp() above,
  *  called only once from  bup(),  as   r = brcmp1(mu, a, b, x, y, FALSE) / a;
  *                        ----- */
-static double brcmp1(int mu, double a, double b, double x, double y, int give_log)
+static double brcmp1(int mu, double a, double b, double x, double y, bool give_log)
 {
 /* -----------------------------------------------------------------------
  *          Evaluation of    exp(mu) * x^a * y^b / Beta(a,b)
@@ -1333,7 +1333,7 @@ static double grat_r(double a, double x, double log_r, double eps)
 
 
 
-static double basym(double a, double b, double lambda, double eps, int log_p)
+static double basym(double a, double b, double lambda, double eps, bool log_p)
 {
 /* ----------------------------------------------------------------------- */
 /*     ASYMPTOTIC EXPANSION FOR I_x(A,B) FOR LARGE A AND B. */
@@ -1464,7 +1464,7 @@ static double exparg(int l)
     return m * M_LN2 * .99999;
 } /* exparg */
 
-static double esum(int mu, double x, int give_log)
+static double esum(int mu, double x, bool give_log)
 {
 /* ----------------------------------------------------------------------- */
 /*                    EVALUATION OF EXP(MU + X) */

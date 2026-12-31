@@ -22,7 +22,7 @@
 #include "nmath.h"
 #include "dpq.h"
 
-double qnchisq(double p, double df, double ncp, int lower_tail, int log_p)
+double qnchisq(double p, double df, double ncp, bool lower_tail, bool log_p)
 {
     constexpr double accu = 1e-13;
     constexpr double racc = 4*DBL_EPSILON;

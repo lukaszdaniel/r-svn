@@ -20,8 +20,8 @@
  *
  * #include <Rmath.h>
  *
- * double pbeta_raw(double x, double a, double b, int lower_tail, int log_p)
- * double pbeta	   (double x, double a, double b, int lower_tail, int log_p)
+ * double pbeta_raw(double x, double a, double b, bool lower_tail, bool log_p)
+ * double pbeta	   (double x, double a, double b, bool lower_tail, bool log_p)
  *
  *  DESCRIPTION
  *
@@ -38,7 +38,7 @@
 #include "dpq.h"
 
 attribute_hidden
-double pbeta_raw(double x, double a, double b, int lower_tail, int log_p)
+double pbeta_raw(double x, double a, double b, bool lower_tail, bool log_p)
 {
     if (x >= 1) // may happen when called from qbeta()
 	return R_DT_1;
@@ -71,7 +71,7 @@ double pbeta_raw(double x, double a, double b, int lower_tail, int log_p)
     return lower_tail ? w : wc;
 } /* pbeta_raw() */
 
-double pbeta(double x, double a, double b, int lower_tail, int log_p)
+double pbeta(double x, double a, double b, bool lower_tail, bool log_p)
 {
 #ifdef IEEE_754
     if (ISNAN(x) || ISNAN(a) || ISNAN(b)) return x + a + b;

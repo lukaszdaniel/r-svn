@@ -25,7 +25,7 @@
 #include "nmath.h"
 #include "dpq.h"
 
-double ppois(double x, double lambda, int lower_tail, int log_p)
+double ppois(double x, double lambda, bool lower_tail, bool log_p)
 {
 #ifdef IEEE_754
     if (ISNAN(x) || ISNAN(lambda))

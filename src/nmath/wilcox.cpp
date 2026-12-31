@@ -19,9 +19,9 @@
   SYNOPSIS
 
     #include <Rmath.h>
-    double dwilcox(double x, double m, double n, int give_log)
-    double pwilcox(double x, double m, double n, int lower_tail, int log_p)
-    double qwilcox(double x, double m, double n, int lower_tail, int log_p);
+    double dwilcox(double x, double m, double n, bool give_log)
+    double pwilcox(double x, double m, double n, bool lower_tail, bool log_p)
+    double qwilcox(double x, double m, double n, bool lower_tail, bool log_p);
     double rwilcox(double m, double n)
 
   DESCRIPTION
@@ -169,7 +169,7 @@ static double cwilcox(int k, int m, int n)
     return w[k];
 }
 
-double dwilcox(double x, double m, double n, int give_log)
+double dwilcox(double x, double m, double n, bool give_log)
 {
 #ifdef IEEE_754
     /* NaNs propagated correctly */
@@ -203,7 +203,7 @@ double dwilcox(double x, double m, double n, int give_log)
 }
 
 /* args have the same meaning as R function pwilcox */
-double pwilcox(double q, double m, double n, int lower_tail, int log_p)
+double pwilcox(double q, double m, double n, bool lower_tail, bool log_p)
 {
 #ifdef IEEE_754
     if (ISNAN(q) || ISNAN(m) || ISNAN(n))
@@ -247,7 +247,7 @@ double pwilcox(double q, double m, double n, int lower_tail, int log_p)
 
 /* x is 'p' in R function qwilcox */
 
-double qwilcox(double x, double m, double n, int lower_tail, int log_p)
+double qwilcox(double x, double m, double n, bool lower_tail, bool log_p)
 {
 #ifdef IEEE_754
     if (ISNAN(x) || ISNAN(m) || ISNAN(n))

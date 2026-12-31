@@ -35,7 +35,7 @@
  - use pnorm() instead of less precise alnorm().
  - new argument lower_tail --> potentially increased precision in extreme cases.
 */
-void prho(int n, double is, double *pv, int *ifault, int lower_tail)
+void prho(int n, double is, double *pv, int *ifault, bool lower_tail)
 {
 /*	Algorithm AS 89	  Appl. Statist. (1975) Vol.24, No. 3, P377.
 
@@ -48,7 +48,7 @@ void prho(int n, double is, double *pv, int *ifault, int lower_tail)
 */
 
     /* Edgeworth coefficients : */
-    const double
+    constexpr double
 	c1 = .2274,
 	c2 = .2531,
 	c3 = .1745,
@@ -152,7 +152,8 @@ void prho(int n, double is, double *pv, int *ifault, int lower_tail)
 SEXP pRho(SEXP q, SEXP sn, SEXP lower)
 {
     double s = asReal(q), p;
-    int n = asInteger(sn), ltail = asInteger(lower), ifault = 0;
+    int n = asInteger(sn), ifault = 0;
+    bool ltail = asBool(lower);
     prho(n, s, &p, &ifault, ltail);
     if(ifault) // never when called from R
 	error("%s", _("invalid sample size 'n' in C routine prho(n,s,*)"));

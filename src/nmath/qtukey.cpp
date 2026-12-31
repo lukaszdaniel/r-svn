@@ -117,7 +117,7 @@ static double qinv(double p, double c, double v)
 
 
 double qtukey(double p, double rr, double cc, double df,
-	      int lower_tail, int log_p)
+	      bool lower_tail, bool log_p)
 {
     constexpr double eps = 0.0001;
     constexpr int maxiter = 50;

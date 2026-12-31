@@ -53,7 +53,7 @@ static void qbeta_raw(double alpha, double p, double q,
 	  double log_q_cut, int n_N, double* qb);
 
 /* This is the public interface in Rmath.h, so has to use 'int' */
-double qbeta(double alpha, double p, double q, int lower_tail, int log_p)
+double qbeta(double alpha, double p, double q, bool lower_tail, bool log_p)
 {
 
     /* test for admissibility of parameters */

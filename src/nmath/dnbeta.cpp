@@ -20,7 +20,7 @@
  *  SYNOPSIS
  *
  *    #include <Rmath.h>
- *    double dnbeta(double x, double a, double b, double ncp, int give_log);
+ *    double dnbeta(double x, double a, double b, double ncp, bool give_log);
  *
  *  DESCRIPTION
  *
@@ -52,7 +52,7 @@
 #include "nmath.h"
 #include "dpq.h"
 
-double dnbeta(double x, double a, double b, double ncp, int give_log)
+double dnbeta(double x, double a, double b, double ncp, bool give_log)
 {
     constexpr double eps = 1.e-15;
 

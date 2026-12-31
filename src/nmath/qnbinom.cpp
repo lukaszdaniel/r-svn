@@ -22,7 +22,7 @@
  *
  *	#include <Rmath.h>
  *	double qnbinom(double p, double size, double prob,
- *                     int lower_tail, int log_p)
+ *                     bool lower_tail, bool log_p)
  *
  *  DESCRIPTION
  *
@@ -60,7 +60,7 @@
 #include "qDiscrete_search.h"
 //        ------------------>  do_search() and all called by q_DISCRETE_*() below
 
-double qnbinom(double p, double size, double prob, int lower_tail, int log_p)
+double qnbinom(double p, double size, double prob, bool lower_tail, bool log_p)
 {
 #ifdef IEEE_754
     if (ISNAN(p) || ISNAN(size) || ISNAN(prob))

@@ -408,24 +408,24 @@ void	get_seed(unsigned int *, unsigned int *);
 
 	/* Normal Distribution */
 
-double	dnorm(double, double, double, int);
-double	pnorm(double, double, double, int, int);
-double	qnorm(double, double, double, int, int);
+double	dnorm(double, double, double, bool);
+double	pnorm(double, double, double, bool, bool);
+double	qnorm(double, double, double, bool, bool);
 double	rnorm(double, double);
-void	pnorm_both(double, double *, double *, int, int);/* both tails */
+void	pnorm_both(double, double *, double *, int, bool);/* both tails */
 
 	/* Uniform Distribution */
 
-double	dunif(double, double, double, int);
-double	punif(double, double, double, int, int);
-double	qunif(double, double, double, int, int);
+double	dunif(double, double, double, bool);
+double	punif(double, double, double, bool, bool);
+double	qunif(double, double, double, bool, bool);
 double	runif(double, double);
 
 	/* Gamma Distribution */
 
-double	dgamma(double, double, double, int);
-double	pgamma(double, double, double, int, int);
-double	qgamma(double, double, double, int, int);
+double	dgamma(double, double, double, bool);
+double	pgamma(double, double, double, bool, bool);
+double	qgamma(double, double, double, bool, bool);
 double	rgamma(double, double);
 
 double  log1pmx(double); /* Accurate log(1+x) - x, {care for small x} */
@@ -448,52 +448,52 @@ double  logspace_sum(const double *, int);
 
 	/* Beta Distribution */
 
-double	dbeta(double, double, double, int);
-double	pbeta(double, double, double, int, int);
-double	qbeta(double, double, double, int, int);
+double	dbeta(double, double, double, bool);
+double	pbeta(double, double, double, bool, bool);
+double	qbeta(double, double, double, bool, bool);
 double	rbeta(double, double);
 
 	/* Lognormal Distribution */
 
-double	dlnorm(double, double, double, int);
-double	plnorm(double, double, double, int, int);
-double	qlnorm(double, double, double, int, int);
+double	dlnorm(double, double, double, bool);
+double	plnorm(double, double, double, bool, bool);
+double	qlnorm(double, double, double, bool, bool);
 double	rlnorm(double, double);
 
 	/* Chi-squared Distribution */
 
-double	dchisq(double, double, int);
-double	pchisq(double, double, int, int);
-double	qchisq(double, double, int, int);
+double	dchisq(double, double, bool);
+double	pchisq(double, double, bool, bool);
+double	qchisq(double, double, bool, bool);
 double	rchisq(double);
 
 	/* Non-central Chi-squared Distribution */
 
-double	dnchisq(double, double, double, int);
-double	pnchisq(double, double, double, int, int);
-double	qnchisq(double, double, double, int, int);
+double	dnchisq(double, double, double, bool);
+double	pnchisq(double, double, double, bool, bool);
+double	qnchisq(double, double, double, bool, bool);
 double	rnchisq(double, double);
 
 	/* F Distribution */
 
-double	df(double, double, double, int);
-double	pf(double, double, double, int, int);
-double	qf(double, double, double, int, int);
+double	df(double, double, double, bool);
+double	pf(double, double, double, bool, bool);
+double	qf(double, double, double, bool, bool);
 double	rf(double, double);
 
 	/* Student t Distribution */
 
-double	dt(double, double, int);
-double	pt(double, double, int, int);
-double	qt(double, double, int, int);
+double	dt(double, double, bool);
+double	pt(double, double, bool, bool);
+double	qt(double, double, bool, bool);
 double	rt(double);
 
 	/* Binomial Distribution */
 
-double  dbinom_raw(double x, double n, double p, double q, int give_log);
-double	dbinom(double, double, double, int);
-double	pbinom(double, double, double, int, int);
-double	qbinom(double, double, double, int, int);
+double  dbinom_raw(double x, double n, double p, double q, bool give_log);
+double	dbinom(double, double, double, bool);
+double	pbinom(double, double, double, bool, bool);
+double	qbinom(double, double, double, bool, bool);
 double	rbinom(double, double);
 
 	/* Multinomial Distribution */
@@ -502,71 +502,71 @@ void	rmultinom(int, double*, int, int*);
 
 	/* Cauchy Distribution */
 
-double	dcauchy(double, double, double, int);
-double	pcauchy(double, double, double, int, int);
-double	qcauchy(double, double, double, int, int);
+double	dcauchy(double, double, double, bool);
+double	pcauchy(double, double, double, bool, bool);
+double	qcauchy(double, double, double, bool, bool);
 double	rcauchy(double, double);
 
 	/* Exponential Distribution */
 
-double	dexp(double, double, int);
-double	pexp(double, double, int, int);
-double	qexp(double, double, int, int);
+double	dexp(double, double, bool);
+double	pexp(double, double, bool, bool);
+double	qexp(double, double, bool, bool);
 double	rexp(double);
 
 	/* Geometric Distribution */
 
-double	dgeom(double, double, int);
-double	pgeom(double, double, int, int);
-double	qgeom(double, double, int, int);
+double	dgeom(double, double, bool);
+double	pgeom(double, double, bool, bool);
+double	qgeom(double, double, bool, bool);
 double	rgeom(double);
 
 	/* Hypergeometric Distribution */
 
-double	dhyper(double, double, double, double, int);
-double	phyper(double, double, double, double, int, int);
-double	qhyper(double, double, double, double, int, int);
+double	dhyper(double, double, double, double, bool);
+double	phyper(double, double, double, double, bool, bool);
+double	qhyper(double, double, double, double, bool, bool);
 double	rhyper(double, double, double);
 
 	/* Negative Binomial Distribution */
 
-double	dnbinom(double, double, double, int);
-double	pnbinom(double, double, double, int, int);
-double	qnbinom(double, double, double, int, int);
+double	dnbinom(double, double, double, bool);
+double	pnbinom(double, double, double, bool, bool);
+double	qnbinom(double, double, double, bool, bool);
 double	rnbinom(double, double);
 
-double	dnbinom_mu(double, double, double, int);
-double	pnbinom_mu(double, double, double, int, int);
-double	qnbinom_mu(double, double, double, int, int);
+double	dnbinom_mu(double, double, double, bool);
+double	pnbinom_mu(double, double, double, bool, bool);
+double	qnbinom_mu(double, double, double, bool, bool);
 double	rnbinom_mu(double, double);
 
 	/* Poisson Distribution */
 
-double	dpois_raw (double, double, int);
-double	dpois(double, double, int);
-double	ppois(double, double, int, int);
-double	qpois(double, double, int, int);
+double	dpois_raw(double, double, bool);
+double	dpois(double, double, bool);
+double	ppois(double, double, bool, bool);
+double	qpois(double, double, bool, bool);
 double	rpois(double);
 
 	/* Weibull Distribution */
 
-double	dweibull(double, double, double, int);
-double	pweibull(double, double, double, int, int);
-double	qweibull(double, double, double, int, int);
+double	dweibull(double, double, double, bool);
+double	pweibull(double, double, double, bool, bool);
+double	qweibull(double, double, double, bool, bool);
 double	rweibull(double, double);
 
 	/* Logistic Distribution */
 
-double	dlogis(double, double, double, int);
-double	plogis(double, double, double, int, int);
-double	qlogis(double, double, double, int, int);
+double	dlogis(double, double, double, bool);
+double	plogis(double, double, double, bool, bool);
+double	qlogis(double, double, double, bool, bool);
 double	rlogis(double, double);
 
 	/* Non-central Beta Distribution */
 
-double	dnbeta(double, double, double, double, int);
-double	pnbeta(double, double, double, double, int, int);
-double	qnbeta(double, double, double, double, int, int);
+double	dnbeta(double, double, double, double, bool);
+double	pnbeta(double, double, double, double, bool, bool);
+double	qnbeta(double, double, double, double, bool, bool);
 #if defined(COMPILING_RCPP)
 # if RCPP_VERSION <= Rcpp_Version(1,1,0)
     // Rcpp 1.1.0 relies on this declaration existing
@@ -579,33 +579,33 @@ double	qnbeta(double, double, double, double, int, int);
 
     /* Non-central F Distribution */
 
-double  dnf(double, double, double, double, int);
-double	pnf(double, double, double, double, int, int);
-double	qnf(double, double, double, double, int, int);
+double  dnf(double, double, double, double, bool);
+double	pnf(double, double, double, double, bool, bool);
+double	qnf(double, double, double, double, bool, bool);
 
 	/* Non-central Student t Distribution */
 
-double	dnt(double, double, double, int);
-double	pnt(double, double, double, int, int);
-double	qnt(double, double, double, int, int);
+double	dnt(double, double, double, bool);
+double	pnt(double, double, double, bool, bool);
+double	qnt(double, double, double, bool, bool);
 
 	/* Studentized Range Distribution */
 
-double	ptukey(double, double, double, double, int, int);
-double	qtukey(double, double, double, double, int, int);
+double	ptukey(double, double, double, double, bool, bool);
+double	qtukey(double, double, double, double, bool, bool);
 
 	/* Wilcoxon Rank Sum Distribution */
 
-double dwilcox(double, double, double, int);
-double pwilcox(double, double, double, int, int);
-double qwilcox(double, double, double, int, int);
+double dwilcox(double, double, double, bool);
+double pwilcox(double, double, double, bool, bool);
+double qwilcox(double, double, double, bool, bool);
 double rwilcox(double, double);
 void wilcox_free(void); // not remapped
 	/* Wilcoxon Signed Rank Distribution */
 
-double dsignrank(double, double, int);
-double psignrank(double, double, int, int);
-double qsignrank(double, double, int, int);
+double dsignrank(double, double, bool);
+double psignrank(double, double, bool, bool);
+double qsignrank(double, double, bool, bool);
 double rsignrank(double);
 void signrank_free(void); // not remapped
 

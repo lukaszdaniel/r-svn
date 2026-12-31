@@ -20,7 +20,7 @@
 #include "nmath.h"
 #include "dpq.h"
 
-double qnt(double p, double df, double ncp, int lower_tail, int log_p)
+double qnt(double p, double df, double ncp, bool lower_tail, bool log_p)
 {
     constexpr double accu = 1e-13;
     constexpr double Eps = 1e-11; /* must be > accu */

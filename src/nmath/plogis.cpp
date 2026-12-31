@@ -36,7 +36,7 @@ double log1pexp(double x) {
 double log1mexp(double x) { return R_Log1_Exp(-x); }
 
 double plogis(double x, double location, double scale,
-	      int lower_tail, int log_p)
+	      bool lower_tail, bool log_p)
 {
 #ifdef IEEE_754
     if (ISNAN(x) || ISNAN(location) || ISNAN(scale))

@@ -23,7 +23,7 @@
  *	#include <Rmath.h>
  *
  *	double pgamma (double x, double alph, double scale,
- *		       int lower_tail, int log_p)
+ *		       bool lower_tail, bool log_p)
  *
  *	double log1pmx	(double x)
  *	double lgamma1p (double a)
@@ -278,7 +278,7 @@ double logspace_sum (const double* logx, int n)
  *
  * and  dpois*(.., give_log = TRUE) :=  log( dpois*(..) )
 */
-static double dpois_wrap(double x_plus_1, double lambda, int give_log)
+static double dpois_wrap(double x_plus_1, double lambda, bool give_log)
 {
 #ifdef DEBUG_p
     REprintf (" dpois_wrap(x+1=%.14g, lambda=%.14g, log=%d)\n",
@@ -304,7 +304,7 @@ static double dpois_wrap(double x_plus_1, double lambda, int give_log)
 /*
  * Abramowitz and Stegun 6.5.29 [right]
  */
-static double pgamma_smallx(double x, double alph, int lower_tail, int log_p)
+static double pgamma_smallx(double x, double alph, bool lower_tail, bool log_p)
 {
     double sum = 0, c = alph, n = 0, term;
 
@@ -358,7 +358,7 @@ static double pgamma_smallx(double x, double alph, int lower_tail, int log_p)
     }
 } /* pgamma_smallx() */
 
-static double pd_upper_series(double x, double y, int log_p)
+static double pd_upper_series(double x, double y, bool log_p)
 {
     double term = x / y;
     double sum = term;
@@ -506,7 +506,7 @@ static double pd_lower_series(double lambda, double y)
  *
  * Abramowitz & Stegun 26.2.12
  */
-static double dpnorm(double x, int lower_tail, double lp)
+static double dpnorm(double x, bool lower_tail, double lp)
 {
     /*
      * So as not to repeat a pnorm call, we expect
@@ -547,7 +547,7 @@ static double dpnorm(double x, int lower_tail, double lp)
  * Various assertions about this are made (without proof) at
  * http://members.aol.com/iandjmsmith/PoissonApprox.htm
  */
-static double ppois_asymp(double x, double lambda, int lower_tail, int log_p)
+static double ppois_asymp(double x, double lambda, bool lower_tail, bool log_p)
 {
     constexpr double coefs_a[8] = {
 	-1e99, /* placeholder used for 1-indexing */
@@ -632,7 +632,7 @@ static double ppois_asymp(double x, double lambda, int lower_tail, int log_p)
 } /* ppois_asymp() */
 
 
-double Rf_pgamma_raw(double x, double alph, int lower_tail, int log_p)
+double Rf_pgamma_raw(double x, double alph, bool lower_tail, bool log_p)
 {
 /* Here, assume that  (x,alph) are not NA  &  alph > 0 . */
 
@@ -711,7 +711,7 @@ double Rf_pgamma_raw(double x, double alph, int lower_tail, int log_p)
 }
 
 
-double pgamma(double x, double alph, double scale, int lower_tail, int log_p)
+double pgamma(double x, double alph, double scale, bool lower_tail, bool log_p)
 {
 #ifdef IEEE_754
     if (ISNAN(x) || ISNAN(alph) || ISNAN(scale))

@@ -1542,7 +1542,7 @@ static SEXP math2(SEXP sa, SEXP sb, double (*f)(double, double),
 } /* math2() */
 
 static SEXP math2_1(SEXP sa, SEXP sb, SEXP sI,
-		    double (*f)(double, double, int), SEXP lcall)
+		    double (*f)(double, double, bool), SEXP lcall)
 {
     SETUP_Math2;
     int m_opt = asInteger(sI);
@@ -1562,7 +1562,7 @@ static SEXP math2_1(SEXP sa, SEXP sb, SEXP sI,
 } /* math2_1() */
 
 static SEXP math2_2(SEXP sa, SEXP sb, SEXP sI1, SEXP sI2,
-		    double (*f)(double, double, int, int), SEXP lcall)
+		    double (*f)(double, double, bool, bool), SEXP lcall)
 {
     SETUP_Math2;
     int i_1 = asInteger(sI1),
@@ -1972,7 +1972,7 @@ attribute_hidden SEXP do_log_builtin(SEXP call, SEXP op, SEXP args_, SEXP env)
     UNPROTECT(4)
 
 static SEXP math3_1(SEXP sa, SEXP sb, SEXP sc, SEXP sI,
-		    double (*f)(double, double, double, int), SEXP /*lcall*/)
+		    double (*f)(double, double, double, bool), SEXP /*lcall*/)
 {
     SEXP sy;
     R_xlen_t i, ia, ib, ic, n, na, nb, nc;
@@ -1998,7 +1998,7 @@ static SEXP math3_1(SEXP sa, SEXP sb, SEXP sc, SEXP sI,
 } /* math3_1 */
 
 static SEXP math3_2(SEXP sa, SEXP sb, SEXP sc, SEXP sI, SEXP sJ,
-		    double (*f)(double, double, double, int, int), SEXP /*lcall*/)
+		    double (*f)(double, double, double, bool, bool), SEXP /*lcall*/)
 {
     SEXP sy;
     R_xlen_t i, ia, ib, ic, n, na, nb, nc;
@@ -2221,7 +2221,7 @@ static SEXP math4(SEXP sa, SEXP sb, SEXP sc, SEXP sd,
     return sy;
 } /* math4() */
 
-static SEXP math4_1(SEXP sa, SEXP sb, SEXP sc, SEXP sd, SEXP sI, double (*f)(double, double, double, double, int), SEXP /*lcall*/)
+static SEXP math4_1(SEXP sa, SEXP sb, SEXP sc, SEXP sd, SEXP sI, double (*f)(double, double, double, double, bool), SEXP /*lcall*/)
 {
     SEXP sy;
     R_xlen_t i, ia, ib, ic, id, n, na, nb, nc, nd;
@@ -2247,7 +2247,7 @@ static SEXP math4_1(SEXP sa, SEXP sb, SEXP sc, SEXP sd, SEXP sI, double (*f)(dou
 } /* math4_1() */
 
 static SEXP math4_2(SEXP sa, SEXP sb, SEXP sc, SEXP sd, SEXP sI, SEXP sJ,
-		    double (*f)(double, double, double, double, int, int), SEXP /*lcall*/)
+		    double (*f)(double, double, double, double, bool, bool), SEXP /*lcall*/)
 {
     SEXP sy;
     R_xlen_t i, ia, ib, ic, id, n, na, nb, nc, nd;

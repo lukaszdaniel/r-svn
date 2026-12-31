@@ -70,7 +70,7 @@ double pow1p(double x, double y)
     }
 }
 
-double dbinom_raw(double x, double n, double p, double q, int give_log)
+double dbinom_raw(double x, double n, double p, double q, bool give_log)
 {
     if (p == 0) return((x == 0) ? R_D__1 : R_D__0);
     if (q == 0) return((x == n) ? R_D__1 : R_D__0);
@@ -118,7 +118,7 @@ double dbinom_raw(double x, double n, double p, double q, int give_log)
     return R_D_exp(lc - 0.5*lf);
 }
 
-double dbinom(double x, double n, double p, int give_log)
+double dbinom(double x, double n, double p, bool give_log)
 {
 #ifdef IEEE_754
     /* NaNs propagated correctly */

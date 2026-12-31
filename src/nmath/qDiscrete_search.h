@@ -45,7 +45,7 @@
  */
 #define DO_SEARCH_FUN(...)					\
     do_search(double y, double *z, double p, __VA_ARGS__,	\
-              double incr, int lower_tail, int log_p)
+              double incr, bool lower_tail, bool log_p)
 
 // this is used in the caller file qnbinom.c etc :
 #define DO_SEARCH_(Y_, incr_, ...)  do_search(Y_, &z, p, __VA_ARGS__, incr_, lower_tail, log_p)

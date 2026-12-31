@@ -19,9 +19,9 @@
  *  SYNOPSIS
  *
  *    #include <Rmath.h>
- *    double dsignrank(double x, double n, int give_log)
- *    double psignrank(double x, double n, int lower_tail, int log_p)
- *    double qsignrank(double x, double n, int lower_tail, int log_p)
+ *    double dsignrank(double x, double n, bool give_log)
+ *    double psignrank(double x, double n, bool lower_tail, bool log_p)
+ *    double qsignrank(double x, double n, bool lower_tail, bool log_p)
  *    double rsignrank(double n)
  *
  *  DESCRIPTION
@@ -109,7 +109,7 @@ static double csignrank(int k, int n)
     return w[k];
 }
 
-double dsignrank(double x, double n, int give_log)
+double dsignrank(double x, double n, bool give_log)
 {
     double d;
 
@@ -134,7 +134,7 @@ double dsignrank(double x, double n, int give_log)
     return(d);
 }
 
-double psignrank(double x, double n, int lower_tail, int log_p)
+double psignrank(double x, double n, bool lower_tail, bool log_p)
 {
     int i;
     double f, p;
@@ -171,7 +171,7 @@ double psignrank(double x, double n, int lower_tail, int log_p)
     return(R_DT_val(p));
 } /* psignrank() */
 
-double qsignrank(double x, double n, int lower_tail, int log_p)
+double qsignrank(double x, double n, bool lower_tail, bool log_p)
 {
     double f, p;
 

@@ -26,7 +26,7 @@
 #include "dpq.h"
 
 double qhyper(double p, double NR, double NB, double n,
-	      int lower_tail, int log_p)
+	      bool lower_tail, bool log_p)
 {
 /* This is basically the same code as  ./phyper.c  *used* to be --> FIXME! */
     double N, xstart, xend, xr, xb, sum, term;

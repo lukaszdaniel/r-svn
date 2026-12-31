@@ -35,7 +35,7 @@
 #include "nmath.h"
 #include "dpq.h"
 
-double dnbinom(double x, double size, double prob, int give_log)
+double dnbinom(double x, double size, double prob, bool give_log)
 {
 #ifdef IEEE_754
     if (ISNAN(x) || ISNAN(size) || ISNAN(prob))
@@ -69,7 +69,7 @@ double dnbinom(double x, double size, double prob, int give_log)
     }
 }
 
-double dnbinom_mu(double x, double size, double mu, int give_log)
+double dnbinom_mu(double x, double size, double mu, bool give_log)
 {
     /* originally, just set  prob :=  size / (size + mu)  and called dbinom_raw(),
      * but that suffers from cancellation when   mu << size  */

@@ -26,7 +26,7 @@
 #include "nmath.h"
 #include "dpq.h"
 
-double qgeom(double p, double prob, int lower_tail, int log_p)
+double qgeom(double p, double prob, bool lower_tail, bool log_p)
 {
 #ifdef IEEE_754
     if (ISNAN(p) || ISNAN(prob))

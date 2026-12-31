@@ -25,7 +25,7 @@
 #include "nmath.h"
 #include "dpq.h"
 
-double plnorm(double x, double meanlog, double sdlog, int lower_tail, int log_p)
+double plnorm(double x, double meanlog, double sdlog, bool lower_tail, bool log_p)
 {
 #ifdef IEEE_754
     if (ISNAN(x) || ISNAN(meanlog) || ISNAN(sdlog))

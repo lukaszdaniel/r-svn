@@ -50,7 +50,7 @@
 #include "qDiscrete_search.h"
 //        ------------------>  do_search() and all called by q_DISCRETE_*() below
 
-double qbinom(double p, double n, double pr, int lower_tail, int log_p)
+double qbinom(double p, double n, double pr, bool lower_tail, bool log_p)
 {
 #ifdef IEEE_754
     if (ISNAN(p) || ISNAN(n) || ISNAN(pr))

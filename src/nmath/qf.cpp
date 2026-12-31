@@ -26,7 +26,7 @@
 #include "nmath.h"
 #include "dpq.h"
 
-double qf(double p, double df1, double df2, int lower_tail, int log_p)
+double qf(double p, double df1, double df2, bool lower_tail, bool log_p)
 {
 #ifdef IEEE_754
     if (ISNAN(p) || ISNAN(df1) || ISNAN(df2))

@@ -48,7 +48,7 @@
 
 attribute_hidden
 double qchisq_appr(double p, double nu, double g /* = log Gamma(nu/2) */,
-		   int lower_tail, int log_p, double tol /* EPS1 */)
+		   bool lower_tail, bool log_p, double tol /* EPS1 */)
 {
 #define C7	4.67
 #define C8	6.66
@@ -113,7 +113,7 @@ double qchisq_appr(double p, double nu, double g /* = log Gamma(nu/2) */,
     return ch;
 }
 
-double qgamma(double p, double alpha, double scale, int lower_tail, int log_p)
+double qgamma(double p, double alpha, double scale, bool lower_tail, bool log_p)
 /*			shape = alpha */
 {
 #define EPS1 1e-2

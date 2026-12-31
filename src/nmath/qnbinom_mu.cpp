@@ -21,7 +21,7 @@
  *
  *	#include <Rmath.h>
  *      double qnbinom_mu(double p, double size, double mu,
- *                     int lower_tail, int log_p)
+ *                     bool lower_tail, bool log_p)
  *
  *  DESCRIPTION
  *
@@ -53,7 +53,7 @@
 #include "qDiscrete_search.h"
 //        ------------------>  do_search() and all called by q_DISCRETE_*() below
 
-double qnbinom_mu(double p, double size, double mu, int lower_tail, int log_p)
+double qnbinom_mu(double p, double size, double mu, bool lower_tail, bool log_p)
 {
     if (size == ML_POSINF) // limit case: Poisson
 	return(qpois(p, mu, lower_tail, log_p));

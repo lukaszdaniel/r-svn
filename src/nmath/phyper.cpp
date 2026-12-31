@@ -47,7 +47,7 @@
 #include "nmath.h"
 #include "dpq.h"
 
-static double pdhyper(double x, double NR, double NB, double n, int log_p)
+static double pdhyper(double x, double NR, double NB, double n, bool log_p)
 {
 /*
  * Calculate
@@ -79,7 +79,7 @@ static double pdhyper(double x, double NR, double NB, double n, int log_p)
  * -----  We need to sync this again!
                       q         m           n         k   */
 double phyper(double x, double NR, double NB, double n,
-	       int lower_tail, int log_p)
+	       bool lower_tail, bool log_p)
 {
 /* Sample of  n balls from  NR red  and	 NB black ones;	 x are red */
 

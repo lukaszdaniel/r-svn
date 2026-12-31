@@ -21,7 +21,7 @@
 #include "dpq.h"
 
 double qnbeta(double p, double a, double b, double ncp,
-	      int lower_tail, int log_p)
+	      bool lower_tail, bool log_p)
 {
     constexpr double accu = 1e-15;
     constexpr double Eps = 1e-14; /* must be > accu */
