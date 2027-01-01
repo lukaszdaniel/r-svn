@@ -16,7 +16,7 @@ R_SHARE_DIR = $(R_HOME)/share
 CXXR_INTERNAL_BUILD := yes
 include $(R_HOME)/etc${R_ARCH}/Makeconf
 
-PKG_CPPFLAGS = @CAIRO_CPPFLAGS@ -I$(top_srcdir)/src/modules/X11
+PKG_CPPFLAGS = @CAIRO_CPPFLAGS@ -I$(top_srcdir)/src/modules/X11 -I$(top_builddir)/include
 
 ## the X11 module is not made at all if BUILD_X11 is false.
 SOURCES = cairoBM.cpp

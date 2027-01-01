@@ -1721,7 +1721,7 @@ yylex (YYSTYPE *lval, struct parse_args *arg)
 
 
 static void
-yyerror (struct parse_args *arg, const char *str)
+yyerror (struct parse_args * /*arg*/, const char * /*str*/)
 {
   /* Do nothing.  We don't print error messages here.  */
 }
