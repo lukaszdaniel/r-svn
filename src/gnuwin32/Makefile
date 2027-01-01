@@ -60,7 +60,6 @@ MkRules: MkRules.rules
 endif
 
 CFLAGS = -O3 -Wall -pedantic $(EOPTS) $(SANOPTS) $(LTO)
-CXXFLAGS = -O3 -Wall -pedantic $(EOPTS) $(SANOPTS) $(LTO)
 FFLAGS = -O3 $(EOPTS) $(LTO)
 
 ifdef DEBUG

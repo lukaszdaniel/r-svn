@@ -128,8 +128,8 @@ endif
 
 ## -std=c99 would force __STRICT_ANSI__ disabling strdup etc, and also alloca
 C99FLAG=
-CXXFLAG=-std=gnu++20 -fpermissive
 WERROR_FLAGS = -Wall -Wextra -Werror -pedantic
+CXXFLAGS ?= -O3 -Wall -pedantic $(EOPTS) $(SANOPTS) $(LTO)
 
 BINDIR=bin$(R_ARCH)
 
@@ -151,7 +151,7 @@ endif
 AR = $(BINPREF)$(LLVMPREF)ar
 CAT=cat
 CC=$(BINPREF)$(CCBASE) $(M_ARCH)
-CXX=$(BINPREF)$(CXXBASE) $(CXXFLAG) $(WERROR_FLAGS) $(M_ARCH)
+CXX=$(BINPREF)$(CXXBASE) $(CXXSTD) -fpermissive $(WERROR_FLAGS) $(M_ARCH)
 CP=cp
 # as set by make
 CPP=$(CC) -E
@@ -221,10 +221,10 @@ SORT=sort
 	@$(CC) -MM $(CPPFLAGS) $($*-CPPFLAGS) $(DEFINES) $< -o $@
 
 .c.o:
-	$(CC) $(CPPFLAGS) $($*-CPPFLAGS) $(CFLAGS) $($*-CFLAGS) $(DEFINES) -c $< -o $@
+	$(CC) $(CPPFLAGS) $($*-CPPFLAGS) $(CFLAGS) $($*-CFLAGS) $(WERROR_FLAGS) $(DEFINES) -c $< -o $@
 
 .cpp.o:
-	$(CXX) $(CPPFLAGS) $($*-CPPFLAGS) $(CFLAGS) $($*-CFLAGS) $(DEFINES) -c $< -o $@
+	$(CXX) $(CPPFLAGS) $($*-CPPFLAGS) $(CXXFLAGS) $($*-CXXFLAGS) $(DEFINES) -c $< -o $@
 
 .cpp.d:
 	@echo "making $@ from $<"

@@ -1848,8 +1848,8 @@ Optional Features:
   --disable-option-checking  ignore unrecognized --enable/--with options
   --disable-FEATURE       do not include FEATURE (same as --enable-FEATURE=no)
   --enable-FEATURE[=ARG]  include FEATURE [ARG=yes]
-  --enable-werror         compile src/main with -Wall -Wextra -Werror
-                          -pedantic [no]
+  --enable-werror         compile CXXR's internal C and C++ sources with -Wall
+                          -Wextra -Werror -pedantic [no]
   --enable-R-profiling    attempt to compile support for Rprof() [yes]
   --enable-memory-profiling
                           attempt to compile support for Rprofmem(),
@@ -4458,7 +4458,7 @@ fi
 config_opts="${ac_configure_args}"
 
 
-## Compile with '-Wall -Wextra -Werror -pedantic'.
+## Compile CXXR's internal C and C++ sources with '-Wall -Wextra -Werror -pedantic'.
 # Check whether --enable-werror was given.
 if test ${enable_werror+y}
 then :

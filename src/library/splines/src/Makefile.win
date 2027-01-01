@@ -17,12 +17,11 @@ SOURCES_F =
 
 DEPENDS = $(SOURCES_C:.c=.d) $(SOURCES_CXX:.cpp=.d)
 OBJECTS = $(SOURCES_C:.c=.o) $(SOURCES_CXX:.cpp=.o) $(SOURCES_F:.f=.o) ../../../gnuwin32/dllversion.o
-WERROR_FLAGS = -Wall -Wextra -Werror -pedantic
 SHLIB = $(pkg).dll
 RESFLAGS = -I $(R_HOME)/include
 
 ## need config.h
-PKG_CPPFLAGS=-I$(R_HOME)/src/include $(WERROR_FLAGS) -DHAVE_CONFIG_H
+PKG_CPPFLAGS=-I$(R_HOME)/src/include -DHAVE_CONFIG_H
 
 all: makeMakedeps shlib
 
@@ -30,6 +29,7 @@ shlib: $(SHLIB)
 	@mkdir -p $(top_builddir)/library/$(pkg)/libs$(R_ARCH)
 	@cp $(SHLIB) $(top_builddir)/library/$(pkg)/libs$(R_ARCH)
 
+CXXR_INTERNAL_BUILD := yes
 include $(R_HOME)/etc${R_ARCH}/Makeconf
 include $(top_srcdir)/share/make/winshlib.mk
 

@@ -11,7 +11,7 @@ R_HOME := $(top_builddir)
 ECHO := echo
 RDIFF := $(R_HOME)/$(BINDIR)/R CMD Rdiff
 maindir := $(top_srcdir)/src/main
-ALL_CPPFLAGS := $(CPPFLAGS) -I../../src/include
+ALL_CPPFLAGS := $(CPPFLAGS) -I../../src/include $(WERROR_FLAGS)
 
 # Detect valgrind if available and configure flags
 # Thanks to Jochen Laubrock for suggestions about the handling of

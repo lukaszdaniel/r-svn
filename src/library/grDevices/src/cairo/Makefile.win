@@ -8,7 +8,7 @@ top_srcdir = ../../../../..
 top_builddir = ../../../../..
 R_HOME = $(top_builddir)
 
-PKG_CPPFLAGS = -I$(R_HOME)/src/include -I. -I.. -Wall -Wextra -Werror -pedantic -DHAVE_CONFIG_H \
+PKG_CPPFLAGS = -I$(R_HOME)/src/include -I. -I.. -DHAVE_CONFIG_H \
   $(CAIRO_CPPFLAGS)
 
 PKG_LIBS = $(CAIRO_LIBS) -L.. -lgrDevices
@@ -22,6 +22,7 @@ all: makeMakedeps winCairo.dll
 
 winCairo.dll: $(OBJECTS)
 
+CXXR_INTERNAL_BUILD := yes
 include $(R_HOME)/etc${R_ARCH}/Makeconf
 include $(top_srcdir)/share/make/winshlib.mk
 

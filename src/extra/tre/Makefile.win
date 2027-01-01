@@ -3,7 +3,7 @@ include ../../gnuwin32/MkRules
 
 DEFS = -DHAVE_CONFIG_H
 
-CPPFLAGS = -I../../include -I. -Wall -Wextra -Werror -pedantic $(DEFS)
+CPPFLAGS = -I../../include -I. $(DEFS)
 
 ## done this way for parallel make
 all:

@@ -74,7 +74,7 @@ CLEANFILES = Makedeps *.d *.o *.lo test check.log $(SOURCES)
 DISTCLEANFILES = Makefile $(Rexeclibdir_LIBRARIES) $(Rexeclibdir_LTLIBRARIES)
 
 DEFS = -DHAVE_CONFIG_H -DMATHLIB_STANDALONE
-ALL_CPPFLAGS = $(R_XTRA_CPPFLAGS) -I$(srcdir)/.. $(CPPFLAGS) $(DEFS)
+ALL_CPPFLAGS = $(R_XTRA_CPPFLAGS) -I$(srcdir)/.. $(CPPFLAGS) $(WERROR_FLAGS) $(DEFS)
 
 .SUFFIXES:
 .SUFFIXES: .c .cc .cpp .d .o .lo

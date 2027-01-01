@@ -139,7 +139,7 @@ clean:
 
 CSOURCES = $(filter-out R.c rcmd.c rpwd.c rtest.c, $(wildcard *.c))
 CXXSOURCES = $(filter-out R.cpp rcmd.cpp rpwd.cpp rtest.cpp, $(wildcard *.cpp))
-DEPS = $(CSOURCES:.c=.d) $(CXX_SOURCES:.cpp=.d)
+DEPS = $(CSOURCES:.c=.d) $(CXXSOURCES:.cpp=.d)
 
 makeMakedeps: $(DEPS)
 	@$(RM) Makedeps

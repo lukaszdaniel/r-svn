@@ -222,10 +222,10 @@ AC_SUBST([rsharedir])
 config_opts="${ac_configure_args}"
 AC_SUBST(config_opts)
 
-## Compile with '-Wall -Wextra -Werror -pedantic'.
+## Compile CXXR's internal C and C++ sources with '-Wall -Wextra -Werror -pedantic'.
 AC_ARG_ENABLE([werror],
 	[AS_HELP_STRING([--enable-werror],
-		[compile src/main with -Wall -Wextra -Werror -pedantic @<:@no@:>@])],
+		[compile CXXR's internal C and C++ sources with -Wall -Wextra -Werror -pedantic @<:@no@:>@])],
 		[if test "${enable_werror}" = "yes";
 		     then WERROR_FLAGS="-Wall -Wextra -Werror -pedantic"; fi ], [])
 AC_SUBST(WERROR_FLAGS)
