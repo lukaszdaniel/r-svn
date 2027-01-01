@@ -1001,6 +1001,7 @@ gl_locale_name_posix (int category, const char *categoryname)
 #if defined HAVE_SETLOCALE && defined HAVE_LC_MESSAGES && defined HAVE_LOCALE_NULL
   return setlocale (category, NULL);
 #else
+  (void) category;
   const char *retval;
 
   /* Setting of LC_ALL overrides all other.  */
