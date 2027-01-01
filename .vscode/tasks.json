@@ -1,0 +1,115 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "1. Clean up repo",
+            "type": "process",
+            "command": "git",
+            "args": [
+                "clean",
+                "-fdx"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "2. Fetch recommended packages",
+            "type": "process",
+            "command": "bash",
+            "args": [
+                "-c",
+                "set -e\n./tools/rsync-recommended\n../install-recpkgs.sh"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "3. Generate code from bison files",
+            "type": "process",
+            "command": "bash",
+            "args": [
+                "-c",
+                "set -e\nbison -l r-svn/src/main/gram.y -o y.tab.c\nr-svn/tools/move-if-change y.tab.c r-svn/src/main/gram.cpp\nbison -l r-svn/src/library/tools/src/gramRd.y -o y.tab.c\nr-svn/tools/move-if-change y.tab.c r-svn/src/library/tools/src/gramRd.cpp\nbison -l r-svn/src/library/tools/src/gramLatex.y -o y.tab.c\nr-svn/tools/move-if-change y.tab.c r-svn/src/library/tools/src/gramLatex.cpp"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/.."
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "4. Update configure file",
+            "type": "process",
+            "command": "bash",
+            "args": [
+                "-c",
+                "aclocal -Im4 && autoconf"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "5. Configure g++ compilation",
+            "type": "process",
+            "command": "./configure",
+            "args": [
+                "CC=gcc",
+                "CXX=g++",
+                "--enable-R-shlib",
+                "--with-blas",
+                "--with-lapack",
+                "--enable-werror",
+                "--enable-memory-profiling"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "6. Configure clang compilation",
+            "type": "process",
+            "command": "./configure",
+            "args": [
+                "CC=clang",
+                "CXX=clang++",
+                "--enable-R-shlib",
+                "--with-blas",
+                "--with-lapack",
+                "--enable-werror",
+                "--enable-memory-profiling"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "7. Build project",
+            "type": "process",
+            "command": "make",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "8. Full clean build",
+            "dependsOn": [
+                "1. Clean up repo",
+                "2. Fetch recommended packages",
+                "3. Generate code from bison files",
+                "4. Update configure file",
+                "5. Configure g++ compilation",
+                "7. Build project"
+            ],
+            "dependsOrder": "sequence",
+            "problemMatcher": []
+        }
+    ]
+}
