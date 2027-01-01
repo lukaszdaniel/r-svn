@@ -743,7 +743,7 @@ _nl_load_domain (struct loaded_l10nfile *domain_file,
 #else
 	__builtin_expect (fstat (fd, &st) != 0, 0)
 #endif
-	|| __builtin_expect ((size = (size_t) st.st_size) != st.st_size, 0)
+	|| __builtin_expect ((size = (size_t) st.st_size) != (size_t) st.st_size, 0)
 	|| __builtin_expect (size < sizeof (struct mo_file_header), 0))
       /* Something went wrong.  */
       goto out;

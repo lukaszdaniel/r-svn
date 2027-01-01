@@ -2,6 +2,8 @@
 #
 # ${R_HOME}/src/library/grDevices/src/cairo/Makefile.win
 
+pkg = grDevices
+
 srcdir = .
 top_srcdir = ../../../../..
 
