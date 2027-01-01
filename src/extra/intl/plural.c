@@ -1563,13 +1563,13 @@ FREE_EXPRESSION (struct expression *exp)
     {
     case 3:
       FREE_EXPRESSION (exp->val.args[2]);
-      // FALLTHROUGH; // R change
+      /* fall through */ // R change
     case 2:
       FREE_EXPRESSION (exp->val.args[1]);
-      // FALLTHROUGH; // R change
+      /* fall through */ // R change
     case 1:
       FREE_EXPRESSION (exp->val.args[0]);
-      // FALLTHROUGH; // R change
+      /* fall through */ // R change
     default:
       break;
     }
@@ -1721,7 +1721,9 @@ yylex (YYSTYPE *lval, struct parse_args *arg)
 
 
 static void
-yyerror (struct parse_args * /*arg*/, const char * /*str*/)
+yyerror (struct parse_args * arg, const char *str)
 {
   /* Do nothing.  We don't print error messages here.  */
+  (void) arg;
+  (void) str;
 }

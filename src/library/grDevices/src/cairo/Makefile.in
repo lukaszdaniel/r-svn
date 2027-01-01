@@ -13,10 +13,15 @@ R_HOME = $(top_builddir)
 R_SHARE_DIR = $(R_HOME)/share
 
 
-CXXR_INTERNAL_BUILD := yes
-include $(R_HOME)/etc${R_ARCH}/Makeconf
+## Although this is in a package,
+## it uses the top-level Makeconf and not etc/Makeconf
+include $(top_builddir)/Makeconf
 
-PKG_CPPFLAGS = @CAIRO_CPPFLAGS@ -I$(top_srcdir)/src/modules/X11 -I$(top_builddir)/include
+WERROR_FLAGS = -Wall -Wextra -Werror -pedantic
+## need to find bitmap.h
+ALL_CPPFLAGS = $(R_XTRA_CPPFLAGS) $(CPICFLAGS) $(WERROR_FLAGS) @CAIRO_CPPFLAGS@ \
+  -I$(top_srcdir)/src/modules/X11 $(CPPFLAGS) $(DEFS)
+ALL_CFLAGS = $(ALL_CFLAGS_LO)
 
 ## the X11 module is not made at all if BUILD_X11 is false.
 SOURCES = cairoBM.cpp
@@ -27,7 +32,6 @@ cairo_la = cairo$(SHLIB_EXT)
 ## This order has to be consistent with the other use of rbitmap.o
 ## AIX needs LIBM
 cairo_la_LIBADD = @BITMAP_LIBS@ @CAIRO_LIBS@ $(LIBR) $(LIBM) @DYLIB_UNDEFINED_ALLOWED_FALSE@ $(LIBINTL)
-SHLIB_LINK = $(SHLIB_CXXLD) $(SHLIB_CXXLDFLAGS) $(LIBR0) $(LDFLAGS)
 
 all: Makedeps
 	@$(MAKE) R
