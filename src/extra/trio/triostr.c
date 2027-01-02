@@ -815,7 +815,7 @@ TRIO_ARGS1((error_number),
     : sys_errlist[error_number];
  
 #  else
-  
+  (void) error_number;
   return "unknown";
 
 #  endif

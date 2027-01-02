@@ -738,6 +738,12 @@ static ISCONVERTINETSTRINGAVAILABLE IsConvertINetStringAvailable;
 static LCIDTORFC1766A LcidToRfc1766A;
 static RFC1766TOLCIDA Rfc1766ToLcidA;
 
+#define LOAD_MLANG_PROC(function, name) \
+    do { \
+	FARPROC address = GetProcAddress(h, TEXT(name)); \
+	memcpy(&(function), &address, sizeof(function)); \
+    } while (0)
+
 static int
 load_mlang(void)
 {
@@ -747,14 +753,16 @@ load_mlang(void)
     h = LoadLibrary(TEXT("mlang.dll"));
     if (!h)
 	return FALSE;
-    ConvertINetString = (CONVERTINETSTRING)GetProcAddress(h, TEXT("ConvertINetString"));
-    ConvertINetMultiByteToUnicode = (CONVERTINETMULTIBYTETOUNICODE)GetProcAddress(h, TEXT("ConvertINetMultiByteToUnicode"));
-    ConvertINetUnicodeToMultiByte = (CONVERTINETUNICODETOMULTIBYTE)GetProcAddress(h, TEXT("ConvertINetUnicodeToMultiByte"));
-    IsConvertINetStringAvailable = (ISCONVERTINETSTRINGAVAILABLE)GetProcAddress(h, TEXT("IsConvertINetStringAvailable"));
-    LcidToRfc1766A = (LCIDTORFC1766A)GetProcAddress(h, TEXT("LcidToRfc1766A"));
-    Rfc1766ToLcidA = (RFC1766TOLCIDA)GetProcAddress(h, TEXT("Rfc1766ToLcidA"));
+    LOAD_MLANG_PROC(ConvertINetString, "ConvertINetString");
+    LOAD_MLANG_PROC(ConvertINetMultiByteToUnicode, "ConvertINetMultiByteToUnicode");
+    LOAD_MLANG_PROC(ConvertINetUnicodeToMultiByte, "ConvertINetUnicodeToMultiByte");
+    LOAD_MLANG_PROC(IsConvertINetStringAvailable, "IsConvertINetStringAvailable");
+    LOAD_MLANG_PROC(LcidToRfc1766A, "LcidToRfc1766A");
+    LOAD_MLANG_PROC(Rfc1766ToLcidA, "Rfc1766ToLcidA");
     return TRUE;
 }
+
+#undef LOAD_MLANG_PROC
 
 iconv_t
 iconv_open(const char *tocode, const char *fromcode)
@@ -830,6 +838,7 @@ win_iconv_open(rec_iconv_t *cd, const char *tocode, const char *fromcode)
 static int
 win_iconv_close(iconv_t cd)
 {
+    (void)cd;
     return 0;
 }
 
@@ -1179,6 +1188,9 @@ strrstr(const char *str, const char *token)
 static int
 sbcs_mblen(csconv_t *cv, const uchar *buf, int bufsize)
 {
+    (void)cv;
+    (void)buf;
+    (void)bufsize;
     return 1;
 }
 
@@ -1218,6 +1230,8 @@ utf8_mblen(csconv_t *cv, const uchar *buf, int bufsize)
 {
     int len = 0;
 
+    (void)cv;
+
     if (buf[0] < 0x80) len = 1;
     else if ((buf[0] & 0xE0) == 0xC0) len = 2;
     else if ((buf[0] & 0xF0) == 0xE0) len = 3;
@@ -1235,6 +1249,8 @@ utf8_mblen(csconv_t *cv, const uchar *buf, int bufsize)
 static int
 eucjp_mblen(csconv_t *cv, const uchar *buf, int bufsize)
 {
+    (void)cv;
+
     if (buf[0] < 0x80) /* ASCII */
 	return 1;
     else if (buf[0] == 0x8E) /* JIS X 0201 */
@@ -1572,7 +1588,7 @@ utf32_wctomb(csconv_t *cv, ushort *wbuf, int wbufsize, uchar *buf, int bufsize)
  * Use MLang instead.
  */
 
-#define ISO2022_MODE(cs, shift) (((cs) << 8) | (shift))
+#define ISO2022_MODE(cs, shift) ((DWORD)(((cs) << 8) | (shift)))
 #define ISO2022_MODE_CS(mode) (((mode) >> 8) & 0xFF)
 #define ISO2022_MODE_SHIFT(mode) ((mode) & 0xFF)
 

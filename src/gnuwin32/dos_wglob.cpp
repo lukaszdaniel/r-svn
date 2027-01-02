@@ -415,7 +415,7 @@ static int globexp2(const wchar_t *ptr, const wchar_t *pattern,
 		i--;
 		break;
 	    }
-	    /* FALLTHROUGH */
+	    /* fall through */
 	case BG_COMMA:
 	    if (i && *pm == BG_COMMA)
 		break;

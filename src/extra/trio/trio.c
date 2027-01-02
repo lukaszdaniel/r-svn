@@ -53,6 +53,12 @@
 #include "trio.h"
 #include "triop.h"
 
+#if defined(__GNUC__) && (__GNUC__ >= 7)
+# define TRIO_FALLTHROUGH __attribute__((fallthrough))
+#else
+# define TRIO_FALLTHROUGH /* fall through */
+#endif
+
 #if defined(TRIO_EMBED_NAN)
 # define TRIO_PUBLIC_NAN static
 # if TRIO_FEATURE_FLOAT
@@ -1430,7 +1436,7 @@ TRIO_ARGS4((type, format, offset, parameter),
 #if defined(QUALIFIER_PARAM)
 	case QUALIFIER_PARAM:
 	  parameter->type = TYPE_PRINT;
-	  /* FALLTHROUGH */
+	  /* fall through */
 #endif
 	case QUALIFIER_STAR:
 	  /* This has different meanings for print and scan */
@@ -1454,7 +1460,7 @@ TRIO_ARGS4((type, format, offset, parameter),
 	case '0':
 	  if (! (parameter->flags & FLAGS_LEFTADJUST))
 	    parameter->flags |= FLAGS_NILPADDING;
-	  /* FALLTHROUGH */
+	  /* fall through */
 	case '1': case '2': case '3': case '4':
 	case '5': case '6': case '7': case '8': case '9':
 	  parameter->flags |= FLAGS_WIDTH;
@@ -1637,7 +1643,7 @@ TRIO_ARGS4((type, format, offset, parameter),
 #if defined(SPECIFIER_CHAR_UPPER)
     case SPECIFIER_CHAR_UPPER:
       parameter->flags |= FLAGS_WIDECHAR;
-      /* FALLTHROUGH */
+      TRIO_FALLTHROUGH;
 #endif
     case SPECIFIER_CHAR:
       if (parameter->flags & FLAGS_LONG)
@@ -1650,7 +1656,7 @@ TRIO_ARGS4((type, format, offset, parameter),
 #if defined(SPECIFIER_STRING_UPPER)
     case SPECIFIER_STRING_UPPER:
       parameter->flags |= FLAGS_WIDECHAR;
-      /* FALLTHROUGH */
+      TRIO_FALLTHROUGH;
 #endif
     case SPECIFIER_STRING:
       if (parameter->flags & FLAGS_LONG)
@@ -1716,17 +1722,17 @@ TRIO_ARGS4((type, format, offset, parameter),
 #if TRIO_FEATURE_BINARY
     case SPECIFIER_BINARY_UPPER:
       parameter->flags |= FLAGS_UPPER;
-      /* FALLTHROUGH */
+    /* fall through */
     case SPECIFIER_BINARY:
       parameter->flags |= FLAGS_NILPADDING;
       parameter->baseSpecifier = BASE_BINARY;
       parameter->type = FORMAT_INT;
-      break;
+    break;
 #endif
 
     case SPECIFIER_HEX_UPPER:
       parameter->flags |= FLAGS_UPPER;
-      /* FALLTHROUGH */
+    /* fall through */
     case SPECIFIER_HEX:
       parameter->flags |= FLAGS_UNSIGNED;
       parameter->baseSpecifier = BASE_HEX;
@@ -1737,7 +1743,7 @@ TRIO_ARGS4((type, format, offset, parameter),
 # if defined(SPECIFIER_FLOAT_E_UPPER)
     case SPECIFIER_FLOAT_E_UPPER:
       parameter->flags |= FLAGS_UPPER;
-      /* FALLTHROUGH */
+      TRIO_FALLTHROUGH;
 # endif
     case SPECIFIER_FLOAT_E:
       parameter->flags |= FLAGS_FLOAT_E;
@@ -1749,7 +1755,7 @@ TRIO_ARGS4((type, format, offset, parameter),
 # if defined(SPECIFIER_FLOAT_G_UPPER)
     case SPECIFIER_FLOAT_G_UPPER:
       parameter->flags |= FLAGS_UPPER;
-      /* FALLTHROUGH */
+      TRIO_FALLTHROUGH;
 # endif
     case SPECIFIER_FLOAT_G:
       parameter->flags |= FLAGS_FLOAT_G;
@@ -1761,7 +1767,7 @@ TRIO_ARGS4((type, format, offset, parameter),
 # if defined(SPECIFIER_FLOAT_F_UPPER)
     case SPECIFIER_FLOAT_F_UPPER:
       parameter->flags |= FLAGS_UPPER;
-      /* FALLTHROUGH */
+      TRIO_FALLTHROUGH;
 # endif
     case SPECIFIER_FLOAT_F:
       parameter->type = FORMAT_DOUBLE;
@@ -1790,7 +1796,7 @@ TRIO_ARGS4((type, format, offset, parameter),
 #if TRIO_FEATURE_HEXFLOAT
     case SPECIFIER_HEXFLOAT_UPPER:
       parameter->flags |= FLAGS_UPPER;
-      /* FALLTHROUGH */
+      /* fall through */
     case SPECIFIER_HEXFLOAT:
       parameter->baseSpecifier = BASE_HEX;
       parameter->type = FORMAT_DOUBLE;
@@ -4138,6 +4144,7 @@ TRIO_ARGS6((destination, destinationSize, OutStream, format, arglist, argarray),
 	   va_list arglist,
 	   trio_pointer_t *argarray)
 {
+  (void) destinationSize;
   int status;
   trio_class_t data;
   trio_parameter_t parameters[MAX_PARAMETERS];
@@ -4175,7 +4182,7 @@ TRIO_ARGS6((destination, destinationSize, OutStream, format, arglist, argarray),
       if (OutStream == TrioOutStreamFile) {
 	FILE *file = (FILE *)destination;
 	size_t written = fwrite(result, 1, status, file);
-	if (written < status) {
+	if (written < (size_t) status) {
 	  data.error = TRIO_ERROR_RETURN(TRIO_ERRNO, 0);
 	  status = (int) written;
 	}
@@ -6569,7 +6576,7 @@ TRIO_ARGS4((self, target, flags, width),
       /* Not-a-number */
       if (offset != 0)
 	break;
-      /* FALLTHROUGH */
+      /* fall through */
     case 'i':
     case 'I':
       /* Infinity */
@@ -7731,6 +7738,7 @@ TRIO_ARGS1((errorcode),
       return "Unknown";
     }
 #else
+  (void) errorcode;
   return "Unknown";
 #endif
 }

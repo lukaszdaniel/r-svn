@@ -32,7 +32,7 @@
   Added some entries from the XP Registry (and checked on Vista).
   Table updated from Unicode in August 2015.
  */
-const static struct {
+static const struct {
     const wchar_t * const reg;
     const char * const Olson;
 } TZtable[] = {
